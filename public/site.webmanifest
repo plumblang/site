@@ -1,11 +1,11 @@
 {
   "name": "Plumb",
   "short_name": "Plumb",
-  "description": "A strict referee for physics — exact empirical verification, explicit assumption lineage, and Lean 4 integration.",
+  "description": "Test physics models against published measurements and trace each result to its assumptions.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#0a0a0a",
+  "background_color": "#fdfcf9",
+  "theme_color": "#111210",
   "icons": [
     {
       "src": "/brand/plumb-icon-128.png",

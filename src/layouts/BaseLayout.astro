@@ -117,8 +117,8 @@ const jsonLd = path.startsWith('/docs')
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fdfcf9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111210" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -142,7 +142,7 @@ const jsonLd = path.startsWith('/docs')
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Plumb — A strict referee for physics." />
+    <meta property="og:image:alt" content={`${SITE.name} — ${SITE.tagline}. Planck and SH0ES estimates of the Hubble constant.`} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
@@ -167,6 +167,7 @@ const jsonLd = path.startsWith('/docs')
       <slot />
     </main>
     <SiteFooter frame={containerFrame} />
+    <div class="sr-only" role="status" id="copy-status"></div>
 
     <script>
       import { inject } from '@vercel/analytics';
@@ -184,17 +185,16 @@ const jsonLd = path.startsWith('/docs')
           } catch {}
         });
 
-        const header = document.querySelector('.site-header');
-        const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 4);
-        onScroll();
-        window.addEventListener('scroll', onScroll, { passive: true });
-
         const copyTimers = new WeakMap();
         document.addEventListener('click', async (event) => {
           const btn = event.target instanceof Element ? event.target.closest('[data-copy]') : null;
-          if (!btn) return;
+          const value = btn?.getAttribute('data-copy');
+          if (!value) return;
+          const status = document.getElementById('copy-status');
+          status.textContent = '';
           try {
-            await navigator.clipboard.writeText(btn.getAttribute('data-copy') || '');
+            await navigator.clipboard.writeText(value);
+            status.textContent = 'Copied to clipboard';
             btn.setAttribute('data-copied', 'true');
             const prev = copyTimers.get(btn);
             if (prev) clearTimeout(prev);
@@ -202,7 +202,9 @@ const jsonLd = path.startsWith('/docs')
               btn,
               setTimeout(() => btn.removeAttribute('data-copied'), 1400),
             );
-          } catch {}
+          } catch {
+            window.prompt('Copy this text manually', value);
+          }
         });
       })();
     </script>

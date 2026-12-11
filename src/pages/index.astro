@@ -1,975 +1,195 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import CodeFrame from '../components/CodeFrame.astro';
 import QuickInstall from '../components/QuickInstall.astro';
-import FlowDiagram from '../components/FlowDiagram.astro';
+import HubbleFigure from '../components/HubbleFigure.astro';
+import Examples from '../components/Examples.astro';
 import Arrow from '../components/Arrow.astro';
-import { FIELD_EXAMPLES, GUARANTEES, VERDICT_GLYPH } from '../data/showcase';
+import AgentDemo from '../components/AgentDemo.astro';
 import { SITE } from '../config/site';
-
-const blob = (path: string) => `${SITE.project.githubUrl}/blob/main/${path}`;
-const chiParts = (text: string) => text.split('χ');
-
-const CHAPTERS = [
-  { id: 'top', label: 'Overview' },
-  { id: 'examples', label: 'Examples' },
-  { id: 'in-practice', label: 'In practice' },
-  { id: 'lean', label: 'Lean 4' },
-  { id: 'invariants', label: 'Invariants' },
-  { id: 'contribute', label: 'Contribute' },
-];
-
-const USE_CASES = [
-  {
-    title: 'Cross-field theory checks',
-    body: 'Test a theory against published measurements from neighbouring fields without rebuilding each collaboration’s likelihood, unit conventions, and calibration chain.',
-  },
-  {
-    title: 'Systematics and shared calibrations',
-    body: 'Declare covariances, shared calibrations, selection effects, and systematic bounds alongside the data. Plumb tracks the coherent shifts, cancellations, and overlaps that result.',
-  },
-  {
-    title: 'Joint parameter consistency',
-    body: 'Check whether one set of parameters fits several probes at once. When none does, Plumb isolates the observations driving the tension.',
-  },
-  {
-    title: 'Reproducible checks',
-    body: 'Keep assumptions, observations, and acceptance budgets in one readable file, with a verifiable receipt that collaborators, reviewers, and agents can inspect and rerun.',
-  },
-];
 ---
 
 <BaseLayout active="home" frame="stage">
-  <!-- Subtle right-edge chapter index on wide viewports (appears after scrolling past hero) -->
-  <nav class="chapter-rail is-hidden" data-chapter-rail aria-label="Page sections">
-    {CHAPTERS.map((c, i) => (
-      <a
-        href={`#${c.id}`}
-        class:list={['rail-item', i === 0 && 'is-active']}
-        data-rail-link={c.id}
-      >
-        <span class="rail-label">{c.label}</span>
-        <span class="rail-tick" aria-hidden="true"></span>
-      </a>
-    ))}
-  </nav>
-
-  <!-- Chapter 1: Left-aligned asymmetric split on the 1120px stage -->
-  <section id="top" class="hero-band" data-section="top">
-    <div class="stage">
-      <div class="hero-grid">
-        <div class="hero-left">
-          <h1>A strict referee<br />for physics.</h1>
-          <p class="lede">
-            Verify a theory against real data. Plumb finds the measurements it touches, and what
-            they rule out. Built with agents in mind.
-          </p>
-          <div class="actions">
-            <a class="btn" href="/docs">Read the docs</a>
-            <a class="text-link quiet" href="/download">Download <Arrow /></a>
-          </div>
-          <div class="hero-install">
-            <QuickInstall stacked />
-          </div>
-        </div>
-
-        <div class="hero-right">
-          <FlowDiagram />
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Chapter 2: Wide asymmetric 2-column showcase -->
-  <section id="examples" class="examples-band" data-section="examples" aria-label="Examples by field">
-    <div class="stage">
-      <div class="tabs-bar" data-reveal>
-        <div class="tabs" role="tablist" aria-label="Field">
-          {FIELD_EXAMPLES.map((ex, i) => (
-            <button
-              type="button"
-              role="tab"
-              id={`tab-${ex.id}`}
-              aria-controls={`panel-${ex.id}`}
-              aria-selected={i === 0 ? 'true' : 'false'}
-              tabindex={i === 0 ? 0 : -1}
-              class="tab"
-            >
-              {ex.field}
-            </button>
-          ))}
-          <span class="tabs-caption" aria-hidden="true">Examples by field</span>
-        </div>
-      </div>
-
-      {FIELD_EXAMPLES.map((ex, i) => (
-        <div
-          class="panel"
-          role="tabpanel"
-          id={`panel-${ex.id}`}
-          aria-labelledby={`tab-${ex.id}`}
-          hidden={i !== 0}
-        >
-          <div class="example-grid">
-            <div class="example-story" data-reveal>
-              <p class="question">{ex.question}</p>
-              <p class="detail">{ex.detail}</p>
-              <span class="story-rule" aria-hidden="true"></span>
-              <p class="caught">{ex.caught}</p>
-              <a class="text-link module-link" href={blob(ex.path)} target="_blank" rel="noopener noreferrer">
-                View full module <Arrow dir="out" />
-              </a>
-            </div>
-
-            <div class="example-code" data-reveal data-delay="1">
-              <CodeFrame code={ex.code} filename={ex.path}>
-                <div class="terminal" aria-label="Checker verdict summary">
-                  <div class="term-cmd">
-                    <span class="term-prompt">Verdict ·</span>
-                    <span class="term-path">plumb check {ex.path}</span>
-                  </div>
-                  {ex.verdicts.map((v) => (
-                    <div class:list={['term-line', `v-${v.kind}`]}>
-                      <span class="term-glyph" aria-hidden="true">{VERDICT_GLYPH[v.kind]}</span>
-                      <span class="term-kind">{v.kind}</span>
-                      <span class="term-label">{v.label}</span>
-                      <span class="term-result">
-                        {chiParts(v.result).map((part, j) => (
-                          <>{j > 0 && <span class="chi-glyph">χ</span>}{part}</>
-                        ))}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </CodeFrame>
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  <!-- Chapter 3: Full-bleed tonal band with sticky editorial heading -->
-  <section id="in-practice" class="invariants-band" data-section="in-practice">
-    <div class="stage split-layout">
-      <div class="split-head" data-reveal>
-        <h2>Where Plumb helps</h2>
-        <p class="split-sub">For checks that span more than one analysis.</p>
-      </div>
-
-      <dl class="guarantees">
-        {USE_CASES.map((item, i) => (
-          <div class="guarantee" data-reveal data-delay={String(i % 2)}>
-            <dt>{item.title}</dt>
-            <dd>{item.body}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  </section>
-
-  <!-- Chapter 4: Narrow, centered editorial spotlight -->
-  <section id="lean" class="lean-band" data-section="lean">
-    <div class="lean-inner" data-reveal>
-      <span class="lean-pair" aria-hidden="true">Plumb &nbsp;×&nbsp; Lean 4</span>
-      <h2>Works with Lean 4</h2>
-      <p>
-        Plumb handles the empirical side: units, covariance, shared calibrations, and certified
-        intervals. Lean 4 checks the mathematics against your local Mathlib and Physlib builds,
-        offline. Proofs and refutations from Lean feed straight into Plumb’s verdicts.
+  <div class="stage hero" id="top">
+    <div>
+      <h1>Test your theory <br />against <em>real data.</em></h1>
+      <p class="lede">
+        Write a physics model in Plumb, by hand or with an AI agent. Check it against published
+        measurements and trace each result to its assumptions.
       </p>
-      <p class="section-link">
-        <a class="text-link" href="/docs/lean">
-          Lean 4 integration <Arrow />
+      <div class="actions">
+        <a class="btn" href="/docs">Get started <Arrow /></a>
+        <a class="btn secondary" href="#agents">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m3 5 5 5-5 5m7 0h7" />
+          </svg>
+          Use with AI
         </a>
-      </p>
-    </div>
-  </section>
-
-  <!-- Chapter 5: Wide asymmetric invariants with sticky left label -->
-  <section id="invariants" class="roadmap-band" data-section="invariants">
-    <div class="stage split-layout">
-      <div class="split-head" data-reveal>
-        <h2>What Plumb enforces</h2>
-        <p class="split-sub">Four invariants checked mechanically on every run.</p>
       </div>
-
-      <dl class="guarantees">
-        {GUARANTEES.map((g, i) => (
-          <div class="guarantee" data-reveal data-delay={String(i % 2)}>
-            <dt>{g.lead}</dt>
-            <dd>{g.body}</dd>
-          </div>
-        ))}
-      </dl>
+      <QuickInstall />
     </div>
+    <HubbleFigure />
+  </div>
+
+  <Examples />
+
+  <AgentDemo />
+
+  <section class="stage checks" id="invariants">
+    <h2 id="in-practice">What Plumb checks</h2>
+    <div class="topics">
+      <div>
+        <h3><a href="/docs/declarations">Model assumptions <Arrow /></a></h3>
+        <p>A value inferred under a particular model carries those assumptions into the next calculation. Plumb flags comparisons that rely on a premise your theory leaves out.</p>
+      </div>
+      <div>
+        <h3><a href="/docs/biases-and-errors">Shared uncertainty <Arrow /></a></h3>
+        <p>Two readings from the same instrument can share a calibration error. Plumb tracks when it cancels in a difference and keeps bounded shifts separate from random noise.</p>
+      </div>
+      <div>
+        <h3><a href="/docs/fits-and-solvers">Joint fits <Arrow /></a></h3>
+        <p>Several experiments can agree in pairs but disagree as a group. Test whether a single set of parameters satisfies every constraint you specified.</p>
+      </div>
+      <div id="lean">
+        <h3><a href="/docs/lean">Proofs with Lean 4 <Arrow /></a></h3>
+        <p>Attach a Lean proof to a mathematical claim. Plumb checks that the statement matches, runs Lean locally and records which axioms the proof uses.</p>
+      </div>
+    </div>
+    <p class="receipt">A <a href="/docs/verdicts-and-receipts">verifiable receipt</a> records the inputs, assumptions and verdicts so another researcher can retrace the check.</p>
   </section>
 
-  <!-- Chapter 6: Wide framed contribution callout -->
-  <section id="contribute" class="contribute-band" data-section="contribute">
-    <div class="stage">
-      <div class="contribute-card" data-reveal>
-        <div class="contribute-copy">
-          <h2>Contribute</h2>
-          <p>
-            Plumb is new. Syntax, checkers, and conventions will keep evolving during
-            <code class="nw">0.x</code> development. The standard library (<code class="nw">std/</code>) is
-            where contributions matter most: more published results, more shared calibrations, and
-            more fields of physics.
-          </p>
-          <p>
-            Contributions from physicists and agents are welcome, judged on provenance, explicit
-            assumptions, and clean verification.
-          </p>
-        </div>
-
-        <div class="contribute-actions">
-          <a class="btn" href={blob('CONTRIBUTING.md')} target="_blank" rel="noopener noreferrer">
-            Contributing guide <Arrow dir="out" />
-          </a>
-          <div class="contribute-secondary">
-            <a class="text-link" href="/docs/std-reference">
-              Browse std/ <Arrow />
-            </a>
-            <a class="text-link" href={SITE.project.issuesUrl} target="_blank" rel="noopener noreferrer">
-              Open an issue <Arrow dir="out" />
-            </a>
-          </div>
-        </div>
+  <section class="stage" id="contribute">
+    <div class="contribute">
+      <div>
+        <h2>Bring your field to Plumb.</h2>
+        <p>Plumb is open source. Explore the standard library, add a published measurement or help improve an existing check.</p>
+      </div>
+      <div class="links">
+        <a class="btn" href="/docs/std-reference">Standard library <Arrow /></a>
+        <a class="text-link" href={`${SITE.project.githubUrl}/blob/main/CONTRIBUTING.md`}>Contribute <Arrow dir="out" /></a>
       </div>
     </div>
   </section>
 </BaseLayout>
 
-<script is:inline>
-  (() => {
-    // Tab switcher with clean reveal on switch
-    const tabs = Array.from(document.querySelectorAll('.tabs [role="tab"]'));
-    const select = (tab, focus) => {
-      for (const t of tabs) {
-        const on = t === tab;
-        t.setAttribute('aria-selected', String(on));
-        t.tabIndex = on ? 0 : -1;
-        const panel = document.getElementById(t.getAttribute('aria-controls'));
-        if (panel) {
-          panel.hidden = !on;
-          if (on) {
-            panel.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('is-visible'));
-          }
-        }
-      }
-      if (focus) tab.focus();
-    };
-    tabs.forEach((tab, i) => {
-      tab.addEventListener('click', () => select(tab, false));
-      tab.addEventListener('keydown', (e) => {
-        const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-        if (!step) return;
-        e.preventDefault();
-        select(tabs[(i + step + tabs.length) % tabs.length], true);
-      });
-    });
-
-    // Progressive scroll reveal
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const revealEls = Array.from(document.querySelectorAll('[data-reveal]'));
-    if (!reduce && 'IntersectionObserver' in window) {
-      document.documentElement.classList.add('has-reveal');
-      const vh = window.innerHeight || 900;
-      const revealObserver = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('is-visible');
-              revealObserver.unobserve(entry.target);
-            }
-          }
-        },
-        { threshold: 0.1, rootMargin: '0px 0px -40px 0px' },
-      );
-      for (const el of revealEls) {
-        const rect = el.getBoundingClientRect();
-        if (rect.top < vh * 0.92 && rect.bottom > 0) {
-          el.classList.add('is-visible');
-        } else {
-          revealObserver.observe(el);
-        }
-      }
-    } else {
-      revealEls.forEach((el) => el.classList.add('is-visible'));
-    }
-
-    // Floating chapter rail active state (hidden while hero is in view)
-    const rail = document.querySelector('[data-chapter-rail]');
-    const railLinks = Array.from(document.querySelectorAll('[data-rail-link]'));
-    const sections = Array.from(document.querySelectorAll('[data-section]'));
-    if (railLinks.length && sections.length) {
-      const setActive = (id) => {
-        rail?.classList.toggle('is-hidden', id === 'top');
-        railLinks.forEach((a) => {
-          const on = a.getAttribute('data-rail-link') === id;
-          a.classList.toggle('is-active', on);
-          if (on) a.setAttribute('aria-current', 'location');
-          else a.removeAttribute('aria-current');
-        });
-      };
-      const updateRail = () => {
-        const marker = window.scrollY + window.innerHeight * 0.36;
-        let current = sections[0].getAttribute('data-section');
-        for (const sec of sections) {
-          if (sec.offsetTop <= marker) current = sec.getAttribute('data-section');
-        }
-        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) {
-          current = sections[sections.length - 1].getAttribute('data-section');
-        }
-        if (current) setActive(current);
-      };
-      updateRail();
-      window.addEventListener('scroll', updateRail, { passive: true });
-    }
-  })();
-</script>
-
 <style>
-  /* Scroll anchors clear sticky header */
-  [data-section] {
-    scroll-margin-top: var(--header-h);
-  }
+  section, #in-practice, #lean, #top { scroll-margin-top: var(--header-h); }
 
-  /* Progressive scroll reveal */
-  :global(html.has-reveal) [data-reveal] {
-    opacity: 0;
-    transform: translateY(18px);
-    transition:
-      opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  :global(html.has-reveal) [data-reveal][data-delay='1'] {
-    transition-delay: 80ms;
-  }
-
-  :global(html.has-reveal) [data-reveal][data-delay='2'] {
-    transition-delay: 140ms;
-  }
-
-  :global(html.has-reveal) [data-reveal][data-delay='3'] {
-    transition-delay: 200ms;
-  }
-
-  :global(html.has-reveal) [data-reveal].is-visible {
-    opacity: 1;
-    transform: none;
-  }
-
-  /* Subtle floating chapter rail on wide screens */
-  .chapter-rail {
-    position: fixed;
-    right: 22px;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 30;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 6px;
-    transition: opacity 220ms ease;
-  }
-
-  .chapter-rail.is-hidden {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .rail-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 5px 0;
-    text-decoration: none;
-    color: var(--muted);
-  }
-
-  .rail-label {
-    font-size: 11.5px;
-    font-weight: 500;
-    letter-spacing: 0.01em;
-    opacity: 0;
-    transform: translateX(4px);
-    transition: opacity 160ms ease, transform 160ms ease, color 160ms ease;
-    pointer-events: none;
-  }
-
-  .rail-tick {
-    width: 10px;
-    height: 1.5px;
-    background: var(--rule-strong);
-    transition: width 180ms ease, background-color 180ms ease;
-  }
-
-  .rail-item:hover .rail-label,
-  .rail-item:focus-visible .rail-label,
-  .rail-item.is-active .rail-label {
-    opacity: 1;
-    transform: none;
-  }
-
-  .rail-item:hover .rail-tick {
-    width: 16px;
-    background: var(--fg);
-  }
-
-  .rail-item.is-active .rail-label {
-    color: var(--fg);
-  }
-
-  .rail-item.is-active .rail-tick {
-    width: 22px;
-    background: var(--fg);
-  }
-
-  @media (max-width: 1359px) {
-    .chapter-rail {
-      display: none;
-    }
-  }
-
-  /* 1. Hero — left-aligned 2-column Swiss split on the 1120px stage */
-  .hero-band {
-    padding: clamp(52px, 7.5svh, 88px) 0 clamp(32px, 4.5svh, 52px);
-  }
-
-  .hero-grid {
+  .hero {
     display: grid;
-    grid-template-columns: minmax(0, 544px) minmax(0, 504px);
-    justify-content: space-between;
-    gap: 48px 56px;
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1fr);
+    gap: 6%;
     align-items: center;
+    padding-block: clamp(58px, 6.4vw, 104px) clamp(54px, 5.3vw, 90px);
   }
 
-  .hero-left {
-    min-width: 0;
+  h1, h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 400;
   }
 
   h1 {
-    margin: 0;
-    font-size: clamp(44px, 4.6vw, 64px);
-    font-weight: 600;
+    font-size: min(5.45vw, 72px);
+    letter-spacing: -0.045em;
     line-height: 1.04;
-    letter-spacing: -0.038em;
+  }
+
+  em { letter-spacing: -0.05em; }
+
+  p {
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--body);
+    text-wrap: pretty;
   }
 
   .lede {
-    margin: 22px 0 0;
-    max-width: 44ch;
-    font-family: var(--serif);
-    font-size: 19.5px;
-    line-height: 1.56;
-    color: var(--body);
-    text-wrap: pretty;
-  }
-
-  .actions {
-    display: flex;
-    align-items: center;
-    gap: 24px;
-    margin-top: 30px;
-  }
-
-  .quiet {
-    font-size: 15px;
-    text-decoration-color: transparent;
-    padding-block: 10px;
-  }
-
-  .quiet:hover {
-    text-decoration-color: currentColor;
-  }
-
-  .hero-install {
-    max-width: 504px;
-    margin-top: 22px;
-  }
-
-  .hero-right {
-    min-width: 0;
-  }
-
-  /* 2. Examples — wide 1120px asymmetric 2-column showcase */
-  .examples-band {
-    padding: 32px 0 clamp(96px, 12svh, 160px);
-  }
-
-  .tabs-bar {
-    margin-bottom: clamp(28px, 3.6svh, 44px);
-  }
-
-  .tabs {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 36px;
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .tabs-caption {
-    margin-left: auto;
-    font-size: 12.5px;
-    font-weight: 500;
-    color: var(--muted);
-    letter-spacing: 0.01em;
-    white-space: nowrap;
-  }
-
-  .tab {
-    appearance: none;
-    position: relative;
-    height: 44px;
-    padding: 0;
-    border: 0;
-    background: none;
-    font-family: var(--sans);
-    font-size: 15.5px;
-    font-weight: 500;
-    color: var(--muted);
-    cursor: pointer;
-    transition: color 120ms ease;
-  }
-
-  .tab:hover,
-  .tab[aria-selected='true'] {
-    color: var(--fg);
-  }
-
-  .tab[aria-selected='true']::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    height: 2px;
-    background: var(--fg);
-  }
-
-  .tab:focus-visible {
-    outline-offset: -2px;
-  }
-
-  .panel:not([hidden]) {
-    animation: panel-in 240ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  @keyframes panel-in {
-    from {
-      opacity: 0;
-      transform: translateY(6px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  .example-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-    gap: 64px;
-    align-items: start;
-  }
-
-  .example-story {
-    padding-top: 8px;
-  }
-
-  .question {
-    margin: 0;
-    font-family: var(--serif);
-    font-size: clamp(24px, 2.5vw, 31px);
-    line-height: 1.28;
-    letter-spacing: -0.012em;
-    color: var(--fg);
-    text-wrap: balance;
-  }
-
-  .detail {
-    margin: 14px 0 0;
-    font-size: 14.5px;
+    max-width: 45ch;
+    margin: 24px 0 0;
+    font-size: clamp(17px, 1.32vw, 19px);
+    letter-spacing: -0.016em;
     line-height: 1.55;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
   }
 
-  .story-rule {
-    display: block;
-    width: 36px;
-    height: 1px;
-    background: var(--rule-strong);
-    margin: 26px 0;
+  .actions, .links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
   }
 
-  .caught {
-    margin: 0;
-    font-family: var(--serif);
-    font-style: italic;
-    font-size: 17.5px;
-    line-height: 1.65;
-    color: var(--body);
-  }
+  .actions { margin: 32px 0 20px; }
 
-  .module-link {
-    margin-top: 22px;
-    font-size: 14.5px;
-  }
-
-  .example-code :global(.code-block) {
-    border: 1px solid var(--rule);
-  }
-
-  /* Checker output, attached under the code */
-  .terminal {
-    padding: 12px var(--code-pad-x) 14px;
-    border-top: 1px solid var(--rule);
-    font-family: var(--mono);
-    font-size: var(--code-size);
-    line-height: var(--code-lh);
+  .secondary {
+    background: transparent;
+    border: 1px solid var(--rule-strong);
     color: var(--fg);
   }
 
-  .term-cmd {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: 1ch;
-    padding-left: 2ch;
-    color: var(--muted);
-  }
-
-  .term-prompt {
-    margin-left: -2ch;
-  }
-
-  .term-line {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: 2ch;
-    padding-left: 2ch;
-  }
-
-  .term-glyph {
-    position: absolute;
-    left: 0;
-  }
-
-  .term-glyph,
-  .term-kind {
-    font-weight: 600;
-  }
-
-  .v-conflict :is(.term-glyph, .term-kind) {
-    color: var(--v-conflict);
-  }
-
-  .v-compared :is(.term-glyph, .term-kind) {
-    color: var(--v-ok);
-  }
-
-  .v-blocked :is(.term-glyph, .term-kind),
-  .v-systematics_limited :is(.term-glyph, .term-kind) {
-    color: var(--v-warn);
-  }
-
-  .term-label,
-  .term-result {
-    color: var(--fg);
-  }
-
-  .chi-glyph {
-    font-family: 'Source Serif 4', Georgia, serif;
-    font-style: italic;
-    font-size: 1.08em;
-    line-height: 1;
-    padding-right: 0.04em;
-  }
-
-  /* Shared wide sticky-left split layout for Invariants & Roadmap */
-  .split-layout {
-    display: grid;
-    grid-template-columns: 300px minmax(0, 1fr);
-    gap: 64px;
-    align-items: start;
-  }
-
-  .split-head {
-    position: sticky;
-    top: calc(var(--header-h) + 40px);
-  }
+  .secondary:hover { background: var(--tint); }
 
   h2 {
-    margin: 0;
-    font-size: clamp(28px, 3vw, 34px);
-    font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: -0.028em;
+    font-size: clamp(38px, 3.5vw, 52px);
+    line-height: 1.1;
+    letter-spacing: -0.05em;
     text-wrap: balance;
   }
 
-  .split-sub {
-    margin: 14px 0 0;
-    font-family: var(--serif);
-    font-size: 17.5px;
-    line-height: 1.55;
-    color: var(--muted);
-  }
+  .text-link { font-size: 14px; }
 
-  /* 3. Invariants — full-bleed tonal band */
-  .invariants-band {
-    background: var(--code-bg);
-    border-top: 1px solid var(--rule);
-    border-bottom: 1px solid var(--rule);
-    padding: clamp(104px, 13svh, 180px) 0;
-  }
-
-  .guarantees {
+  .checks { padding-block: clamp(68px, 7vw, 112px); }
+  .topics {
+    margin-block: 40px;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 52px 56px;
-    margin: 0;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 38px 8%;
   }
 
-  .guarantee {
-    padding-top: 20px;
+  .topics > div {
     border-top: 1px solid var(--rule-strong);
+    padding-top: 21px;
   }
 
-  .guarantee dt {
-    margin: 0 0 10px;
-    font-size: 17px;
-    font-weight: 600;
-    letter-spacing: -0.012em;
-    color: var(--fg);
-  }
+  h3 { margin: 0; font-size: 19px; letter-spacing: -.025em; font-weight: 500; }
+  h3 a { text-decoration: none; display: flex; align-items: center; justify-content: space-between; }
+  h3 a:hover, p a:hover { color: var(--accent); }
+  .topics p { margin: 12px 0 0; }
+  .receipt { max-width: 65ch; margin: 52px auto 0; font: italic 22px/1.55 var(--serif); text-align: center; }
 
-  .guarantee dd {
-    margin: 0;
-    font-family: var(--serif);
-    font-size: 17.5px;
-    line-height: 1.65;
-    color: var(--body);
-  }
-
-  /* 4. Lean 4 — intimate centered spotlight */
-  .lean-band {
-    padding: clamp(112px, 15svh, 200px) var(--gutter);
-  }
-
-  .lean-inner {
-    max-width: 720px;
-    margin-inline: auto;
-    text-align: center;
-  }
-
-  .lean-pair {
-    display: inline-block;
-    margin-bottom: 22px;
-    padding: 5px 12px;
-    border: 1px solid var(--rule);
-    border-radius: 999px;
-    font-family: var(--mono);
-    font-size: 12px;
-    color: var(--muted);
-  }
-
-  .lean-inner h2 {
-    font-size: clamp(30px, 3.6vw, 40px);
-  }
-
-  .lean-inner > p:first-of-type {
-    margin: 24px 0 0;
-    font-family: var(--serif);
-    font-size: 19.5px;
-    line-height: 1.68;
-    color: var(--body);
-    text-wrap: pretty;
-  }
-
-  .section-link {
-    margin: 28px 0 0;
-    font-size: 15px;
-  }
-
-  /* 5. Invariants — wide sticky-left 2×2 band */
-  .roadmap-band {
-    border-top: 1px solid var(--rule);
-    padding: clamp(104px, 13svh, 180px) 0;
-  }
-
-  /* 6. Contribute — framed wide callout panel */
-  .contribute-band {
-    padding: clamp(20px, 3svh, 48px) 0 clamp(44px, 6svh, 88px);
-  }
-
-  .contribute-card {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 48px 64px;
+  .contribute {
+    display: flex;
     align-items: center;
-    padding: 56px 60px;
-    border: 1px solid var(--rule);
-    border-radius: 6px;
-    background: var(--code-bg);
-  }
-
-  .contribute-copy p {
-    margin: 18px 0 0;
-    max-width: 58ch;
-    font-family: var(--serif);
-    font-size: 18px;
-    line-height: 1.65;
-    color: var(--body);
-  }
-
-  .contribute-actions {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 18px;
-  }
-
-  .contribute-actions .btn {
-    gap: 0.35em;
-    white-space: nowrap;
-  }
-
-  .contribute-secondary {
-    display: flex;
+    justify-content: space-between;
     flex-wrap: wrap;
-    gap: 12px 24px;
-    font-size: 14.5px;
+    border-top: 1px solid var(--rule-strong);
+    gap: 30px;
+    padding-block: 64px 10px;
   }
 
-  /* Responsive breakpoints */
-  @media (max-width: 960px) {
-    .hero-grid {
-      grid-template-columns: 1fr;
-      gap: 36px;
-    }
+  .contribute p { max-width: 54ch; margin-bottom: 0; }
+  .links { gap: 24px; }
 
-    .hero-install,
-    .hero-right {
-      max-width: 544px;
-    }
-
-    .example-grid {
-      grid-template-columns: 1fr;
-      gap: 36px;
-    }
-
-    .split-layout {
-      grid-template-columns: 1fr;
-      gap: 44px;
-    }
-
-    .split-head {
-      position: static;
-    }
-
-    .contribute-card {
-      grid-template-columns: 1fr;
-      gap: 32px;
-      padding: 40px 36px;
-    }
+  @media (max-width: 1100px) and (min-width: 901px) {
+    .hero { grid-template-columns: 1fr 1fr; gap: 4%; }
+    h1 { font-size: 5.75vw; }
   }
 
-  @media (max-width: 640px) {
-    .hero-band {
-      padding: 36px 0 32px;
-    }
-
-    h1 {
-      font-size: 38px;
-      line-height: 1.08;
-    }
-
-    .lede {
-      margin-top: 16px;
-      font-size: 18px;
-    }
-
-    .actions {
-      margin-top: 24px;
-      gap: 24px;
-    }
-
-    .hero-install {
-      margin-top: 18px;
-    }
-
-    .examples-band {
-      padding: 20px 0 72px;
-    }
-
-    .tabs-caption {
-      display: none;
-    }
-
-    .invariants-band,
-    .roadmap-band {
-      padding: 72px 0;
-    }
-
-    .lean-band {
-      padding: 84px var(--gutter);
-    }
-
-    .lean-inner {
-      text-align: left;
-    }
-
-    .lean-inner > p:first-of-type {
-      font-size: 18px;
-    }
-
-    .tabs-bar {
-      margin-bottom: 28px;
-    }
-
-    .tabs {
-      gap: 22px;
-    }
-
-    .tab {
-      font-size: 14.5px;
-    }
-
-    .guarantees {
-      grid-template-columns: 1fr;
-      gap: 32px;
-    }
-
-    .contribute-card {
-      padding: 32px 24px;
-    }
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: minmax(0, 1fr); gap: 48px; padding-block: 60px; }
+    .hero > * { width: 100%; max-width: 570px; margin-inline: auto; }
+    h1 { font-size: clamp(44px, 9.2vw, 74px); }
+    .topics { gap: 30px; }
   }
 
-  @media (max-width: 380px) {
-    .tabs {
-      gap: 18px;
-    }
-
-    .tab {
-      font-size: 14px;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    :global(html.has-reveal) [data-reveal] {
-      opacity: 1;
-      transform: none;
-      transition: none;
-    }
-
-    .panel:not([hidden]) {
-      animation: none;
-    }
+  @media (max-width: 600px) {
+    .hero { padding-block: 44px 56px; gap: 42px; }
+    h1 { font-size: 11.6vw; line-height: 1.04; }
+    .lede { margin-top: 18px; font-size: 16px; }
+    .actions { margin: 24px 0 16px; }
+    .btn { padding-inline: clamp(12px, 4.2vw, 20px); font-size: 14px; gap: 8px; }
+    h2 { font-size: 36px; }
+    .topics { grid-template-columns: 1fr; margin-block: 28px; }
+    .receipt { text-align: left; font-size: 20px; margin-top: 32px; }
+    .contribute { padding-block: 48px 0; }
   }
 </style>

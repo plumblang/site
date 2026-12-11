@@ -1,209 +1,87 @@
-export type VerdictKind = 'conflict' | 'compared' | 'blocked' | 'systematics_limited';
+import { readFileSync } from 'node:fs';
+import { SITE } from '../config/site';
 
-export interface VerdictLine {
-  kind: VerdictKind;
-  label: string;
-  result: string;
-}
-
-export interface FieldExample {
-  id: string;
-  field: string;
-  question: string;
-  detail: string;
-  path: string;
-  code: string;
-  verdicts: VerdictLine[];
-  caught: string;
-}
-
-export const VERDICT_GLYPH: Record<VerdictKind, string> = {
-  conflict: '×',
-  compared: '✓',
-  blocked: '⊘',
-  systematics_limited: '≈',
-};
-
-// Every excerpt is a token-for-token slice of the named module, re-wrapped to at most 44 columns
-// so it never scrolls or wraps at 390px. Each re-wrapped module was checked with `plumb check`
-// and reproduces the verdicts below.
-export const FIELD_EXAMPLES: FieldExample[] = [
+const examples = [
   {
     id: 'cosmology',
     field: 'Cosmology',
-    question: 'Can one expansion history fit both galaxy distances and the local distance ladder?',
-    detail: '13 DESI DR2 distance ratios, the SH0ES H₀, and Planck’s sound horizon',
+    question: 'How fast is the universe expanding?',
+    detail: 'Planck infers the expansion rate from the cosmic microwave background under flat ΛCDM. SH0ES uses nearby stars and supernovae. Can one value of H₀ fit both?',
     path: 'examples/cosmology/hubble_tension.plumb',
     code: `compare planck_vs_shoes_h0:
   planck_2018_h0, shoes_2022_h0
     ~ flat_lcdm_hubble_network
-  at H0 in [60 km/s/Mpc, 80 km/s/Mpc],
+  at H0 in [60, 80] km/s/Mpc,
      r_d = 147.09 Mpc, Omega_m = 0.3
   accept chi2 <= 16
   expect conflict certified_enclosure
-  by consistency_graph
-
-compare desi_shoes_rd_honest:
-  desi_dr2_bao, shoes_2022_h0,
-  planck_2018_rd ~ flat_lcdm_hubble_network
-  at H0 in [66 km/s/Mpc, 73.4 km/s/Mpc],
-     r_d in [145 Mpc, 149 Mpc],
-     Omega_m in [0.256, 0.32]
-  accept chi2 <= 25
-  expect compared
   by consistency_graph`,
-    verdicts: [
-      {
-        kind: 'conflict',
-        label: 'planck_vs_shoes_h0',
-        result: 'χ² ≥ 322624/13117 ≈ 24.60',
-      },
-      {
-        kind: 'compared',
-        label: 'desi_shoes_rd_honest',
-        result: 'χ² < 22.90 across 15 obs',
-      },
-    ],
-    caught:
-      'Planck’s inferred H₀ and SH0ES exceed their joint χ² budget for every H₀ in the tested range. When Planck supplies the sound horizon instead, one shared set of parameters fits all 15 observations together.',
+    verdict: 'Conflict',
+    result: 'Minimum χ² ≈ 24.60 > 16',
+    explanation: 'Assuming independent Gaussian errors, the estimates differ by 4.96σ. Even the best fit exceeds the chosen χ² limit of 16. The check leaves the cause open.',
   },
   {
     id: 'quantum',
     field: 'Quantum',
-    question: 'What assumption turns 14,700 photon coincidences into a Bell violation?',
-    detail: 'Weihs\u00a0et\u00a0al.\u00a01998: S\u00a0=\u00a02.73\u00a0±\u00a00.02 at about 5%\u00a0detection efficiency',
+    question: 'Which photons made it into the count?',
+    detail: 'Weihs and colleagues recorded 14,700 pairs of photons in a Bell test. Both detectors had to fire for a pair to count. Could that selection affect the result?',
     path: 'examples/quantum/bell_chsh.plumb',
-    code: `measurement weihs_1998:
-    bell.chsh_s = 2.73 +- 0.02 {
-  assuming stat.gaussian_chsh
-  select truncate latent coincidence(
-    efficiency = eta_weihs)
-}
-
-compare weihs_naive:
-    weihs_1998 ~ chsh_bound(
-      local_hidden_variables.chsh_max)
+    code: `compare weihs_naive:
+  weihs_1998 ~ chsh_bound(
+    local_hidden_variables.chsh_max)
   accept excess <= 5
   expect blocked unconsumed_bias
     from weihs_1998.select
-  by gaussian_bound
-
-compare weihs_fair_sampling:
-    weihs_1998 ~ chsh_bound(
-      local_hidden_variables.chsh_max)
-  assuming stat.fair_sampling
-  accept excess <= 5
-  expect conflict declared_budget_exceeded
   by gaussian_bound`,
-    verdicts: [
-      {
-        kind: 'blocked',
-        label: 'weihs_naive',
-        result: 'unconsumed_bias (weihs_1998.select)',
-      },
-      {
-        kind: 'conflict',
-        label: 'weihs_fair_sampling',
-        result: 'excess = 73/2 > 5',
-      },
-    ],
-    caught:
-      'Only pairs detected on both sides entered the count. Plumb blocks the Gaussian test until fair sampling is assumed explicitly.',
+    verdict: 'Blocked',
+    result: 'Selection effect unaccounted for',
+    explanation: 'Plumb stops the comparison. If we explicitly assume the detected pairs represent all pairs, the result conflicts with the local hidden-variable bound.',
   },
   {
     id: 'particle',
     field: 'Particle',
-    question: 'Can two Standard Model predictions count as independent tests of muon g−2?',
-    detail: 'One 2025 world average, compared with the 2020 and 2025 theory totals',
+    question: 'Are the two muon g−2 tests independent?',
+    detail: 'The 2025 world average lies 5.76σ from the 2020 Standard Model prediction and 0.60σ from the 2025 prediction.',
     path: 'examples/particle/muon_g2.plumb',
-    code: `prediction a_mu_sm_2020: lepton.a_mu_e11
-    = 116591810 +- 43 {
-  assuming stat.gaussian_theory
-  derived from
-    benchmark.alpha_and_lepton_masses,
-    benchmark.qed_wp20, benchmark.ew_wp20,
-    benchmark.hlbl_wp20,
-    benchmark.hvp_lo_dispersive_wp20
-}
-prediction a_mu_sm_2025: lepton.a_mu_e11
-    = 116592033 +- 62 {
-  assuming stat.gaussian_theory
-  derived from
-    benchmark.alpha_and_lepton_masses,
-    benchmark.qed_wp25, benchmark.ew_wp25,
-    benchmark.hlbl_wp25,
-    benchmark.hvp_lo_lattice_wp25
-}
-
-compare muon_vs_both_branches: a_mu_exp
-    ~ joint(a_mu_sm_2020, a_mu_sm_2025)
+    code: `compare muon_vs_both_branches:
+  a_mu_exp ~ joint(
+    a_mu_sm_2020, a_mu_sm_2025)
   accept chi2 <= 9
   expect blocked unknown_dataset_dependence
   by gaussian_ldlt`,
-    verdicts: [
-      { kind: 'conflict', label: 'muon_vs_dispersive_2020', result: '|pull| ≈ 5.76' },
-      { kind: 'compared', label: 'muon_vs_lattice_2025', result: '|pull| ≈ 0.60' },
-      { kind: 'blocked', label: 'muon_vs_both_branches', result: 'unknown_dataset_dependence' },
-    ],
-    caught:
-      'The same measurement lies 5.76σ from the 2020 prediction and 0.60σ from the 2025 prediction. Both comparisons reuse that measurement, and the predictions share inputs, so Plumb blocks a joint fit with unspecified correlations.',
+    verdict: 'Blocked',
+    result: 'Unknown correlation',
+    explanation: 'Both tests use the same measurement, and the predictions share inputs. Plumb reports the separate results but blocks the joint fit until their dependence is specified.',
   },
   {
     id: 'gravity',
     field: 'Gravity',
-    question: 'Does the Hulse–Taylor pulsar’s orbit shrink at the rate Einstein predicted?',
-    detail: '35 years of timing PSR\u00a0B1913+16, with a correction for Galactic motion',
+    question: 'Is a pulsar’s orbit shrinking as predicted?',
+    detail: 'The Hulse–Taylor binary loses energy to gravitational waves. Comparing its orbital decay with general relativity requires a correction for motion through the Milky Way.',
     path: 'std/orbital.plumb',
-    code: `bounded b1913_galactic:
-  abs(delta) <= galactic_half_width
-  assuming regime.b1913_galactic_box
-
-measurement b1913_timing:
-    orbital.apparent_pbdot {
-  value b1913_apparent
-  shared b1913_galactic along ones
-  noise gaussian(sigma = b1913_stat_sigma)
-    assuming stat.b1913_timing
-}
-
-theory b1913_quadrupole {
-  assume ontology.b1913_gr_masses
-  predict orbital.apparent_pbdot =
-    b1913_intrinsic + galactic_correction
-}
-
-compare b1913_timing_check:
-    b1913_timing ~ b1913_quadrupole
+    code: `compare b1913_timing_check:
+  b1913_corrected_timing
+    ~ b1913_quadrupole
   accept chi2 <= 1
   expect systematics_limited
   by consistency_graph`,
-    verdicts: [
-      {
-        kind: 'systematics_limited',
-        label: 'b1913_timing_check',
-        result: 'χ² > 16.82 fixed, < 0.011 allowed',
-      },
-    ],
-    caught:
-      'With the Galactic correction fixed at its central value, the quadrupole prediction misses the timing budget. Allowing that bounded systematic to move within one quoted uncertainty brings it within budget.',
+    verdict: 'Systematics limited',
+    result: 'χ² can fall below 1',
+    explanation: 'The central correction leaves χ² above 16.82. Allowing the correction to vary within the assumed bounds brings χ² below 0.011. The conclusion depends on that choice.',
   },
 ];
 
-export const GUARANTEES = [
-  {
-    lead: 'Assumptions stay visible.',
-    body: 'A raw measurement cannot carry a model. Results inferred under ΛCDM, a fiducial template, or fair sampling must say so, and every theory compared against them must grant those premises.',
-  },
-  {
-    lead: 'Noise and bounds never mix.',
-    body: 'Statistical errors combine through exact covariance algebra. Worst-case systematic bounds are evaluated over their whole interval, never added in quadrature.',
-  },
-  {
-    lead: 'Shared errors are counted once.',
-    body: 'Calibrations shared between measurements add coherently and cancel when differenced. A joint fit is blocked when calibration is circular or the correlation between overlapping datasets is unspecified.',
-  },
-  {
-    lead: 'Every verdict is exact and auditable.',
-    body: 'No synthetic scores. Each check returns compared, conflict, systematics-limited, blocked, or unresolved, each with its reason, recorded in a verifiable receipt.',
-  },
-] as const;
+export const FIELD_EXAMPLES = examples.map((example) => {
+  const filename = example.path.split('/').pop()!;
+  const download = `/examples/${filename}`;
+  const source = readFileSync(`public${download}`, 'utf8');
+  // The display can reflow the comparison, but must track the released module.
+  const compact = (s: string) => s.replace(/\s+/g, '');
+  if (!compact(source).includes(compact(example.code))) {
+    throw new Error(`Update the homepage excerpt for ${example.path}`);
+  }
+  return {
+    ...example, filename, source, download,
+    href: `${SITE.project.githubUrl}/blob/${SITE.releaseTag}/${example.path}`,
+  };
+});

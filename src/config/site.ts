@@ -1,8 +1,8 @@
 export const SITE = {
   name: 'Plumb',
-  tagline: 'A strict referee for physics',
+  tagline: 'Test your theory against real data',
   description:
-    'Verify a theory against real data. Plumb finds the measurements it touches, and what they rule out. Built with agents in mind.',
+    'Write a physics model in Plumb, by hand or with an AI agent. Check it against published measurements and trace each result to its assumptions.',
   url: 'https://plumb-lang.sh',
   version: '0.3.0',
   releaseTag: 'v0.3.0',

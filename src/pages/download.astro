@@ -113,10 +113,10 @@ cargo install --locked --path .`;
 >
   <section class="column download" data-dl-root>
     <header class="dl-head">
-      <h1>Download</h1>
+      <h1>Download Plumb</h1>
       <div class="meta">
         <span>
-          Latest release:
+          Latest release
           <a href={SITE.project.latestReleaseUrl} target="_blank" rel="noopener noreferrer">
             <strong>{tag}</strong>
           </a>
@@ -160,27 +160,12 @@ cargo install --locked --path .`;
       >
         <div class="group">
           <h2>{p.script.name}</h2>
-          <div class="cmd-row" data-cmd-row data-cmd={p.script.cmd}>
-            <button
-              type="button"
-              class="cmd-trigger"
-              data-cmd-trigger
-              aria-label={`Copy ${p.label} install script`}
-              title="Click to copy"
-            >
-              <span class="cmd-prompt" aria-hidden="true">{p.script.prompt}</span>
-              <code class="cmd-code">{p.script.cmd}</code>
-            </button>
-            <button
-              type="button"
-              class="copy-btn cmd-copy"
-              data-cmd-copy
-              aria-label="Copy install command"
-              title="Copy"
-            >
-              <CopyIcon />
-            </button>
-          </div>
+          <button type="button" class="cmd-row copy-btn" data-copy={p.script.cmd} title="Copy install command">
+            <span class="sr-only">Copy {p.label} install script</span>
+            <span class="cmd-prompt" aria-hidden="true">{p.script.prompt}</span>
+            <code class="cmd-code">{p.script.cmd}</code>
+            <CopyIcon />
+          </button>
         </div>
 
         <div class="group">
@@ -196,27 +181,12 @@ cargo install --locked --path .`;
                     m.name
                   )}
                 </h2>
-                <div class="cmd-row" data-cmd-row data-cmd={m.cmd}>
-                  <button
-                    type="button"
-                    class="cmd-trigger"
-                    data-cmd-trigger
-                    aria-label={`Copy ${m.name} install command`}
-                    title="Click to copy"
-                  >
-                    <span class="cmd-prompt" aria-hidden="true">{m.prompt}</span>
-                    <code class="cmd-code">{m.cmd}</code>
-                  </button>
-                  <button
-                    type="button"
-                    class="copy-btn cmd-copy"
-                    data-cmd-copy
-                    aria-label={`Copy ${m.name} install command`}
-                    title="Copy"
-                  >
-                    <CopyIcon />
-                  </button>
-                </div>
+                <button type="button" class="cmd-row copy-btn" data-copy={m.cmd} title="Copy install command">
+                  <span class="sr-only">Copy {m.name} install command</span>
+                  <span class="cmd-prompt" aria-hidden="true">{m.prompt}</span>
+                  <code class="cmd-code">{m.cmd}</code>
+                  <CopyIcon />
+                </button>
               </div>
             ))}
           </div>
@@ -294,27 +264,6 @@ cargo install --locked --path .`;
         selectOs(next.getAttribute('data-dl-os') || 'linux', true);
       });
     });
-
-    root.querySelectorAll('[data-cmd-row]').forEach((row) => {
-      const cmd = row.getAttribute('data-cmd') || '';
-      const copyBtn = row.querySelector('[data-cmd-copy]');
-      const trigger = row.querySelector('[data-cmd-trigger]');
-      let timer = null;
-
-      const doCopy = async () => {
-        try {
-          await navigator.clipboard.writeText(cmd);
-          if (copyBtn) {
-            copyBtn.setAttribute('data-copied', 'true');
-            if (timer) clearTimeout(timer);
-            timer = setTimeout(() => copyBtn.removeAttribute('data-copied'), 1400);
-          }
-        } catch {}
-      };
-
-      trigger?.addEventListener('click', doCopy);
-      copyBtn?.addEventListener('click', doCopy);
-    });
   })();
 </script>
 
@@ -325,7 +274,7 @@ cargo install --locked --path .`;
 
   h1 {
     margin: 0;
-    font-size: 32px;
+    font-size: 36px;
     font-weight: 600;
     line-height: 1.15;
     letter-spacing: -0.028em;
@@ -393,7 +342,7 @@ cargo install --locked --path .`;
 
   .os-tab:hover,
   .os-tab[aria-selected='true'] {
-    color: var(--fg);
+    color: var(--accent);
   }
 
   .os-tab[aria-selected='true']::after {
@@ -403,7 +352,7 @@ cargo install --locked --path .`;
     right: 0;
     bottom: -1px;
     height: 2px;
-    background: var(--fg);
+    background: var(--accent);
   }
 
   .group {
@@ -471,57 +420,27 @@ cargo install --locked --path .`;
   }
 
   .cmd-row {
-    display: flex;
-    align-items: center;
+    width: 100%;
+    height: auto;
+    min-height: 46px;
+    gap: 0.8ch;
+    padding: 10px 14px;
     border: 1px solid var(--rule);
     border-radius: 6px;
-    background: var(--code-bg);
-    overflow: hidden;
-  }
-
-  .cmd-trigger {
-    appearance: none;
-    flex: 1 1 auto;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: 0.8ch;
-    min-height: 44px;
-    padding: 10px 12px 10px 16px;
-    border: 0;
-    background: none;
-    color: var(--fg);
-    font-family: var(--mono);
-    font-size: 13px;
-    line-height: 1.45;
+    font: 13px/1.5 var(--mono);
     text-align: left;
-    cursor: pointer;
-    overflow-x: auto;
-    scrollbar-width: thin;
-    transition: background-color 120ms ease;
   }
 
-  .cmd-trigger:hover {
-    background: var(--tint);
-  }
-
-  .cmd-prompt {
-    color: var(--muted);
-    user-select: none;
-    flex: none;
+  .cmd-row :global(svg) {
+    flex-shrink: 0;
   }
 
   .cmd-code {
-    background: none !important;
-    padding: 0 !important;
-    border-radius: 0 !important;
-    font-size: inherit !important;
-    color: var(--fg);
-    white-space: nowrap;
-  }
-
-  .cmd-copy {
-    margin-right: 8px;
+    flex: 1;
+    background: none;
+    padding: 0;
+    font-size: inherit;
+    overflow-wrap: anywhere;
   }
 
   .archive-row {
@@ -583,15 +502,6 @@ cargo install --locked --path .`;
     .pm-grid {
       grid-template-columns: 1fr;
       gap: 20px;
-    }
-
-    .cmd-trigger {
-      align-items: baseline;
-    }
-
-    .cmd-code {
-      white-space: normal;
-      overflow-wrap: anywhere;
     }
 
     .archive-row {

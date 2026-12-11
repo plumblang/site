@@ -2,293 +2,137 @@
 import CopyIcon from './CopyIcon.astro';
 import { SITE } from '../config/site';
 
-interface Props {
-  stacked?: boolean;
-}
-
-const { stacked = false } = Astro.props;
 const domain = new URL(SITE.url).host;
-const unixCmd = `curl -LsSf https://${domain}/install.sh | sh`;
-const winCmd = `irm https://${domain}/install.ps1 | iex`;
+const unix = `curl -LsSf https://${domain}/install.sh | sh`;
+const windows = `irm https://${domain}/install.ps1 | iex`;
 ---
 
-<div class:list={['quick-install', stacked && 'is-stacked']} data-quick-install data-unix={unixCmd} data-win={winCmd}>
-  <button
-    type="button"
-    class="qi-cmd-btn"
-    data-qi-cmd
-    aria-label="Click to copy install command"
-    title="Click to copy"
-  >
-    <span class="qi-prompt" aria-hidden="true" data-qi-prompt>$</span>
-    <code class="qi-code" data-qi-code>{unixCmd}</code>
+<div class="quick-install" data-install>
+  <label>
+    <span class="sr-only">Install command for</span>
+    <select aria-label="Install command for">
+      <option value={unix}>macOS</option>
+      <option value={unix}>Linux</option>
+      <option value={windows}>Windows</option>
+    </select>
+    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+      <path d="m2 4 4 4 4-4" stroke="currentColor" stroke-width="1.4" fill="none" />
+    </svg>
+  </label>
+  <button type="button" class="copy-btn" data-copy={unix} title="Copy install command">
+    <span class="sr-only">Copy install command</span>
+    <code>{unix}</code>
+    <CopyIcon />
   </button>
-  <div class="qi-controls">
-    <div class="qi-os" role="tablist" aria-label="Operating system">
-      <button type="button" role="tab" class="qi-os-btn" data-os="unix" aria-selected="true" tabindex="0">
-        macOS / Linux
-      </button>
-      <button type="button" role="tab" class="qi-os-btn" data-os="win" aria-selected="false" tabindex="-1">
-        Windows
-      </button>
-    </div>
-    <span class="qi-sep" aria-hidden="true"></span>
-    <button
-      type="button"
-      class="copy-btn qi-copy"
-      data-qi-copy
-      aria-label="Copy install command"
-      title="Copy"
-    >
-      <CopyIcon />
-    </button>
-  </div>
 </div>
 
-<script is:inline>
-  (() => {
-    const ua =
-      (navigator.userAgentData && navigator.userAgentData.platform) ||
-      navigator.userAgent ||
-      '';
-    const detected = /win/i.test(ua) ? 'win' : 'unix';
-
-    document.querySelectorAll('[data-quick-install]').forEach((root) => {
-      if (root.hasAttribute('data-qi-init')) return;
-      root.setAttribute('data-qi-init', 'true');
-
-      const unixCmd = root.getAttribute('data-unix') || '';
-      const winCmd = root.getAttribute('data-win') || '';
-      const osBtns = Array.from(root.querySelectorAll('[data-os]'));
-      const codeEl = root.querySelector('[data-qi-code]');
-      const promptEl = root.querySelector('[data-qi-prompt]');
-      const copyBtn = root.querySelector('[data-qi-copy]');
-      const cmdBtn = root.querySelector('[data-qi-cmd]');
-
-      let currentCmd = unixCmd;
-      let timer = null;
-
-      const applyOs = (os, focus) => {
-        currentCmd = os === 'win' ? winCmd : unixCmd;
-        if (codeEl) codeEl.textContent = currentCmd;
-        if (promptEl) promptEl.textContent = os === 'win' ? '>' : '$';
-        osBtns.forEach((b) => {
-          const on = b.getAttribute('data-os') === os;
-          b.setAttribute('aria-selected', String(on));
-          b.tabIndex = on ? 0 : -1;
-          if (on && focus) b.focus();
-        });
-      };
-
-      const copyCurrent = async () => {
-        try {
-          await navigator.clipboard.writeText(currentCmd);
-          if (copyBtn) {
-            copyBtn.setAttribute('data-copied', 'true');
-            copyBtn.setAttribute('aria-label', 'Copied');
-            if (timer) clearTimeout(timer);
-            timer = setTimeout(() => {
-              copyBtn.removeAttribute('data-copied');
-              copyBtn.setAttribute('aria-label', 'Copy install command');
-            }, 1400);
-          }
-        } catch {}
-      };
-
-      applyOs(detected, false);
-
-      osBtns.forEach((btn, i) => {
-        btn.addEventListener('click', () => {
-          applyOs(btn.getAttribute('data-os') || 'unix', false);
-        });
-        btn.addEventListener('keydown', (e) => {
-          const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-          if (!step) return;
-          e.preventDefault();
-          const next = osBtns[(i + step + osBtns.length) % osBtns.length];
-          applyOs(next.getAttribute('data-os') || 'unix', true);
-        });
-      });
-
-      copyBtn?.addEventListener('click', copyCurrent);
-      cmdBtn?.addEventListener('click', copyCurrent);
-    });
-  })();
+<script>
+  document.querySelectorAll<HTMLElement>('[data-install]').forEach((root) => {
+    const select = root.querySelector('select')!;
+    const button = root.querySelector('button')!;
+    const update = () => {
+      button.dataset.copy = select.value;
+      button.removeAttribute('data-copied');
+      button.querySelector('code')!.textContent = select.value;
+    };
+    const platform = navigator.userAgent;
+    select.selectedIndex = /Windows/i.test(platform) ? 2 : /Linux/i.test(platform) ? 1 : 0;
+    update();
+    select.addEventListener('change', update);
+  });
 </script>
 
 <style>
   .quick-install {
     display: flex;
-    align-items: stretch;
+    align-items: center;
+    width: fit-content;
+    max-width: 100%;
     border: 1px solid var(--rule);
     border-radius: var(--radius);
     background: var(--code-bg);
-    overflow: hidden;
   }
 
-  .qi-cmd-btn {
-    appearance: none;
-    flex: 1 1 auto;
-    min-width: 0;
+  label {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 0.9ch;
-    min-height: 42px;
-    padding: 9px 14px 9px 16px;
-    border: 0;
-    background: none;
-    color: var(--fg);
-    font-family: var(--mono);
-    font-size: 13px;
-    line-height: 1.45;
-    text-align: left;
-    cursor: pointer;
-    transition: background-color 120ms ease;
   }
 
-  .qi-cmd-btn:hover {
+  label::after {
+    content: '';
+    height: 18px;
+    border-right: 1px solid var(--rule-strong);
+  }
+
+  select {
+    appearance: none;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    color: var(--body);
+    padding: 0 30px 0 13px;
+    height: 44px;
+    font: 500 12px var(--sans);
+  }
+
+  label svg {
+    position: absolute;
+    right: 12px;
+    pointer-events: none;
+  }
+
+  .copy-btn {
+    flex: 1;
+    gap: 12px;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    min-height: 44px;
+    padding: 8px 13px;
+    background: transparent;
+    text-align: left;
+  }
+
+  .copy-btn:hover, label:hover {
     background: var(--tint);
   }
 
-  .qi-prompt {
-    color: var(--muted);
-    user-select: none;
-    flex: none;
-  }
-
-  .qi-code {
-    background: none !important;
-    padding: 0 !important;
-    border-radius: 0 !important;
-    font-size: inherit !important;
-    color: var(--fg);
-    white-space: nowrap;
-  }
-
-  .qi-controls {
-    flex: none;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 0 8px 0 12px;
-    border-left: 1px solid var(--rule);
-  }
-
-  .qi-os {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    height: 100%;
-  }
-
-  .qi-os-btn {
-    appearance: none;
-    position: relative;
-    height: 100%;
-    padding: 0;
-    border: 0;
+  .quick-install code {
+    flex: 1;
     background: none;
-    font-family: var(--sans);
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--muted);
-    cursor: pointer;
-    white-space: nowrap;
-    transition: color 120ms ease;
+    color: var(--body);
+    font: 12.5px/1.6 var(--mono);
+    padding: 0;
+    border: none;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
   }
 
-  .qi-os-btn:hover,
-  .qi-os-btn[aria-selected='true'] {
-    color: var(--fg);
+  .copy-btn :global(svg) {
+    flex-shrink: 0;
   }
 
-  .qi-os-btn[aria-selected='true']::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 1.5px;
-    background: var(--fg);
-  }
-
-  .qi-sep {
-    width: 1px;
-    height: 14px;
-    background: var(--rule);
-    flex: none;
-  }
-
-  .qi-copy {
-    flex: none;
-  }
-
-  .quick-install.is-stacked {
-    flex-direction: column;
-  }
-
-  .quick-install.is-stacked .qi-controls {
-    order: -1;
-    justify-content: space-between;
-    height: 34px;
-    padding: 0 6px 0 14px;
-    border-left: 0;
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .quick-install.is-stacked .qi-os {
-    gap: 16px;
-  }
-
-  .quick-install.is-stacked .qi-sep {
-    display: none;
-  }
-
-  .quick-install.is-stacked .qi-cmd-btn {
-    min-height: 44px;
-    padding: 10px 14px;
-    font-size: 13px;
-  }
-
-  @media (max-width: 680px) {
-    .quick-install {
-      flex-direction: column;
+  @media (max-width: 570px), (min-width: 901px) and (max-width: 1219px) {
+    .quick-install { display: block; width: 100%; position: relative; }
+    label { border-bottom: 1px solid var(--rule); }
+    label::after { display: none; }
+    select { width: calc(100% - 44px); height: 36px; }
+    label svg { right: 56px; }
+    .copy-btn { width: 100%; padding-inline: 10px; }
+    .copy-btn :global(svg) {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 44px;
+      height: 36px;
+      padding: 10px 14px;
+      border-left: 1px solid var(--rule);
     }
+    .quick-install code { font-size: clamp(11px, calc((100vw - 62px) / 29), 13px); }
+  }
 
-    .qi-controls {
-      order: -1;
-      justify-content: space-between;
-      height: 34px;
-      padding: 0 6px 0 14px;
-      border-left: 0;
-      border-bottom: 1px solid var(--rule);
-    }
-
-    .qi-os {
-      gap: 16px;
-    }
-
-    .qi-sep {
-      display: none;
-    }
-
-    .qi-cmd-btn,
-    .quick-install.is-stacked .qi-cmd-btn {
-      align-items: center;
-      gap: 0.6ch;
-      min-height: 42px;
-      padding: 10px 12px;
-      font-size: clamp(10px, 2.7vw, 12px);
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .qi-cmd-btn::-webkit-scrollbar {
-      display: none;
-    }
-
-    .qi-code {
-      white-space: nowrap;
-    }
+  @media (max-width: 374px) {
+    .quick-install code { letter-spacing: -0.035em; }
   }
 </style>

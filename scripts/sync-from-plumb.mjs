@@ -796,6 +796,17 @@ if (DOC_VERSION === 'latest') {
 
 // 5. Sync llms.txt & generate llms-full.txt + search index (latest only)
 if (DOC_VERSION === 'latest') {
+  const exampleDir = path.join(publicDir, 'examples');
+  ensureDir(exampleDir);
+  for (const source of [
+    'examples/cosmology/hubble_tension.plumb',
+    'examples/quantum/bell_chsh.plumb',
+    'examples/particle/muon_g2.plumb',
+    'std/orbital.plumb',
+  ]) {
+    fs.writeFileSync(path.join(exampleDir, path.basename(source)), readPlumbFile(source));
+  }
+
   const rawLlms = readPlumbFile('llms.txt');
   const webLlmsBody = rawLlms
     .replace(/\]\((?:\.\/|guide\/)?(0[1-8]-[a-z0-9-]+\.md)(#[^)]+)?\)/g, (_, file, hash = '') => {

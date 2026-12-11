@@ -1,0 +1,163 @@
+---
+const planck = { name: 'Planck 2018', mean: 67.36, sigma: 0.54 };
+const shoes = { name: 'SH0ES 2022', mean: 73.04, sigma: 1.01 };
+const tension = (shoes.mean - planck.mean) / Math.hypot(planck.sigma, shoes.sigma);
+const x = (value: number) => 11 + (value - 64) * 46;
+const middle = (x(planck.mean) + x(shoes.mean)) / 2;
+const ticks = Array.from({ length: 49 }, (_, i) => 64 + i / 4);
+
+// Unit-height Gaussian profile in standard deviations. Reuse it for the engraved fill.
+const profile = Array.from({ length: 161 }, (_, i) => {
+  const z = (i - 80) / 20;
+  return `${i ? 'L' : 'M'}${z.toFixed(2)} ${(-Math.exp(-z * z / 2)).toFixed(5)}`;
+}).join('');
+---
+
+<figure>
+  <svg class="plot" viewBox="0 0 574 354" role="img" aria-labelledby="plot-title plot-description">
+    <title id="plot-title">Two estimates of the Hubble constant</title>
+    <desc id="plot-description">
+      Planck 2018 under base ΛCDM gives 67.36 ± 0.54, and SH0ES 2022 gives 73.04 ± 1.01,
+      in kilometres per second per megaparsec. The peak-normalised Gaussian curves show
+      a separation of {tension.toFixed(2)} standard deviations assuming independent errors.
+    </desc>
+    <defs>
+      <path id="profile" d={profile} fill="none" stroke="currentColor" vector-effect="non-scaling-stroke" />
+      <pattern id="dots" width="11.5" height="11.5" patternUnits="userSpaceOnUse" x="11" y="7">
+        <circle cx="0.9" cy="0.9" r="0.78" fill="currentColor" opacity=".12" />
+      </pattern>
+      <clipPath id="frame"><rect x="11" y="0" width="552" height="283" /></clipPath>
+    </defs>
+    <rect x="10" width="555" y="62" height="218" fill="url(#dots)" />
+    <g class="distance" transform={`translate(${middle} 24)`}>
+      <path d="M-131 -6v12m0 -6h89m84 0h89m0 -6v12" fill="none" stroke="currentColor" />
+      <text y="7" text-anchor="middle">{tension.toFixed(2)}σ</text>
+    </g>
+    {[planck, shoes].map(({ mean, sigma, name }, index) => (
+      <g class:list={['estimate', index ? 'shoes' : 'planck']}>
+        <g transform={`translate(${x(mean)} 283)`}>
+          <path d="M0 -244V0" stroke="currentColor" stroke-dasharray="3 4" opacity="0.7" />
+          <g transform={`translate(${index ? 92 : -84} -203)`} text-anchor="middle">
+            <text class="name">{name}</text>
+            <text class="value" y="21">{mean} ± {sigma}</text>
+          </g>
+        </g>
+        <g clip-path="url(#frame)">
+          <g transform={`translate(${x(mean)} 283)`}>
+            {Array.from({ length: 36 }, (_, i) => {
+              const t = i / 36;
+              return <use href="#profile"
+                transform={`scale(${46 * sigma * (1 - 0.79 * t)} ${218 * (1 - t)})`}
+                stroke-width={i === 0 ? 2 : 0.87}
+                opacity={1 - 0.68 * t}
+              />;
+            })}
+          </g>
+        </g>
+        <circle cx={x(mean)} cy="65" r="4.3" stroke="var(--bg)" stroke-width="1.5" fill="currentColor" />
+      </g>
+    ))}
+    <g class="axis">
+      <path d="M11 283H563" stroke="currentColor" />
+      {ticks.map(tick => (
+        <g transform={`translate(${x(tick)} 283)`}>
+          <path d={`M0 0v${tick % 2 === 0 ? 9 : tick % 1 === 0 ? 6 : 3}`} stroke="currentColor" />
+          {tick % 2 === 0 && <text y="28" text-anchor="middle">{tick}</text>}
+        </g>
+      ))}
+      <text class="units" x="287" y="345" text-anchor="middle"><tspan>H₀</tspan> (km/s/Mpc)</text>
+    </g>
+  </svg>
+  <figcaption>
+    <span><i>Fig. 1</i> The Hubble tension</span>
+    <a href="#cosmology">
+      View code
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+        <path d="M8 2v12m-5-5 5 5 5-5" />
+      </svg>
+    </a>
+  </figcaption>
+</figure>
+
+<style>
+  figure {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .plot {
+    display: block;
+    width: 100%;
+    fill: currentColor;
+    overflow: visible;
+  }
+
+  .shoes {
+    color: var(--accent);
+  }
+
+  .distance {
+    font: italic 23px var(--serif);
+  }
+
+  .name {
+    font: 600 15.5px var(--sans);
+    letter-spacing: -0.02em;
+  }
+
+  .axis, .value {
+    font: 13px var(--mono);
+  }
+
+  .axis {
+    color: var(--muted);
+  }
+
+  .units {
+    font: 14px var(--sans);
+  }
+
+  .units tspan {
+    font: italic 18px var(--serif);
+  }
+
+  figcaption, figcaption a {
+    display: flex;
+    align-items: center;
+  }
+
+  figcaption {
+    margin: 20px 10px 0;
+    border-top: 1px solid var(--rule);
+    padding-top: 13px;
+    justify-content: space-between;
+    font: 15px var(--serif);
+  }
+
+  i {
+    margin-right: 9px;
+    color: var(--muted);
+  }
+
+  a {
+    gap: 7px;
+    font: 500 13px var(--sans);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--accent);
+  }
+
+  @media (max-width: 560px) {
+    .plot use:nth-child(even) { display: none; }
+    .name { font-size: 19px; }
+    .axis { font-size: 17px; }
+    .value { font-size: 16px; }
+    .units { font-size: 17px; }
+    .units tspan { font-size: 21px; }
+    .distance { font-size: 26px; }
+    figcaption { margin: 15px 3px 0; font-size: 14px; }
+    i { margin-right: 5px; }
+  }
+</style>

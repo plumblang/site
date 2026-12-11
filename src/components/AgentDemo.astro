@@ -1,0 +1,195 @@
+---
+import Arrow from './Arrow.astro';
+import CopyIcon from './CopyIcon.astro';
+---
+
+<section id="agents" aria-labelledby="agents-title">
+  <div class="stage">
+    <div>
+      <h2 id="agents-title">Test an idea with AI.</h2>
+      <p>Suppose you measure a speed of 300 ± 10 km/s. Move the slider to see which predictions fit within a limit of χ² ≤ 4.</p>
+      <div class="experiment">
+        <div class="reading"><label for="prediction">Predicted speed</label><output for="prediction" id="speed">350 km/s</output></div>
+        <input type="range" min="250" max="350" step="5" value="350" id="prediction" aria-describedby="estimate" />
+        <div class="scale" aria-hidden="true"><span>250</span><span>300</span><span>350</span></div>
+        <output for="prediction" id="estimate"><span>χ² = ((350 − 300) / 10)² = 25.00</span><b>Outside limit</b></output>
+      </div>
+    </div>
+
+    <div>
+      <div class="prompt">
+        <header>
+          <span>Agent prompt</span>
+          <button type="button" class="copy-btn" data-copy>
+            <CopyIcon />
+            <span>Copy prompt</span>
+          </button>
+        </header>
+        <p id="question">Use Plumb to compare a prediction of <strong>350 km/s</strong> with a measurement of 300 ± 10 km/s. Assume Gaussian noise and require χ² ≤ 4. Read <code>plumb doc quickstart</code>, write a .plumb file and run <code>plumb check</code>. Show me the code and explain the verdict.</p>
+      </div>
+      <p class="instructions"><a href="/download">Install Plumb</a> and paste the prompt into a coding agent with terminal access, or <a href="/docs#check-your-first-theory-in-60-seconds">try it by hand <Arrow /></a></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  const slider = document.querySelector<HTMLInputElement>('#prediction')!;
+  const question = document.querySelector<HTMLElement>('#question')!;
+  const copy = document.querySelector<HTMLButtonElement>('#agents [data-copy]')!;
+  const estimate = document.getElementById('estimate')!;
+  const update = () => {
+    const speed = slider.valueAsNumber;
+    const value = speed + ' km/s';
+    const chi2 = ((speed - 300) / 10) ** 2;
+    slider.setAttribute('aria-valuetext', value);
+    document.getElementById('speed')!.textContent = value;
+    estimate.querySelector('span')!.textContent = `χ² = ((${speed} − 300) / 10)² = ${chi2.toFixed(2)}`;
+    estimate.querySelector('b')!.textContent = chi2 <= 4 ? 'Within limit' : 'Outside limit';
+    estimate.classList.toggle('within', chi2 <= 4);
+    question.querySelector('strong')!.textContent = value;
+    copy.dataset.copy = question.textContent!;
+    copy.removeAttribute('data-copied');
+  };
+  slider.addEventListener('input', update);
+  update();
+</script>
+
+<style>
+  section {
+    scroll-margin-top: var(--header-h);
+    padding-block: clamp(56px, 6vw, 94px);
+    background: var(--code-bg);
+    border-block: 1px solid var(--rule);
+  }
+
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(0, .87fr) minmax(0, 1fr);
+    gap: 7%;
+    align-items: center;
+  }
+
+  h2 {
+    margin: 0;
+    font: 400 clamp(36px, 3.5vw, 52px)/1.1 var(--serif);
+    letter-spacing: -0.045em;
+  }
+
+  p {
+    margin: 18px 0 0;
+    line-height: 1.65;
+    color: var(--body);
+    text-wrap: pretty;
+  }
+
+  .experiment { margin-top: 30px; }
+
+  .reading, header, .scale, #estimate {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font: 500 14px var(--sans);
+  }
+
+  output, .scale {
+    font: 13px var(--mono);
+  }
+
+  #speed {
+    font-size: 15px;
+    color: var(--accent);
+  }
+
+  input {
+    display: block;
+    margin: 3px 0 0;
+    width: 100%;
+    height: 36px;
+    cursor: pointer;
+    appearance: none;
+    background:
+      linear-gradient(var(--accent), var(--accent)) center / calc(40% - 8px) 4px no-repeat,
+      linear-gradient(var(--rule-strong), var(--rule-strong)) center / calc(100% - 20px) 2px no-repeat;
+  }
+
+  input::-webkit-slider-thumb {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    background: var(--accent);
+    border: 2px solid var(--paper);
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  input::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    background: var(--accent);
+    border: 2px solid var(--paper);
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  @media (forced-colors: active) {
+    input { appearance: auto; }
+  }
+
+  .scale { color: var(--muted); font-size: 12px; }
+  #estimate {
+    flex-wrap: wrap;
+    margin-top: 22px;
+    gap: 8px 14px;
+    font: 13px var(--mono);
+  }
+
+  #estimate b { color: var(--v-conflict); font: 500 14px var(--sans); }
+  #estimate.within b { color: var(--v-ok); }
+
+  .prompt {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+  }
+
+  header {
+    border-bottom: 1px solid var(--rule);
+    padding: 6px 24px;
+  }
+
+  .prompt p {
+    font: 400 20px/1.53 var(--serif);
+    letter-spacing: -0.012em;
+    margin: 0;
+    padding: 21px 24px 24px;
+  }
+
+  strong { font-weight: 600; color: var(--accent); white-space: nowrap; }
+  code { font-size: 0.76em; white-space: nowrap; }
+
+  .copy-btn {
+    width: auto;
+    height: 38px;
+    background: none;
+    color: var(--accent);
+    gap: 8px;
+    font: 500 13px var(--sans);
+  }
+
+  .copy-btn:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .copy-btn[data-copied] span { font-size: 0; }
+  .copy-btn[data-copied] span::after { content: 'Copied'; font-size: 13px; }
+
+  .instructions { font-size: 14px; color: var(--muted); margin-top: 16px; }
+  .instructions a { color: var(--fg); white-space: nowrap; }
+  .instructions a:hover { color: var(--accent); }
+
+  @media (max-width: 900px) {
+    .stage { grid-template-columns: 1fr; gap: 28px; max-width: 650px; }
+  }
+
+  @media (max-width: 600px) {
+    .prompt p { padding: 16px 18px 18px; font-size: 18px; }
+    header { padding-inline: 18px; }
+  }
+</style>
