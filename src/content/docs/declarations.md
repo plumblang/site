@@ -20,10 +20,11 @@ To convert Planck lengths to metres, derive the length from $\sqrt{\hbar G/c^3}$
 
 ## `assumption` — Typed Epistemic Premises
 
-Each assumption has one of five kinds.
+Each assumption has one of six kinds.
 
 - `PhysicalOntology` — postulates physical entities or couplings (forbidden on raw `measurement`!)
 - `RegimeApproximation` — validity regime (flat FLRW, weak field, low redshift, etc.)
+- `NumericalApproximation` — numerical error bound (quadrature, surrogate, truncated series, etc.)
 - `CalibrationAndInstrument` — telescope/detector/anchor calibration model
 - `StatisticalModel` — likelihood or error distribution assumption
 - `MathematicalPremise` — mathematical regularity or remainder premise
@@ -31,14 +32,18 @@ Each assumption has one of five kinds.
 ```plumb
 assumption ontology.cold_dark_matter   : PhysicalOntology "Pressureless cold dark matter."
 assumption regime.low_z_cosmography    : RegimeApproximation
+assumption numeric.distance_quadrature : NumericalApproximation "Gauss-Legendre error stays below 1e-6."
 assumption calibration.hst_wfc3        : CalibrationAndInstrument
 assumption stat.gaussian_errors        : StatisticalModel
 assumption math.smooth_integrand       : MathematicalPremise
 
--- Optional: discharge a MathematicalPremise from a verified claim (Lean or built-in):
+-- Optional: state the proposition a verified claim (Lean or built-in) proves:
 assumption math.hypercharge_sum : MathematicalPremise "Multiplicity-weighted hypercharges sum to zero."
   states sum(f in sm_family_charges, f["d3"] * f["d2"] * f["Y"]) == 0
-  discharged by grav_u1
+
+-- A claim that discharges one stated premise proves its proposition:
+claim grav_u1 discharges math.hypercharge_sum
+  by lean "particle/proofs/grav_u1.lean"
 
 assumptions StatisticalModel {
   stat.gaussian_clock "Gaussian laboratory clock uncertainty"
@@ -47,6 +52,10 @@ assumptions StatisticalModel {
 ```
 
 Use `assumptions <Kind> { ... }` to group assumptions of one kind. Each entry keeps its full name and can carry a short description.
+
+A `MathematicalPremise` or `NumericalApproximation` can state the proposition it assumes with `states <proposition>`. A passing claim of the same proposition discharges it: write `discharges <premise>` on the claim, in the premise's module or in a module that imports it (see [Build a derivation tower across files](/docs/composition-and-ladders#build-a-derivation-tower-across-files)). A claim that discharges one premise can leave out its proposition, `claim <name> discharges <premise>`, and then proves exactly what the premise states. Write `claim <name>: <proposition> discharges <premise>, ...` to discharge several premises with one proof or to keep the proposition next to the proof. The `discharges` clause can stand anywhere among the claim's other clauses before `by`. Each premise has one discharging claim. Until the claim passes, the premise stays an open assumption.
+
+Use `NumericalApproximation` for the error of a numerical method and `RegimeApproximation` for the physical limit a calculation assumes. Both behave the same in checks and audits. `plumb axioms` lists them separately from postulates and the empirical floor so you can see which approximations remain to be proved (see [What a result rests on](/docs/verdicts-and-receipts#what-a-result-rests-on-plumb-axioms)).
 
 ## `artifact` and Inline `table`
 
@@ -115,13 +124,13 @@ inference example_obs : Vector[my_axes, mag] {
 ```
 
 Key stage notes:
-- `noise` supports `gaussian(sigma = <expr>)`, `gaussian(cov = <matrix>)`, `published_null(sigma = <expr>, p_value = <p>)`, `published_limit(confidence = <p>)`, and `published_interval(lower = <quantity>, upper = <quantity>, level = <p>) assuming <construction>`. Post-selected coincidence efficiency is declared with `select truncate latent coincidence(efficiency = <eta>)`.
+- `noise` supports `gaussian(sigma = <expr>)`, `gaussian(cov = <matrix>)`, `gaussian(precision = <matrix>)`, `published_null(sigma = <expr>, p_value = <p>)`, `published_limit(confidence = <p>)`, and `published_interval(lower = <quantity>, upper = <quantity>, level = <p>) assuming <construction>`. Post-selected coincidence efficiency is declared with `select truncate latent coincidence(efficiency = <eta>)`.
 - `select` supports:
   - `select mask covariate <pred>` — ignorable selection on independent covariates (e.g., `my_table["z"] > 0.05`).
   - `select model coordinate curve["rest_energy"] == wimp.rest_energy` selects the tabulated row at the compared theory's predicted rest energy.
   - `select truncate observed <pred>` — non-ignorable outcome selection (e.g., `select truncate observed x < 24.5 mag`, where `x` is the implicit variable denoting the current observed value at that stage, or a table column like `my_table["m_B"] < 24.5 mag`).
 - **Stage order:** `transform`, `bounded`, and `select` are applied in declared order (for example, placing `transform x => x - 0.012 mag` before vs after `select truncate observed x < 24.5 mag` changes which rows survive, and a `transform` after a `bounded` stage scales that systematic!). `noise` and `shared` Gaussian nuisances commute in the pooled covariance.
-- `supersedes_for <observation> when not <assumptions>` marks a deeper-tier `measurement` or `inference` that replaces a compressed summary when an audited candidate does not satisfy one of the listed assumptions. Each listed assumption must appear in the summary's `conditioned on ... requires` clause, and neither side may be a `prediction` (`P0323`). On a scope block, `when <routed observations> accept chi2 <= <number>` sets the cut for the complete replacement group. For tier routing under audit, see [Verdicts & Receipts](/docs/verdicts-and-receipts).
+- `supersedes <observation> when not <assumptions>` marks a deeper-tier `measurement` or `inference` that replaces a compressed summary when an audited candidate does not satisfy one of the listed assumptions. Each listed assumption must appear in the summary's `conditioned on ... requires` clause, and neither side may be a `prediction` (`P0323`). On a scope block, `when <routed observations> accept chi2 <= <number>` sets the cut for the complete replacement group. For tier routing under audit, see [Verdicts & Receipts](/docs/verdicts-and-receipts).
 - `derived from benchmark.common` names an opaque data source. Reusing the same tag across observations blocks an independence assumption. Reusing it across a model and its observation blocks circular calibration.
 - Use `CSV layout table` with a header and one axis. The optional `labels "id"` and `objects "object_id"` pins check row identities against the manifest. Use comma (default) or space as the delimiter. Fields may be double-quoted. Inside quotes, delimiters are literal and `""` represents one quote. Each record occupies one line. `layout matrix` reads numeric rows, and `layout count_prefixed` reads the dimension followed by its square in entries. Declare matrix axes in order. A square CSV covariance can name its common axis once. Nonzero decimal covariance entries must fit the normal binary64 range.
 - A `FITS` artifact reads a finite binary32 or binary64 primary image, a fixed-width `BINTABLE`, or a losslessly tiled image. Use `hdu 2` for the first extension or `hdu "EXTNAME"` to select by extension name. The default is the primary image if populated, or the sole extension if the primary is empty. A binary table has one axis, scalar numeric columns (`B`, `I`, `J`, `K`, `E`, or `D`) and fixed-width ASCII columns. Use `labels` and `objects` to verify identities. To fold over a FITS or CSV table, declare one unit per numeric data column in header order, omitting columns pinned as labels or objects, as in `FITS[mag, Dimensionless]`. Use `axes A` for an image vector and `axes A, A` for a square covariance. Tiled images support `NOCOMPRESS`, `GZIP_1`, `GZIP_2`, and integer `RICE_1`. FITS image axes follow row-major data order.
@@ -173,22 +182,58 @@ definitions, predicates, and predictions. A guard proved false produces
 the input range, it reports `unresolved bound_too_loose`. For example, a
 comparison can remain unresolved when its parameter box straddles a guard
 boundary even though a proposed witness satisfies the guard. Narrow the input
-range or use an `if` branch that establishes the required bound.
+range or use an `if` branch that establishes the required bound. In a
+`consistency_graph` comparison, Plumb tightens integrals and certified roots in
+an undecided guard and then splits the parameter box. A guard proved false on
+part of the box reports `unresolved bound_too_loose` for that subbox, and a box
+that still needs splitting after `max_validated_boxes` subboxes reports
+`unresolved work_limit`. A supplied witness never replaces this check over the
+whole box.
 
 A `def ... when` guard checks each call. A rule's [`valid when` clause](#rule--reviewed-role-to-role-maps) checks the input roles supplied to that rule.
+
+A parameter typed `Function[argument units..., result unit]` takes a definition
+by name: a top-level `def`, a member definition or backend range binding of the
+calling theory, or a theory's `Function` parameter. Plumb checks the call as if
+the definition's body were written at the call site with that name in place of
+the parameter, so guards, certificates and refusals are those of the written-out
+form. Inside a theory the name reads the compared theory's member, including a
+member a child theory replaces.
+
+<!-- plumb:check -->
+```plumb
+def window_sum(D: Function[Dimensionless, Dimensionless], lo, hi): Dimensionless =
+  sum(l in range(lo, hi), D(l))
+def triangular(l) when l >= 0 = l * (l + 1) / 2
+
+claim first_four: window_sum(triangular, 0, 4) == 10
+  expect conditional_result
+  by exact_rational
+claim negative_multipole: window_sum(triangular, -1, 1) == 0
+  expect blocked domain_violation
+  by exact_rational
+```
 
 Supported expression forms:
 - Arithmetic: `+`, `-`, `*`, `/`, `^`, unary `-`
 - Comparisons & logic: `==`, `!=`, `<`, `<=`, `>`, `>=`, `and`, `or`, `not`
-- Built-in constants & math: `pi`, `inf`, `ones`, `sqrt(x)`, `abs(x)`, `exp(x)`, `ln(x)`, `log10(x)`
+- Built-in constants & math: `pi`, `inf`, `ones` and the functions in [Expressions, Built-In Functions & Control Forms](#expressions-built-in-functions--control-forms)
 - Indexing: `my_table["col_name"]`
 - Binders & aggregations: `integral(u in range(a, b), body)`, `sum(row in my_table, body)`, `prod(...)`, `let x = e1 in e2`, `if cond then e1 else e2`
 
 Circular functions take an angle. For example, `sin(90 deg)` is exactly `1`, and one degree equals 3600 arcseconds. `tan(a)` requires an angle range free of poles. The principal inverse functions `asin`, `acos`, and `atan` return angles. The hyperbolic functions `sinh`, `cosh`, and `tanh` take and return dimensionless values.
 
-Use `deriv(x, e)` for a partial derivative with respect to an independent scalar coordinate. Its unit is the unit of `e` divided by the unit of `x`. For example, `deriv(a, sin(a)) * 1 rad` equals `cos(a)`. A derivative at a pole, a domain hole, or an unresolved branch boundary cannot be certified.
+Use `deriv(x, e)` for a partial derivative with respect to an independent scalar coordinate. Its unit is the unit of `e` divided by the unit of `x`. For example, `deriv(a, sin(a)) * 1 rad` equals `cos(a)`. Through an `integral`, `deriv` differentiates under the integral sign and adds the terms from limits that depend on `x`. A derivative at a pole, a domain hole, an unresolved branch boundary, or a point where the arguments of `max` or `min` are equal cannot be certified.
 
-In predictions, integration limits may vary across a parameter box. The enclosure covers the integrals for every pair of limits in the evaluated ranges, including reversed limits. Claim-based `certified_quadrature` requires closed limits that evaluate exactly.
+Integration limits may depend on parameters in predictions and `certified_quadrature` claims. Plumb encloses the integral for each parameter assignment, including assignments that reverse the limits. Use consecutive `forall` binders with finite intervals to check a bound over a parameter box.
+
+<!-- plumb:check -->
+```plumb
+claim decay_integral : forall a in [1, 2],
+  integral(x in range(0, a), exp(-x)) < 0.9
+  expect conditional_result
+  by certified_quadrature
+```
 
 Use `certified_root` when a model defines a coordinate implicitly. The bracket endpoints must be strictly ordered with compatible units. Plumb checks that the residual has a derivative of one strict sign throughout the bracket and that the endpoint values enclose zero. An endpoint may itself be the root. For parameter boxes these conditions must hold for every assignment in the box being evaluated. The result encloses all corresponding roots. Its width can reflect parameter variation as well as numerical precision.
 
@@ -202,7 +247,7 @@ claim coordinate_bound : forall p in [1, 2], 1.4 < implicit_coordinate(p) < 1.7
   by interval_enclosure
 ```
 
-Root enclosures can be used in interval claims and theory predictions checked by `consistency_graph`. Use a bracket on which the residual is differentiable with a derivative bounded away from zero. Plumb currently requires an explicit formula if you need derivatives of the root as a function of other parameters.
+Root enclosures can be used in interval claims and theory predictions checked by `consistency_graph`. Use a bracket on which the residual is differentiable with a derivative bounded away from zero. The residual may contain integrals with constant limits, which Plumb differentiates under the integral sign, refining the integration panels and subdividing the bracket together. If that slope still has both signs when the root's work limit runs out, the check is `unresolved work_limit`; narrow the bracket. A residual that is undefined at a point Plumb samples in the bracket gives `blocked domain_violation`, and a residual that exhausts the evaluation budget gives `unresolved work_limit`. An integral whose limits move with the root variable is refused as `blocked unsupported`; substitute `t = a + (b - a) * u` to integrate over fixed limits. Plumb currently requires an explicit formula if you need derivatives of the root as a function of other parameters.
 
 ## `theory` — Parameters, Assumptions, Definitions, and `extends`
 
@@ -324,6 +369,7 @@ theory background extends flat_lcdm {
 - An arm with no binders ignores the row's coordinates. A lone binder takes a row's single coordinate by position. If the arm has more binders, a single coordinate binds by name and the remaining binders take matching `at` bindings. When a row has several coordinates, their keys must match the arm's binder names exactly. Duplicate coordinate keys and dimensional mismatches block the comparison. In a row without coordinates, binders can take matching `at` bindings.
 - An arm may read a sibling role by its last segment or full path, as a value or applied to binders (`d_m_over_r_d(z)`). A binder or theory parameter of the same name takes precedence; write the full path to read the role.
 - A prediction's `assuming` clause satisfies `conditioned on ... requires` and enters the ledger only when that prediction is evaluated.
+- Append `shared <bounded> along <weight>` to an arm when the prediction itself is only known to within a worst-case bound, for example the certified error of a surrogate: `predict cosmo.omega_de = omega_hat(lam) shared surrogate_error along 1`. The weight is an exact dimensionless number. The systematic's bound has the role's dimension, and its `assuming` premises enter the ledger with the prediction. `bounded_gaussian`, `gaussian_ldlt`, `consistency_graph` and `exclusion_contour` carry the shift with the opposite sign to an observation's, so the same systematic on both sides cancels. A rule or another arm of the theory that reads the shifted role gives `blocked unconsumed_bias`: declare the propagated systematic on the prediction of the role you compare instead.
 
 ## `rule` — Reviewed Role-to-Role Maps
 
@@ -363,7 +409,7 @@ Inside an arm each input role is in scope by its last segment or full path (and 
 For a role without a theory prediction, Plumb looks for a chain of up to six rules whose starting inputs the theory can predict. Each evaluated rule's grants enter the ledger and count toward conditioning. The receipt records the chain in `bridge_id`.
 
 - A prediction of the theory always outranks a rule.
-- No chain: `Blocked(MissingBridge)`. Two chains (two predictions of the same theory onto the role, or two rules that both reach it): `Blocked(AmbiguousBridge)` — Plumb never picks one for you.
+- No chain: `blocked missing_bridge`. Two chains (two predictions of the same theory onto the role, or two rules that both reach it): `blocked ambiguous_bridge` — Plumb never picks one for you.
 - Rules must not form a cycle (`P0330`).
 
 ## `condition`
@@ -403,7 +449,29 @@ claim impossible : 1 == 0
   by lean refute "proofs/impossible.lean"
 ```
 
+A claim can discharge stated premises, including premises declared in an imported module. Write `discharges <premise>, ...` among its clauses before `by`:
+
+```plumb
+claim rvm_expansion_positive: forall z in [0, 2], forall om in [0.2, 0.4], forall nu in [-0.01, 0.01], rvm_e2(z, om, nu) > 0
+  discharges math.cand.rvm_expansion_positive
+  by interval_enclosure
+```
+
 Claims can also test theory-condition correspondence (`T supports cond(...)` / `T conflicts cond(...)`), supply explicit `witness x = ...`, and declare `assuming ...`.
+
+An `ode` proposition states that closed-form surrogates track the solution of an initial value problem within a residual and an error bound. Check it `by ode_residual` (see [Certify an ODE surrogate](/docs/checkers-and-diagnostics#certify-an-ode-surrogate)):
+
+```plumb
+-- Taylor polynomials of sin t and cos t for x' = v, v' = -x.
+claim oscillator:
+  ode t in [0, 1] {
+    x' = v from 0 approx t - t^3 / 6 + t^5 / 120 - t^7 / 5040,
+    v' = -x from 1 approx 1 - t^2 / 2 + t^4 / 24 - t^6 / 720 + t^8 / 40320
+  } residual <= 0.00003, error <= 0.0001
+  by ode_residual
+```
+
+A surrogate can carry its own `residual <= eps, error <= delta`. Surrogates can also come in contiguous pieces after a system declared without them, `ode t in [0, 2] { y' = -y from 1 } on [0, 1] { y approx s0 } residual <= eps, error <= delta on [1, 2] { y approx s1 } residual <= eps, error <= delta`.
 
 **`compare`** tests one or more observables against a model: a `theory` (each observed role is produced by the theory's one prediction onto it, or by a chain of rules), a named prediction group (which must target every observed role), another observable `obs1 ~ obs2`, or a `condition`:
 
@@ -430,7 +498,7 @@ Notes on `compare` bindings and multi-observable comparisons:
 - For a unitful interval in `at`, write either a trailing shared unit (`name in [lo, hi] Unit`) or a unit on each endpoint (`name in [lo Unit, hi Unit]`), matching theory parameter boxes. Do not attach units both inside and after the brackets.
 - A comparison against a theory resolves each observed role separately, so the observables may record distinct roles and units, and several observables of one role share one prediction (under `gaussian_ldlt`, `bounded_gaussian`, and `consistency_graph`).
 - Naming a prediction as the model selects that prediction even when its theory has another prediction onto the same role.
-- Run `plumb fmt <file>...` to normalize layout and decimal spelling. Scientific notation such as `2.1e-5` keeps its exponent.
+- Run `plumb fmt <file>...` to normalize layout and decimal spelling. Scientific notation such as `2.1e-5` keeps its exponent. A declaration wider than 100 columns breaks at operators, call arguments, list commas, `let` bindings, `if`/`else` branches and `ode` equations; quoted statements move to their own line but are never split. Comments stay where you wrote them.
 
 ## Scopes and audit policies
 
@@ -468,7 +536,7 @@ Frozen scope policies:
 - `alpha <p>` sets a decimal upper-tail probability strictly between zero and one. A block with `accept chi2 <= alpha` uses the χ² critical value for its selected Gaussian rows. Each row contributes one degree of freedom at a candidate point. This calibrates the block's acceptance region. The audit still searches the declared parameter box for a common point. Write a numeric cut to set a fixed budget.
 - `accept q_dmap <= <number>` adds a cut on the difference between the overall minimum χ² and the sum of the minima of the scope's blocks. Declare at least two observation check blocks in that scope. The cut requires certified bounds for a complete, independent partition and is unresolved if the bounds straddle the threshold or the partition cannot be certified.
 - `share witness with <scope>` also audits the linked scope against the same theory. Use a qualified path for an imported scope. A comma-separated list links several scopes. Links can be followed transitively and must be acyclic. Every linked scope keeps its own checks and conditioning policies. The audit also checks their budgets at one common parameter assignment.
-- `allow <assumptions>` — explicitly authorizes listed library assumptions when asserted by a candidate theory or prediction under audit. Any library `MathematicalPremise` that is `discharged by` a passing library claim is also admitted automatically into conditioned audit blocks without requiring an `allow` entry.
+- `allow <assumptions>` — explicitly authorizes listed library assumptions when asserted by a candidate theory or prediction under audit. Any library `MathematicalPremise` or `NumericalApproximation` that a passing library claim discharges is also admitted automatically into conditioned audit blocks without requiring an `allow` entry.
 
 In a linked audit, the primary scope's `baseline` and `allow` declarations determine the reported complexity and `price`, and each scope applies its own `limit`s using its own baseline, authorized assumptions, and observation checks.
 Plumb checks for accommodation and unused parameters against each linked scope's own baseline, so a parameter inherited from the primary baseline can still count as added against a companion baseline.

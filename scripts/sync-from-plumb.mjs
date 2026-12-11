@@ -829,7 +829,7 @@ if (DOC_VERSION === 'latest') {
     `- Full single-file guide: ${SITE_URL}/llms-full.txt`,
     `- Install (macOS / Linux): \`curl -LsSf ${SITE_URL}/install.sh | sh\` or \`brew install plumblang/tap/plumb\``,
     `- Install (Windows): \`irm ${SITE_URL}/install.ps1 | iex\` or \`scoop bucket add plumblang https://github.com/plumblang/scoop-bucket && scoop install plumblang/plumb\``,
-    `- Install (Cargo / npm): \`cargo install plumb-lang\` or \`npm install -g plumb-lang\` (\`npx plumb-lang\`)`,
+    `- Install (npm): \`npm install -g plumb-lang\` (\`npx plumb-lang\`)`,
     `- Repository & Releases: ${REPO_URL}`,
   ].join('\n');
 

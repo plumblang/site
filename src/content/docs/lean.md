@@ -59,13 +59,17 @@ Theory `where` clauses, including inherited clauses, become hypotheses of the Le
 | `blocked missing_asset` | The Lean sidecar or project proof sources are unavailable. Check the path. |
 | `blocked unsupported` | Plumb cannot express a theory’s `where` clause as a Lean hypothesis. |
 | `blocked domain_violation` | The claim is outside the supported fragment (or has an empty interval or a provably empty `where` domain), or Lean rejected the proof, statement or axioms. Read the finding detail. |
-| `blocked backend_unavailable` | Plumb could not find a usable Lean backend or required `PLUMB_LEAN_OLEAN_CACHE` library for a `Real` target. Run `plumb doctor --lean`. |
+| `blocked backend_unavailable` | Plumb could not find a usable Lean backend or required `PLUMB_LEAN_OLEAN_CACHE` library for a `Real` target, or Lean could not start inside the macOS sandbox (for example because `plumb` itself runs inside another sandbox). Run `plumb doctor --lean`. |
 | `unresolved timeout` | Verification ran out of time. Set `PLUMB_LEAN_TIMEOUT_SECS` to change the 120-second timeout. |
 
-Use `assumption math.balance: MathematicalPremise states <proposition>
-discharged by balance` to use a verified claim as a premise (a refuted claim
-cannot discharge a premise). The proof must establish the same proposition.
-Use `plumb trace` to see its assumptions and axioms in downstream checks.
+Declare `assumption math.balance: MathematicalPremise states <proposition>`
+and write `discharges math.balance` on the claim to use a
+verified claim as a premise (a refuted claim cannot discharge a premise). The
+proof must establish the same proposition. A `NumericalApproximation` that
+states its error bound can be discharged the same way. A claim that discharges
+one premise can leave out its proposition, `claim <name> discharges <premise>`,
+and proves exactly what the premise states. Use `plumb trace` or
+`plumb axioms` to see the proof's assumptions and axioms in downstream checks.
 
 ## Worked examples
 

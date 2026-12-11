@@ -14,7 +14,13 @@ $$x = \mu + A\epsilon + S u + W \delta$$
 - $\mu$ is the central value (after any deterministic `transform`).
 - $A\epsilon$ is independent statistical noise (`noise gaussian(...)`).
 - $S u$ are **shared Gaussian nuisances** (`nuisance` attached via `shared ... along ...`).
-- $W \delta$ are **deterministic bounded systematics** (`bounded` attached inline or via top-level `shared ... along ...`).
+- $W \delta$ are **deterministic bounded systematics** (`bounded` attached inline or via top-level `shared ... along ...`, on an observation or on a theory's `predict`).
+
+## Gaussian precision matrices
+
+If a release supplies the inverse covariance $P$, declare `noise gaussian(precision = P)` with a matrix artifact. Its rows and columns follow the observation's axis order. For an untyped matrix, the numerical entry $P_{ij}$ is in the reciprocal product of the units of rows $i$ and $j$. For a common entry unit, an explicit annotation such as `Matrix[km^-2]` gives Plumb the scale to convert. A covariance matrix passed as `cov` reads its annotation the same way, so `Matrix[km^2]` entries convert to the observation's unit squared. A CSV or FITS covariance must already be in the observation's unit squared. Fit design and basis matrices and `correlated` cross covariances read entries as printed, so they refuse an element unit (`blocked unsupported`). The full matrix must be symmetric positive definite. Use a single Gaussian argument, `sigma`, `cov`, or `precision`.
+
+For the full observation, Plumb scores the residual $r$ as $r^\top P r$. A row mask marginalizes the omitted rows. A linear fit uses the same precision for its residual and design columns, including when it emits a factor. Declare any additional shared Gaussian nuisances or bounded shifts separately, and use `includes` on the matrix artifact for any nuisance already represented by the published likelihood.
 
 ## Published centres and fixed covariates
 
@@ -70,8 +76,10 @@ A calibration drift bounded by $\pm 0.02\text{ mag}$ gives a range of possible
 shifts. Put it in `bounded`. Plumb reports `P0312` if a Gaussian covariance
 includes a bounded systematic.
 
-Use `gaussian_ldlt` for Gaussian errors alone. Use `bounded_gaussian` or
-`consistency_graph` when the comparison includes bounded shifts. At a fixed
+Use `gaussian_ldlt` or `bounded_gaussian` for point comparisons (both evaluate
+bounded shifts, with `bounded_gaussian` making the presence of worst-case bounds
+explicit), and `consistency_graph` for parameter-box comparisons with bounded
+shifts on observations or predictions. At a fixed
 prediction, `bounded_gaussian` reports the following verdicts.
 
 - `compared` means the budget holds throughout the allowed range of shifts.

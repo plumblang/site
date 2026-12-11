@@ -8,7 +8,7 @@
 - Full single-file guide: https://plumb-lang.sh/llms-full.txt
 - Install (macOS / Linux): `curl -LsSf https://plumb-lang.sh/install.sh | sh` or `brew install plumblang/tap/plumb`
 - Install (Windows): `irm https://plumb-lang.sh/install.ps1 | iex` or `scoop bucket add plumblang https://github.com/plumblang/scoop-bucket && scoop install plumblang/plumb`
-- Install (Cargo / npm): `cargo install plumb-lang` or `npm install -g plumb-lang` (`npx plumb-lang`)
+- Install (npm): `npm install -g plumb-lang` (`npx plumb-lang`)
 - Repository & Releases: https://github.com/plumblang/plumb
 
 ## Start here
@@ -28,6 +28,15 @@ require pins, including for inline `audit ... against ...`.
 `--out` saves `receipt.json` and `report.md`. Use `--force` to replace an
 attempt. A completed check can report `conflict`, `blocked` or `unresolved`
 and exit 0. Read the verdict. Use `--deny <status>` to fail on that status.
+
+When an audit is `incomplete`, `plumb goals <file.plumb> --scope <S> --json`
+prints `{"status": ..., "open_goals": [...]}`: one typed goal per gap, with
+its block, observation and next step. `missing_prediction` names the role,
+expected unit and coordinate axes to predict. `broken_premise` lists every
+conditioning premise the model does not grant, and any deeper observation
+that supersedes the summary. `missing_data` marks an empirical gap, not a
+theory gap. `unproved_assumption` never changes the status. Close a goal and
+rerun; the same goals appear in `receipt.json` under `body.open_goals`.
 
 Declare a `role` to connect data with `theory ... predict`. Use
 `inference ... conditioned on ... requires ...` for model-dependent
@@ -51,7 +60,41 @@ numeric literals count toward audit complexity.
 
 Use `def f(x) when x > 0 = 1 / x` to declare a definition's domain.
 A guard proved false gives `blocked domain_violation`. If Plumb cannot
-certify the guard over the input range, it gives `unresolved bound_too_loose`.
+certify the guard over the input range, it gives `unresolved bound_too_loose`,
+or `unresolved work_limit` once `consistency_graph` has split the box
+`max_validated_boxes` times.
+A parameter typed `Function[Dimensionless, Dimensionless]` takes a definition
+by name, such as `def apply(f: Function[Dimensionless, Dimensionless], x) = f(x)`
+called as `apply(sq, 3)`. Plumb checks the call as its written-out form.
+
+Use `claim name : forall p in [lo, hi], abs(integral(...) - reference(p)) < e
+by certified_quadrature` to verify an integral error bound on a finite parameter
+box. Integration limits can depend on the parameters. Exhausted enclosure work
+returns `unresolved work_limit`. `by interval_enclosure` checks an
+inequality without integrals over a `forall` box the same way: when the
+enclosure over the whole box is too loose, Plumb bisects the box into cells
+until every cell holds or one cell fails. Both `exact_rational` (top-level or
+over a table) and `interval_enclosure` (top-level or under `forall`, outside
+`exists`) also certify `and` conjunctions.
+
+Use `claim name : forall p in [lo, hi], ode t in [t0, t1] { y' = F(t, y, p)
+from y0 approx surrogate(t, p) } residual <= eps, error <= delta by ode_residual` to
+certify an approximate ODE solution proposed elsewhere, for example a Chebyshev
+fit (`chebyshev(n, x)`) from an external solver stored as table data. Plumb
+bounds the residual and proves that the true solution stays within `delta` of
+the surrogate over the whole box. Write `from y0 within d0 approx s` for an
+initial value known only to within `d0`. Give a surrogate its own bounds with
+`approx s residual <= eps, error <= delta`, or declare the system without
+surrogates and list contiguous pieces `on [a, b] { y approx s } residual <= eps,
+error <= delta`. Discharge a `NumericalApproximation` that
+states the same proposition, then carry `delta` into a `bounded` systematic that
+the theory's prediction declares: `predict role = s(...) shared surrogate_error
+along 1`. A bounded shift on a prediction is a worst-case range, never variance.
+Read the certified solution in a later claim as `<premise>.<state>(t, p, ...)`
+and check it `by surrogate_certificate`: each read becomes the piece's surrogate
+plus an offset within its error bound. `t` may depend on the claim's `forall`
+variables; its enclosure must stay inside the `ode` interval, and across knots
+each `t` reads the earlier piece that contains it.
 
 Write `where w0 + wa < 0` inside a theory to restrict its parameter domain.
 Every clause, including those inherited via `extends`, must hold.
@@ -64,9 +107,16 @@ A provably empty domain also blocks Lean proofs and refutations.
 The quickstart starts with a labeled CSV table and an `Axes` file. JSON
 `Table` and `Matrix` accept finite numbers and quoted exact values such as
 `"1/3"`. Omit `axis_manifest_sha256` to bind to declared axes automatically.
-In a `Matrix`, use `includes` to list nuisances already in the covariance.
+Use `noise gaussian(precision = P)` when a release gives a symmetric positive
+definite inverse covariance in observation axis order. Plumb scores residuals
+with the precision directly and marginalizes omitted rows when masking.
+In a `Matrix`, use `includes` to list nuisances already in the Gaussian model.
+Keep numbers as printed and put a printed scale in the artifact's element type,
+as in `Table[Dimensionless, 1e-8 erg/cm^2/s]` or `Matrix[1e-4 m^2]`; reads give
+the exact physical quantity. Scaled units are refused elsewhere (`P0112`).
 An optional `"$schema"` string enables editor validation. In an `Axes` file,
-use the case-sensitive declared role name or its unique last segment. See the
+use the case-sensitive declared role name or its unique last segment, or omit
+`"role"` in a lookup-only table manifest. See the
 [artifact schemas](https://github.com/plumblang/plumb/tree/main/schemas/v1/) and [language reference](https://plumb-lang.sh/docs/language.md).
 
 Write vectors as `[2 m, 3 m]` and matrices as `[[2, 1], [0, 3]]`. Use one
@@ -94,6 +144,15 @@ For an external solver point audit, pass `--class <path>` or `--camb <path>`.
 Plumb records the binary and table digests. Add `--class-sha256` or
 `--camb-sha256` to verify pins. The matching executable pin is required under
 `--locked`.
+A CAMB spectrum binding can cover a multipole range, read as `tt(l)`:
+`tt(l in range(576, 6326)) : Dimensionless from camb.lensed_tt(<cosmology>, l, <discrepancy>)`.
+Pass it to a release's band helper, such as `act_dr6_band_mean(tt, band)` or
+`plik_lite_band_sum(tt, band)`. `camb.lens_potential_pp` gives CAMB's
+lensing-potential `PP` = [L(L+1)]² C_L^φφ/(2π); sum it over the joint
+ACT, Planck and SPT lensing windows with
+`cmb_convergence_cl_from_pp(aps_lensing_band_sum(pp, band))`.
+The final argument of a backend binding is your declared solver discrepancy,
+not a convergence measurement; findings are conditional on it.
 
 For linear fits, `emit (label: role = expr)` names an affine projection.
 Use `pin (a, b) from upstream.view` to keep joint covariance and data
@@ -133,25 +192,71 @@ using a prebuilt Mathlib library in `PLUMB_LEAN_OLEAN_CACHE`.
 `plumb lean goal <file.plumb> --claim <name>` prints the exact target, and
 `plumb lean init` scaffolds the sidecar. Plumb replays the theorem's
 dependency closure in the Lean kernel and checks its axioms. Use
-`states <prop> discharged by <claim>` on a `MathematicalPremise` to propagate
-verified theorems into empirical audits (`plumb trace`). Run
+`states <prop>` on a `MathematicalPremise` or `NumericalApproximation` and
+`discharges <premise>` on the claim that proves it, in the same or a
+downstream module, to propagate verified theorems into empirical audits (`plumb trace`,
+`plumb axioms`). Run
 `plumb doctor --lean` to diagnose setup.
+
+Assumption kinds are `PhysicalOntology`, `RegimeApproximation`,
+`NumericalApproximation` (quadrature, surrogate or truncation error),
+`CalibrationAndInstrument`, `StatisticalModel` and `MathematicalPremise`.
+`plumb axioms <file.plumb>` sorts every reachable assumption into
+`discharged` (proved by a passing claim), `postulates` (unproved
+`PhysicalOntology`), `empirical_floor` (unproved calibration and statistical
+premises), `open_premises` (unproved regime, numerical and mathematical
+premises) and `tested_domain` (the parameter ranges a verdict is quantified
+over: `<compare>::box.<param>`, a conflict's exact `<compare>::fixed.<param>`
+point and a theory's `<theory>::where.<n>` constraint; they are not proof
+obligations). Receipts record the counts in `body.axiom_summary.counts` and
+the open premise ids in `body.axiom_summary.open_premise_ids`; `check --json`,
+`audit --json` and `plumb serve` carry the same top-level `axiom_summary`. Prove open
+premises to drive their count toward zero.
+
+Build a model across files as a tower: `action.plumb` states premises with
+`states <prop>`, `background.plumb` imports it and proves them with
+`claim ... discharges <premise> by <checker>`, and `audit.plumb` assumes them
+and audits the theory. `plumb axioms audit.plumb` shows each premise as
+discharged with its claim and checker. A claim must prove the premise's exact
+proposition; a claim that discharges one premise can leave the proposition out,
+`claim <name> discharges <premise> by <checker>`, and proves what the premise
+states. Each premise has one discharging claim. Standard library premises
+are discharged only inside the standard library. Under audit a candidate
+discharges only its own premises and cannot declare rules, fits or
+observations (`P0342`). When a dropped premise is required at several
+`supersedes` tiers, the `broken_premise` goal's `promotion_targets` names
+the observations of the deepest tier. Example: `examples/cosmology/derivation_tower/`.
 
 ## CLI reference
 
 | Command | Use |
 | --- | --- |
-| `plumb doc [topic]` | Read the guide offline. Use `--search <query>`, `--all` or `--llms` to search or export it. |
+| `plumb doc [topic]` | Read the guide offline. Use `--search <query>`, `--all` or `--llms` to search or export it. `plumb doc units` lists every unit's std.core scale and authority. |
 | `plumb list units\|roles\|modules\|scopes\|checkers [--filter <q>]` | Browse names or filter by substring. |
 | `plumb show <scope>` | Inspect a standard library scope. Also accepts a checker, module or receipt. |
 | `plumb explain <code>` | Read about a reported diagnostic. |
 | `plumb check <file.plumb>` | Check a module. Add `--out <dir>` for a receipt. |
 | `plumb audit <file.plumb> --scope <S> [--theory <T>]` | Test a theory against a scope. The only declared theory is selected automatically. |
+| `plumb goals <file.plumb> [--scope <S>] [--theory <T>] [--json]` | List what an incomplete check or audit still needs, as typed open goals. |
 | `plumb parity <file.plumb> --theory <T> --scope <S> --points <points.json>` | Get per-block chi-square and Gaussian log-likelihood at supplied points. |
-| `plumb trace <receipt.json> [check]` | Inspect assumptions, biases and discharged premises. |
+| `plumb axioms <file.plumb> [--theory <T>] [--scope <S>] [--obligation <O>] [--locked]` | Group the assumptions a result rests on into discharged, postulates, empirical floor, open premises and tested domain. |
+| `plumb trace <receipt.json> [--obligation <O>]` | Inspect assumptions, biases and discharged premises. |
 | `plumb compare <left.json> <right.json>` | Check that receipts use comparable observations, uncertainties and test conditions. |
 | `plumb fmt <file.plumb>` | Format a file in place. |
+| `plumb cache status\|clean [--all]` | Inspect or clear the private evaluation cache. |
 | `plumb lsp` | Start the editor language server for diagnostics, navigation and formatting. |
+| `plumb serve` | Keep one checker running: send `check`, `audit`, `goals`, `axioms` or `show` requests as JSON lines and get the `--json` output back for each. |
+
+For a tight edit-and-check loop, start `plumb serve` once and write one
+request per line, such as `{"id": 1, "method": "audit", "params": {"target":
+"candidate.plumb", "scope": "std.cosmology.expansion"}}`. Each response line
+carries the same `id`, the command's `exit_code`, and its `--json` output as
+`result` (or a `message`). Parameters are the command's options in snake
+case. Unknown fields, duplicate keys and malformed lines get an `error` with
+`code` `parse_error`, `invalid_request` or `invalid_params`, and the server
+keeps running. Edited files are re-read on every request, and unchanged
+imported modules are not checked again. See [Verdicts and
+receipts](https://plumb-lang.sh/docs/verdicts-and-receipts.md#a-long-lived-checker-for-agents-plumb-serve).
 
 Use `--json` for structured output from checks and audits. See the [editor
 setup](https://plumb-lang.sh/docs/editors.md) for VS Code, Neovim, Helix and Zed.

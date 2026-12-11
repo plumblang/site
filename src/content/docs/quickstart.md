@@ -186,12 +186,12 @@ the observations and budgets in a library scope.
 
 ```sh
 plumb check demo.plumb --out runs/attempt-1
-plumb trace runs/attempt-1/receipt.json check_consistent
+plumb trace runs/attempt-1/receipt.json --obligation check_consistent
 plumb audit candidate.plumb --scope std.cosmology.expansion
 ```
 
 `--out` writes `receipt.json` and `report.md` to a new directory. `trace` shows the
-assumptions and biases behind a finding. Omit the check name to see the full
+assumptions and biases behind a finding. Omit `--obligation` to see the full
 trace. If the candidate file declares one theory, `audit` selects it
 automatically.
 
@@ -227,7 +227,9 @@ plumb validate .
 `lock` records source and data files in `plumb.lock`. `--locked` verifies
 those pins for a single `check`, `audit`, or `parity` run. `validate` verifies
 the pins and reruns the checks and expectations in the project. Keep the
-lockfile with the study and regenerate it after intentional changes.
+lockfile with the study and regenerate it after intentional changes. A
+subfolder with its own `plumb.lock` is a separate project: the outer `lock`
+and `validate` skip it, so slow checks can live there and run on their own.
 
 A scope defined in your workspace and used as an audit referee must already
 be locked with its dependencies, even for a live audit or an inline

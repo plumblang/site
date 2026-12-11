@@ -1,6 +1,6 @@
 {
-  "totalModules": 265,
-  "totalScopes": 39,
+  "totalModules": 273,
+  "totalScopes": 41,
   "domains": [
     {
       "id": "cosmology",
@@ -8,8 +8,8 @@
       "shortName": "Cosmology",
       "namespace": "std.cosmology",
       "blurb": "CMB, BBN, expansion history, BAO, large-scale structure, time delays, and recombination.",
-      "moduleCount": 70,
-      "scopeCount": 17,
+      "moduleCount": 72,
+      "scopeCount": 19,
       "modules": [
         {
           "module": "std.cosmology",
@@ -106,6 +106,15 @@
           "scopes": []
         },
         {
+          "module": "std.cosmology.cmb.act_dr6_spectra",
+          "path": "std/cosmology/cmb/act_dr6_spectra.plumb",
+          "subgroup": "Cosmic Microwave Background",
+          "description": "ACT DR6 foreground-marginalized TT, TE and EE bandpowers over ℓ = 576–6325 with their covariance, top-hat windows, calibration prior and polarization-efficiency range. The std.cosmology.cmb.act_dr6_floor scope switches from the PR4 CamSpec compression to these bandpowers and the calibration prior when the early-ΛCDM compression or standard recombination premise is missing. The routed block needs lensed spectra at every multipole in the windows and does not cover the first acoustic peak, low-ℓ polarization or the optical depth. Bandpowers can be supplied directly or built from a camb.lensed_* range binding tt as act_dr6_camb_power(act_dr6_band_mean(tt, b)), which averages tt(l) over the window of row b of act_dr6_cmbonly_bandpowers and converts it to K². TT, TE and EE share the 45 windows of rows 0 to 44.",
+          "scopes": [
+            "std.cosmology.cmb.act_dr6_floor"
+          ]
+        },
+        {
           "module": "std.cosmology.cmb.aps_lensing",
           "path": "std/cosmology/cmb/aps_lensing.plumb",
           "subgroup": "Cosmic Microwave Background",
@@ -183,6 +192,15 @@
           "subgroup": "Cosmic Microwave Background",
           "description": "Planck 2018 marginals and shared likelihood lineage.",
           "scopes": []
+        },
+        {
+          "module": "std.cosmology.cmb.plik_lite",
+          "path": "std/cosmology/cmb/plik_lite.plumb",
+          "subgroup": "Cosmic Microwave Background",
+          "description": "Planck 2018 Plik-lite foreground-marginalized TT, TE and EE bandpowers over ℓ = 30–2508 (TE and EE to 1996) in μK², with their covariance, per-multipole band weights and the A_planck calibration prior. The std.cosmology.cmb.plik_lite_floor scope switches from the PR4 CamSpec compression to these bandpowers and the calibration prior when the early-ΛCDM compression or standard recombination premise is missing. The bandpowers read the same Planck HFI sky as the PR4 compression and the ACT DR6 calibration, so a joint comparison with either is refused. The routed block does not cover low-ℓ TT or EE, CMB lensing or the optical depth, and it does not test the foreground model it marginalizes. Bandpowers can be supplied directly or built from a camb.lensed_* range binding tt as plik_lite_response(plik_lite_camb_power(plik_lite_band_sum(tt, b)), A_planck): plik_lite_band_sum weights tt(l) over the multipoles of band b of plik_lite_bandpowers, shared by TT, TE and EE band b, plik_lite_camb_power converts it to μK² and plik_lite_response divides by A_planck².",
+          "scopes": [
+            "std.cosmology.cmb.plik_lite_floor"
+          ]
         },
         {
           "module": "std.cosmology.cmb.spt_d1_ee_tail",
@@ -541,9 +559,30 @@
       "shortName": "Astronomy",
       "namespace": "std.astronomy",
       "blurb": "Distance ladder anchors, Cepheids, TRGB, Type Ia supernovae, standard sirens, stars, and photometry.",
-      "moduleCount": 42,
+      "moduleCount": 47,
       "scopeCount": 0,
       "modules": [
+        {
+          "module": "std.astronomy.candles.frb_dm_z",
+          "path": "std/astronomy/candles/frb_dm_z.plumb",
+          "subgroup": "Candles",
+          "description": "Macquart localized and James CRAFT/ICS fast-radio-burst dispersion measures with separate Milky Way, host and cosmic electron columns, the Ω_b H0 f_d mean degeneracy and the conditioned James H0 interval.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.candles.grb_amati",
+          "path": "std/astronomy/candles/grb_amati.plumb",
+          "subgroup": "Candles",
+          "description": "Platinum gamma-ray-burst plateau plane and A118 Amati peak-energy relation with their 17 shared bursts declared as common lineage.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.candles.quasar_uv_xray",
+          "path": "std/astronomy/candles/quasar_uv_xray.plumb",
+          "subgroup": "Candles",
+          "description": "Lusso quasar rest-frame UV and X-ray fluxes with explicit intrinsic scatter, flux-limit selection, intercept calibration and redshift evolution.",
+          "scopes": []
+        },
         {
           "module": "std.astronomy.galaxies.cosmic_sfh",
           "path": "std/astronomy/galaxies/cosmic_sfh.plumb",
@@ -825,10 +864,17 @@
           "scopes": []
         },
         {
+          "module": "std.astronomy.supernovae.slsn_magnetar",
+          "path": "std/astronomy/supernovae/slsn_magnetar.plumb",
+          "subgroup": "Supernovae",
+          "description": "Magnetar-powered SLSN-I 400 nm peak and 30-day decline from vacuum-dipole spin-down and one-zone diffusion, with a certified peak phase.",
+          "scopes": []
+        },
+        {
           "module": "std.astronomy.supernovae.slsne",
           "path": "std/astronomy/supernovae/slsne.plumb",
           "subgroup": "Supernovae",
-          "description": "SLSN-I rest-frame 400 nm peak–decline fit with separate coefficient intervals and photometry requirements.",
+          "description": "SLSN-I rest-frame 400 nm photometry roles, the Inserra Table 2 per-event photometry and the peak–decline fit with separate coefficient intervals and photometry requirements.",
           "scopes": []
         },
         {
@@ -836,6 +882,13 @@
           "path": "std/astronomy/supernovae/tripp_standardization.plumb",
           "subgroup": "Supernovae",
           "description": "Phillips (1993), ApJ 413, L105; Tripp (1998), A&A 331, 815, §2. The SALT stretch coordinate replaces the historical B-band decline rate.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.supernovae.type_ii",
+          "path": "std/astronomy/supernovae/type_ii.plumb",
+          "subgroup": "Supernovae",
+          "description": "Hamuy–Pinto Type II plateau supernovae with separate expanding-photosphere and standardized-candle distance bridges.",
           "scopes": []
         }
       ]
@@ -1942,7 +1995,7 @@
       "shortName": "Core & Math",
       "namespace": "std.core · std.math",
       "blurb": "SI & CODATA constants, mathematical helpers, statistical utilities, detectors, and radiation metrology.",
-      "moduleCount": 10,
+      "moduleCount": 11,
       "scopeCount": 0,
       "modules": [
         {
@@ -1971,6 +2024,13 @@
           "path": "std/math/correlated_estimates.plumb",
           "subgroup": "Math",
           "description": "Two-input best linear unbiased estimation (BLUE), its covariance conditions and variance identities.",
+          "scopes": []
+        },
+        {
+          "module": "std.math.quadrature",
+          "path": "std/math/quadrature.plumb",
+          "subgroup": "Math",
+          "description": "gauss_legendre_8, the eight-point Gauss–Legendre rule on [-1, 1] as a node, weight table, with its moments through degree 15 certified. A candidate that folds over it adds no numeric literals to its price. The weights sum to exactly 2, math.gauss_legendre_8_measure certifies the rule as a symmetric positive measure, and std.cosmology.lcdm and std.cosmology.cpl evaluate their distances and ages with it. gauss_legendre_8_moment_defect(k) gives the rule's Chebyshev moment defects, which the Bernstein error helpers sum before bounding the remaining Chebyshev tail.",
           "scopes": []
         },
         {

@@ -85,7 +85,7 @@ requires that executable pin and verifies workspace inputs. The example's
 local `frozen` scope and its dependencies must already be in `plumb.lock`.
 
 Use the bound names in ordinary predictions. Each observation keeps its
-conditioning. A referee-declared `supersedes_for` can route a dropped premise
+conditioning. A referee-declared `supersedes` can route a dropped premise
 from a single-observation block to a unique deeper observation under that block's cut. The referee should
 specify a companion block with its own cut when that statistic changes.
 
@@ -100,7 +100,7 @@ the stated discrepancies. The host runtime and dynamically linked system librari
 are part of the external solver trust boundary. The private cache reuses matching solver output;
 `--no-cache` executes the solver again.
 
-## CAMB thermodynamics and lensed spectra at one cosmological point
+## CAMB thermodynamics and spectra at one cosmological point
 
 A frozen scope authorizes these point diagnostics with `backend camb`. Place
 the bindings inside the selected theory and use the bound names in predictions.
@@ -125,11 +125,75 @@ Use the same cosmological coordinates for all bindings.
 | `camb.drag_horizon` | Comoving sound horizon at baryon drag in Mpc |
 | `camb.theta_s` | Sound horizon angle at CAMB's recombination redshift *z*<sub>*</sub>, in radians |
 | `camb.lensed_tt`, `camb.lensed_ee`, `camb.lensed_te` | Dimensionless lensed *D*<sub>ℓ</sub> = ℓ(ℓ+1)*C*<sub>ℓ</sub>/(2π), with `CMB_outputscale = 1` |
+| `camb.lens_potential_pp` | Dimensionless lensing-potential power [*L*(*L*+1)]²*C*<sub>*L*</sub><sup>φφ</sup>/(2π), the `PP` column of CAMB's lens-potential output |
 
 For the spectra, append a literal integer multipole `ell` from 2 through
 9000 after the cosmological coordinates. The final argument in every
 binding is a positive absolute discrepancy in the output's units. The
 example values illustrate syntax. Justify these allowances for your study.
+
+To bind a range of multipoles, name the multipole after the binding and
+pass that name as the multipole argument:
+
+```text
+tt(l in range(576, 6326)) : Dimensionless from camb.lensed_tt(
+  0.674, 0.0224, 0.12, 3.044, 0.245, 2.1e-9, 0.965, 0.054, l, 1e-18)
+```
+
+`tt(l)` then reads the spectrum at multipole `l` from 576 through 6325, and
+the discrepancy applies to each multipole. Reading a multipole outside the
+range fails the binding's domain guard, so the check is `blocked
+domain_violation`. The receipt reports each multipole
+as `tt[l]`. Only `camb.lensed_tt`, `camb.lensed_ee`, `camb.lensed_te` and
+`camb.lens_potential_pp` take a range. Its bounds must be integer literals with `lo` below `hi`, and
+the multipoles must lie from 2 through 9000; anything else is `P0325`.
+
+Pass a range binding to a release's band helper to get band averages.
+`act_dr6_band_mean(tt, b)` from `std.cosmology.cmb.act_dr6_spectra` averages
+`tt(l)` over the ACT DR6 top-hat window of row `b`, and `act_dr6_camb_power`
+converts the CAMB *D*<sub>ℓ</sub> to K²:
+
+```text
+predict cmb.act_dr6_tt_bandpower(band) =
+  act_dr6_tt_response(act_dr6_camb_power(act_dr6_band_mean(tt, band)), A_act)
+```
+
+TT, TE and EE share the 45 window definitions: rows 0 to 44 of
+`act_dr6_cmbonly_bandpowers` give the TT windows, and rows 45 to 89 (TE)
+and 90 to 134 (EE) repeat them. `act_dr6_band_mean(te, band)` and
+`act_dr6_band_mean(ee, band)` therefore average `te(l)` and `ee(l)` over
+the same windows.
+
+For the Planck 2018 Plik-lite bands of `std.cosmology.cmb.plik_lite`,
+`plik_lite_band_sum(tt, b)` sums `tt(l)` over band `b` with the released
+per-multipole weights, giving the band's *C*<sub>ℓ</sub>, and
+`plik_lite_camb_power` converts it to μK². TE and EE band `b` share TT
+band `b`'s multipoles:
+
+```text
+tt(l in range(30, 2509)) : Dimensionless from camb.lensed_tt(
+  0.674, 0.0224, 0.12, 3.044, 0.245, 2.1e-9, 0.965, 0.054, l, 1e-18)
+predict cmb.plik_lite_tt_bandpower(band) =
+  plik_lite_response(plik_lite_camb_power(plik_lite_band_sum(tt, band)), A_planck)
+```
+
+For the joint ACT, Planck and SPT lensing bandpowers of
+`std.cosmology.cmb.aps_lensing`, `aps_lensing_band_sum(pp, b)` sums `pp(L)`
+over the released window of band `b`. It reads `pp` only where the window
+is nonzero, which across the 38 bands is *L* = 8 through 3073, so bind at
+least that range. `cmb_convergence_cl_from_pp` multiplies by π/2 to give
+the convergence power *C*<sub>*L*</sub><sup>κκ</sup>:
+
+```text
+pp(L in range(8, 3074)) : Dimensionless from camb.lens_potential_pp(
+  0.674, 0.0224, 0.12, 3.044, 0.245, 2.1e-9, 0.965, 0.054, L, 1e-15)
+predict cmb.aps_convergence_bandpower(band) =
+  cmb_convergence_cl_from_pp(aps_lensing_band_sum(pp, band))
+```
+
+These lensing bandpowers marginalize the primary CMB spectra in their
+covariance. They do not supply the response to TT, TE or EE that a joint
+fit with primary CMB bandpowers needs.
 
 CAMB sets *z*<sub>*</sub> where the optical depth **excluding reionization**
 reaches one and prints 100 times the corresponding angle. Plumb divides it
@@ -143,14 +207,19 @@ The native configuration uses a flat ΛCDM background, Recfast, a 2.7255 K
 photon temperature and one massive neutrino with fixed `omnuh2 = 0.000645`
 and `share_delta_neff = T`. The neutrino mass is roughly 0.06 eV near the
 standard *N*<sub>eff</sub> of 3.044 and varies when scanning *N*<sub>eff</sub>.
-The configuration sets `accurate_reionization = T` and `do_nonlinear = 0`. It sets
-`do_lensing = T` when a spectrum is requested and `do_lensing = F` for
-thermodynamics alone. The lensed spectra use linear matter power. CAMB's
-Python `lens_potential_accuracy` setting belongs to a separate
-configuration. For example, `lens_potential_accuracy = 8` in
-`set_for_lmax` enables nonlinear lensing by default and raises the
-wavenumber cutoff. Account for these differences in high-ℓ comparisons.
-[CAMB Python configuration](https://github.com/cmbant/CAMB/blob/53c1f1c0208f75223cf3da2b163187deb7310f42/camb/model.py#L956)
+The configuration sets `accurate_reionization = T`. Thermodynamics alone
+runs with `do_lensing = F` and `do_nonlinear = 0`. A spectrum runs at the
+lensing accuracy of the ACT DR6 likelihood's CAMB theory, carried up to the
+adapter's multipole limit of 9000: `do_lensing = T`, HMcode 2020 nonlinear
+lensing (`do_nonlinear = 2`, `halofit_version = 9`), `l_max_scalar = 11050`,
+`k_eta_max_scalar = 144000`, `l_accuracy_boost = 1.2` and
+`do_late_rad_truncation = F`. Unlike the likelihood's theory, it uses
+Recfast rather than CosmoRec, keeps CAMB's default
+`min_l_logl_sampling = 5000` rather than 6000, and omits the matter-power
+settings `kmax = 10` and `k_per_logint = 130`. A spectrum point takes minutes rather than seconds.
+The lensing potential uses the same configuration.
+[CAMB Python configuration](https://github.com/cmbant/CAMB/blob/53c1f1c0208f75223cf3da2b163187deb7310f42/camb/model.py#L956),
+[ACT DR6 likelihood CAMB settings](https://github.com/ACTCollaboration/DR6-ACT-lite/blob/880eacb40d66722eb1c32d7b5621e91662b4d808/yamls/theories/camb.yaml)
 
 Use an installed native CAMB executable that accepts the requested settings
 and reports compatible point outputs. Place
@@ -171,6 +240,19 @@ The receipt records the reported solver version, settings, binary and
 template digests, and typed quantities with their print-rounding and
 declared discrepancy allowances. Each finding is conditional on those
 allowances at this point.
+
+The discrepancy is your claim about the solver. Plumb checks only that it
+is positive, then widens each printed value *v* with print radius *p* to
+[*v* − *p* − *e*, *v* + *p* + *e*]. To qualify a discrepancy *e* for a study, run the same
+physical model and fixed parameters through a separately bounded reference
+and show that this interval contains the reference at every spectrum and
+multipole the check reads. The differences between this configuration and
+a likelihood's own theory settings, listed above, can move the spectra
+beyond a small allowance. Spreads between runs at different accuracy
+settings, or against a finer run, do not bound the error. To bound the
+error of a whole band instead, declare a band-level interval that
+encloses the signed window sum and calibration. Never add a solver
+discrepancy to a Gaussian covariance.
 
 ## Worked examples
 

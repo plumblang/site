@@ -48,6 +48,8 @@
         { "include": "#assumptions-block" },
         { "include": "#assumption-bundle" },
         { "include": "#assumption-decl" },
+        { "include": "#units-block" },
+        { "include": "#unit-decl" },
         { "include": "#roles-block" },
         { "include": "#role-decl" },
         { "include": "#artifact-decl" },
@@ -88,7 +90,7 @@
       ]
     },
     "assumptions-block": {
-      "begin": "^\\s*(assumptions)\\s+(?:(PhysicalOntology|RegimeApproximation|CalibrationAndInstrument|StatisticalModel|MathematicalPremise)|([A-Za-z_]\\w*))\\s*(\\{)",
+      "begin": "^\\s*(assumptions)\\s+(?:(PhysicalOntology|RegimeApproximation|NumericalApproximation|CalibrationAndInstrument|StatisticalModel|MathematicalPremise)|([A-Za-z_]\\w*))\\s*(\\{)",
       "beginCaptures": {
         "1": { "name": "storage.type.assumption.plumb" },
         "2": { "name": "support.class.assumption-kind.plumb" },
@@ -100,7 +102,7 @@
       "patterns": [
         { "include": "#comment" },
         { "include": "#string" },
-        { "include": "#discharge-clause" },
+        { "include": "#states-clause" },
         { "include": "#proof" },
         { "include": "#expression" }
       ]
@@ -117,7 +119,7 @@
       }
     },
     "assumption-decl": {
-      "match": "^\\s*(assumption)\\s+([A-Za-z_][\\w.]*)(?:\\s*(:)\\s*(?:(PhysicalOntology|RegimeApproximation|CalibrationAndInstrument|StatisticalModel|MathematicalPremise)|([A-Za-z_]\\w*))\\b)?",
+      "match": "^\\s*(assumption)\\s+([A-Za-z_][\\w.]*)(?:\\s*(:)\\s*(?:(PhysicalOntology|RegimeApproximation|NumericalApproximation|CalibrationAndInstrument|StatisticalModel|MathematicalPremise)|([A-Za-z_]\\w*))\\b)?",
       "captures": {
         "1": { "name": "storage.type.assumption.plumb" },
         "2": {
@@ -128,6 +130,33 @@
         "4": { "name": "support.class.assumption-kind.plumb" },
         "5": { "name": "entity.name.type.plumb" }
       }
+    },
+    "units-block": {
+      "begin": "^\\s*(units)\\s*(\\{)",
+      "beginCaptures": {
+        "1": { "name": "storage.type.unit.plumb" },
+        "2": { "name": "punctuation.section.block.plumb" }
+      },
+      "end": "\\}",
+      "endCaptures": { "0": { "name": "punctuation.section.block.plumb" } },
+      "patterns": [
+        { "include": "#comment" },
+        {
+          "begin": "^\\s*([A-Za-z_]\\w*)(?=\\s*(?:=|\"))",
+          "beginCaptures": { "1": { "name": "keyword.other.unit.plumb" } },
+          "end": "(?=--|\\})|$",
+          "patterns": [{ "include": "#string" }, { "include": "#expression" }]
+        }
+      ]
+    },
+    "unit-decl": {
+      "begin": "^\\s*(unit)\\s+([A-Za-z_]\\w*)",
+      "beginCaptures": {
+        "1": { "name": "storage.type.unit.plumb" },
+        "2": { "name": "keyword.other.unit.plumb" }
+      },
+      "end": "(?=--)|$",
+      "patterns": [{ "include": "#string" }, { "include": "#expression" }]
     },
     "roles-block": {
       "begin": "^\\s*(roles)\\s+([A-Za-z_][\\w.]*)\\s*(\\{)",
@@ -255,11 +284,14 @@
       ]
     },
     "theory-param": {
-      "begin": "^\\s*(?:(free)\\s+)?(?!(?:assume|assuming|def|predict)\\b)([A-Za-z_]\\w*)(?:\\s*(:)(?!=)|(?=\\s+(?:from|in)\\b))",
+      "begin": "^\\s*(?:(free)\\s+)?(?!(?:assume|assuming|def|predict)\\b)([A-Za-z_]\\w*)(?:\\s*\\(\\s*([A-Za-z_]\\w*)\\s+(in)\\s+([^()]*(?:\\([^()]*\\)[^()]*)*)\\))?(?:\\s*(:)(?!=)|(?=\\s+(?:from|in)\\b))",
       "beginCaptures": {
         "1": { "name": "keyword.other.clause.plumb" },
         "2": { "name": "variable.parameter.plumb" },
-        "3": { "name": "punctuation.separator.colon.plumb" }
+        "3": { "name": "variable.parameter.plumb" },
+        "4": { "name": "keyword.operator.wordlike.plumb" },
+        "5": { "patterns": [{ "include": "#expression" }] },
+        "6": { "name": "punctuation.separator.colon.plumb" }
       },
       "end": "(?<=\\s)(from)(?=\\s)|(?=\\bin\\b|--|\\}|$)",
       "endCaptures": { "1": { "name": "keyword.other.clause.plumb" } },
@@ -483,7 +515,7 @@
     "clauses": {
       "patterns": [
         { "include": "#from-clause" },
-        { "include": "#discharge-clause" },
+        { "include": "#states-clause" },
         { "include": "#assumption-refs" },
         { "include": "#conditioned-on" },
         { "include": "#select" },
@@ -526,7 +558,7 @@
           }
         },
         {
-          "match": "(?<![\\w.])(supersedes_for)\\s+([A-Za-z_][\\w.]*)\\s+(when)(?=\\s+not\\b)",
+          "match": "(?<![\\w.])(supersedes)\\s+([A-Za-z_][\\w.]*)\\s+(when)(?=\\s+not\\b)",
           "captures": {
             "1": { "name": "keyword.other.clause.plumb" },
             "2": { "patterns": [{ "include": "#path-list" }] },
@@ -544,7 +576,7 @@
         },
         {
           "name": "keyword.other.clause.plumb",
-          "match": "(?<![\\w.])(?:after|extends|axes|rows|includes|value|noise|transform|shared|bounded|select|conditioned|derived|supersedes_for|assuming|assume|against|grants|at|witness|accept|expect|check|open|requires|valid|along)\\b"
+          "match": "(?<![\\w.])(?:after|extends|axes|rows|includes|value|noise|transform|shared|bounded|select|conditioned|derived|supersedes|assuming|assume|against|grants|at|witness|accept|expect|check|open|requires|valid|along)\\b"
         },
         {
           "name": "storage.type.plumb",
@@ -573,12 +605,12 @@
         }
       ]
     },
-    "discharge-clause": {
-      "match": "(?<![\\w.])(states|discharged)\\b",
+    "states-clause": {
+      "match": "(?<![\\w.])states\\b",
       "name": "keyword.other.clause.plumb"
     },
     "assumption-refs": {
-      "begin": "(?<![\\w.])(grants|assume|assuming|requires)\\b",
+      "begin": "(?<![\\w.])(grants|assume|assuming|requires|discharges)\\b",
       "beginCaptures": { "1": { "name": "keyword.other.clause.plumb" } },
       "end": "(?=\\bvalid\\s+when\\b|[^\\s\\w.,])|$",
       "patterns": [
@@ -665,7 +697,7 @@
       }
     },
     "proof": {
-      "match": "\\b(by)\\s+(?:(exact_scaling|asymptotic_ratio|exact_rational|exact_enumeration|exact_symbolic|exact_witness|sos_certificate|finite_monotone_bound|interval_enclosure|exact_quadrature|certified_quadrature|lean|validated_gls|gaussian_ldlt|consistency_graph|gaussian_bound|postselected_bound|bounded_gaussian|published_null_test|exclusion_contour)|([A-Za-z_]\\w*))\\b(?:\\s+(refute)(?=\\s*\"))?",
+      "match": "\\b(by)\\s+(?:(exact_scaling|asymptotic_ratio|exact_rational|exact_enumeration|exact_symbolic|exact_witness|sos_certificate|ode_residual|surrogate_certificate|finite_monotone_bound|interval_enclosure|exact_quadrature|certified_quadrature|lean|validated_gls|gaussian_ldlt|consistency_graph|gaussian_bound|postselected_bound|bounded_gaussian|published_null_test|exclusion_contour)|([A-Za-z_]\\w*))\\b(?:\\s+(refute)(?=\\s*\"))?",
       "captures": {
         "1": { "name": "keyword.control.by.plumb" },
         "2": { "name": "support.function.method.plumb" },
@@ -678,6 +710,7 @@
       "patterns": [
         { "include": "#comment" },
         { "include": "#string" },
+        { "name": "keyword.other.clause.plumb", "match": "(?<![\\w.])precision\\b(?=\\s*=(?![=>]))" },
         { "include": "#named-arg" },
         { "include": "#number" },
         { "include": "#bracket-unit" },
@@ -694,7 +727,7 @@
       ]
     },
     "bracket-unit": {
-      "match": "(?<=\\])[ \\t]*((?:1|m|km|um|nm|cm|mm|fm|AU|pc|kpc|Mpc|s|ms|us|ns|d|yr|Gyr|Hz|kHz|MHz|GHz|kg|g|Msun|J|erg|eV|meV|keV|MeV|GeV|TeV|mag|K|mK|arcsec|mas|uas|deg|rad|N|W|Pa|A|C|V|Ohm|T|gauss|barn|mbarn|ubarn|nbarn|pbarn|fbarn|Jy|mJy|kJy|mol)(?![\\w.])(?:\\^-?[0-9]+)?(?:[*/](?!1)(?:1|m|km|um|nm|cm|mm|fm|AU|pc|kpc|Mpc|s|ms|us|ns|d|yr|Gyr|Hz|kHz|MHz|GHz|kg|g|Msun|J|erg|eV|meV|keV|MeV|GeV|TeV|mag|K|mK|arcsec|mas|uas|deg|rad|N|W|Pa|A|C|V|Ohm|T|gauss|barn|mbarn|ubarn|nbarn|pbarn|fbarn|Jy|mJy|kJy|mol)(?![\\w.])(?:\\^-?[0-9]+)?)*)",
+      "match": "(?<=\\])[ \\t]*((?:1|m|km|um|nm|cm|mm|fm|AU|pc|kpc|Mpc|s|ms|us|ns|d|yr|Gyr|Hz|kHz|MHz|GHz|kg|g|Msun|J|erg|eV|meV|keV|MeV|GeV|TeV|mag|K|mK|uK|arcsec|mas|uas|deg|rad|N|W|Pa|A|C|V|Ohm|T|gauss|barn|mbarn|ubarn|nbarn|pbarn|fbarn|Jy|mJy|kJy|mol)(?![\\w.])(?:\\^-?[0-9]+)?(?:[*/](?!1)(?:1|m|km|um|nm|cm|mm|fm|AU|pc|kpc|Mpc|s|ms|us|ns|d|yr|Gyr|Hz|kHz|MHz|GHz|kg|g|Msun|J|erg|eV|meV|keV|MeV|GeV|TeV|mag|K|mK|uK|arcsec|mas|uas|deg|rad|N|W|Pa|A|C|V|Ohm|T|gauss|barn|mbarn|ubarn|nbarn|pbarn|fbarn|Jy|mJy|kJy|mol)(?![\\w.])(?:\\^-?[0-9]+)?)*)",
       "captures": {
         "1": { "name": "keyword.other.unit.plumb" }
       }
@@ -718,7 +751,7 @@
       }
     },
     "number": {
-      "match": "(?<![\\w.])([0-9]+(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)(?:[ \\t]*((?:(?<=[ \\t])1?/(?![A-Za-z_]\\w*[ \\t]*[.\\[(]))?(?!1)(?:1|m|km|um|nm|cm|mm|fm|AU|pc|kpc|Mpc|s|ms|us|ns|d|yr|Gyr|Hz|kHz|MHz|GHz|kg|g|Msun|J|erg|eV|meV|keV|MeV|GeV|TeV|mag|K|mK|arcsec|mas|uas|deg|rad|N|W|Pa|A|C|V|Ohm|T|gauss|barn|mbarn|ubarn|nbarn|pbarn|fbarn|Jy|mJy|kJy|mol)(?![\\w.])(?:\\^-?[0-9]+)?(?:[*/](?!1)(?:1|m|km|um|nm|cm|mm|fm|AU|pc|kpc|Mpc|s|ms|us|ns|d|yr|Gyr|Hz|kHz|MHz|GHz|kg|g|Msun|J|erg|eV|meV|keV|MeV|GeV|TeV|mag|K|mK|arcsec|mas|uas|deg|rad|N|W|Pa|A|C|V|Ohm|T|gauss|barn|mbarn|ubarn|nbarn|pbarn|fbarn|Jy|mJy|kJy|mol)(?![\\w.])(?:\\^-?[0-9]+)?)*))?",
+      "match": "(?<![\\w.])([0-9]+(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)(?:[ \\t]*((?:(?<=[ \\t])1?/(?![A-Za-z_]\\w*[ \\t]*[.\\[(]))?(?!1)(?:1|m|km|um|nm|cm|mm|fm|AU|pc|kpc|Mpc|s|ms|us|ns|d|yr|Gyr|Hz|kHz|MHz|GHz|kg|g|Msun|J|erg|eV|meV|keV|MeV|GeV|TeV|mag|K|mK|uK|arcsec|mas|uas|deg|rad|N|W|Pa|A|C|V|Ohm|T|gauss|barn|mbarn|ubarn|nbarn|pbarn|fbarn|Jy|mJy|kJy|mol)(?![\\w.])(?:\\^-?[0-9]+)?(?:[*/](?!1)(?:1|m|km|um|nm|cm|mm|fm|AU|pc|kpc|Mpc|s|ms|us|ns|d|yr|Gyr|Hz|kHz|MHz|GHz|kg|g|Msun|J|erg|eV|meV|keV|MeV|GeV|TeV|mag|K|mK|uK|arcsec|mas|uas|deg|rad|N|W|Pa|A|C|V|Ohm|T|gauss|barn|mbarn|ubarn|nbarn|pbarn|fbarn|Jy|mJy|kJy|mol)(?![\\w.])(?:\\^-?[0-9]+)?)*))?",
       "captures": {
         "1": { "name": "constant.numeric.decimal.plumb" },
         "2": { "name": "keyword.other.unit.plumb" }
@@ -729,6 +762,7 @@
         { "name": "keyword.other.clause.plumb", "match": "(?<![\\w.])where(?=\\s+(?!from\\b|in\\b)[A-Za-z_0-9(\\[\\\"∞-])" },
         { "name": "keyword.control.quantifier.plumb", "match": "(?<![\\w.])(?:forall|exists)\\b|[∀∃]" },
         { "name": "keyword.control.relation.plumb", "match": "(?<![\\w.])(?:supports|conflicts|invariant|under)\\b" },
+        { "name": "keyword.control.ode.plumb", "match": "(?<![\\w.])(?:ode(?=\\s+[A-Za-z_]\\w*\\s*(?:in\\b|∈))|(?:residual|error)(?=\\s*(?:<=|≤))|on(?=\\s*\\[)|within|approx)\\b" },
         { "name": "keyword.control.by.plumb", "match": "(?<![\\w.])by\\b" },
         { "name": "keyword.operator.wordlike.logical.plumb", "match": "(?<![\\w.])(?:and|or|not)\\b" },
         { "name": "keyword.operator.wordlike.plumb", "match": "(?<![\\w.])(?:let|if|then|else|in|as)\\b|∈" }
@@ -743,7 +777,7 @@
       }
     },
     "builtin-call": {
-      "match": "(?<![\\w.])(abs|sqrt|sin|cos|tan|sinh|cosh|tanh|atan|asin|acos|deriv|exp|ln|log10|min|max|mod|sum|prod|integral|len|range|dot|matvec|transpose|interp_linear|interp_monotone|certified_root|gaussian|published_null|published_limit|published_interval|joint|coincidence|linear)(?=\\s*\\()",
+      "match": "(?<![\\w.])(abs|sqrt|sin|cos|tan|sinh|cosh|tanh|atan|asin|acos|deriv|exp|ln|log10|min|max|mod|chebyshev|sum|prod|integral|len|range|dot|matvec|transpose|interp_linear|interp_monotone|certified_root|gaussian|published_null|published_limit|published_interval|joint|coincidence|linear)(?=\\s*\\()",
       "name": "support.function.builtin.plumb"
     },
     "constants": {
@@ -791,7 +825,7 @@
         { "name": "support.type.plumb", "match": "(?<![\\w.])(?:Scalar|Vector|Matrix|Table|Axes|Function|Theory|Dimensionless)\\b" },
         {
           "name": "keyword.other.unit.plumb",
-          "match": "(?<![\\w.])(?:1|m|km|um|nm|cm|mm|fm|AU|pc|kpc|Mpc|s|ms|us|ns|d|yr|Gyr|Hz|kHz|MHz|GHz|kg|g|Msun|J|erg|eV|meV|keV|MeV|GeV|TeV|mag|K|mK|arcsec|mas|uas|deg|rad|N|W|Pa|A|C|V|Ohm|T|gauss|barn|mbarn|ubarn|nbarn|pbarn|fbarn|Jy|mJy|kJy|mol)(?![\\w.])(?:\\^-?[0-9]+)?(?:[*/](?!1)(?:1|m|km|um|nm|cm|mm|fm|AU|pc|kpc|Mpc|s|ms|us|ns|d|yr|Gyr|Hz|kHz|MHz|GHz|kg|g|Msun|J|erg|eV|meV|keV|MeV|GeV|TeV|mag|K|mK|arcsec|mas|uas|deg|rad|N|W|Pa|A|C|V|Ohm|T|gauss|barn|mbarn|ubarn|nbarn|pbarn|fbarn|Jy|mJy|kJy|mol)(?![\\w.])(?:\\^-?[0-9]+)?)*"
+          "match": "(?<![\\w.])(?:1|m|km|um|nm|cm|mm|fm|AU|pc|kpc|Mpc|s|ms|us|ns|d|yr|Gyr|Hz|kHz|MHz|GHz|kg|g|Msun|J|erg|eV|meV|keV|MeV|GeV|TeV|mag|K|mK|uK|arcsec|mas|uas|deg|rad|N|W|Pa|A|C|V|Ohm|T|gauss|barn|mbarn|ubarn|nbarn|pbarn|fbarn|Jy|mJy|kJy|mol)(?![\\w.])(?:\\^-?[0-9]+)?(?:[*/](?!1)(?:1|m|km|um|nm|cm|mm|fm|AU|pc|kpc|Mpc|s|ms|us|ns|d|yr|Gyr|Hz|kHz|MHz|GHz|kg|g|Msun|J|erg|eV|meV|keV|MeV|GeV|TeV|mag|K|mK|uK|arcsec|mas|uas|deg|rad|N|W|Pa|A|C|V|Ohm|T|gauss|barn|mbarn|ubarn|nbarn|pbarn|fbarn|Jy|mJy|kJy|mol)(?![\\w.])(?:\\^-?[0-9]+)?)*"
         },
         { "include": "#namespace-prefix" },
         { "name": "variable.other.constant.reference.plumb", "match": "[A-Za-z_]\\w*" },
