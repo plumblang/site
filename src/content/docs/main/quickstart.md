@@ -338,8 +338,8 @@ its allowed premises in a separate local `.plumb` file. After review, run
 The same review is required to change pinned library contents. If you receive
 a complete study, review its local scopes and lock before trusting the results.
 
-The [muon lifetime study](https://github.com/plumblang/plumb/blob/4c304336812c815550d33ce10b65d553af3e6c2b/examples/particle/muon_decay/rates.plumb) uses
-a [local referee](https://github.com/plumblang/plumb/blob/4c304336812c815550d33ce10b65d553af3e6c2b/examples/particle/muon_decay/referee.plumb) and two libraries.
+The [muon lifetime study](https://github.com/plumblang/plumb/blob/85cec04424108a5e1c891d398969447522a525a4/examples/particle/muon_decay/rates.plumb) uses
+a [local referee](https://github.com/plumblang/plumb/blob/85cec04424108a5e1c891d398969447522a525a4/examples/particle/muon_decay/referee.plumb) and two libraries.
 It tests illustrative fixed decay rates against [MuLan's combined lifetime,
 Eq. (22) and Table V](https://arxiv.org/pdf/1211.0960#page=28). From that
 study's folder, run the three audits.
@@ -378,8 +378,8 @@ example. For other modules, pass their names to `plumb data fetch`.
 ## Updating an existing study
 
 Keep the original sources, lockfile, receipts and executable together. Work on
-a copy. The two guides use the same speed measurement, so you can check the
-migration against the scores above.
+a copy. If you used Plumb 0.3.0, check these changes before running the study
+with 0.4.0.
 
 1. Change `v: km/s` to `param v: km/s` inside the theory. Keep the units and range.
 2. Change `StatisticalModel` to `statistical` after the assumption name. Check

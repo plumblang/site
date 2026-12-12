@@ -4,8 +4,8 @@
 > Write the quantities, error models and checks in `.plumb`. Import published
 > measurements and definitions from `std`.
 
-- This guide matches Plumb release 0.3.0.
-- For the main branch and its new syntax see https://plumb-lang.sh/docs/main/llms.txt.
+- This guide matches Plumb release 0.4.0.
+- For the pinned source build see https://plumb-lang.sh/docs/main/llms.txt.
 - Website: https://plumb-lang.sh
 - Full single-file guide: https://plumb-lang.sh/llms-full.txt
 - Install (macOS / Linux): `curl -LsSf https://plumb-lang.sh/install.sh | sh` or `brew install plumblang/tap/plumb`
@@ -46,17 +46,27 @@ summaries. Keep `bounded` systematics separate from Gaussian covariance.
 Declare shared calibration and data lineage once so Plumb can detect
 cancellation, overlap and circular calibration.
 
+A reference observable takes the form
+`benchmark reference: lab.ratio { value 2 derived from benchmark.table }`.
+Name its inputs explicitly. A `benchmark.*` path can identify an opaque source.
+Inside a theory use `predict lab.ratio = 2` to map the theory to the role.
+
 Selective imports accept simple and dotted names and load their dependencies.
 Parameters and binders resolve in their local scope.
 
-Use `variant V of T { ... }` with `free x in [lo, hi] Unit`, `swap def`,
-`swap predict` and `relax assumption.path` to test changes against a scope.
+Write `param x`, `param x: Unit` or `param x in [lo, hi] Unit` inside
+a theory or mixin. Use `theory Child extends Parent { ... }` to change a
+theory. Mark replacements with `override param`, `override def` or
+`override predict`. Each must name an existing member or role exactly once.
+An inherited prediction loses its premises when a dependency changes.
+Narrowing a box with the same type and backend preserves those premises.
+Use `relax assumption.path` inside the child to withdraw a parent premise.
 Certified conflict cores report minimal assumption hitting sets. Relaxing a
 set still requires a new consistency check.
 
 Name reusable premises with `assumptions bundle = premise, other_bundle`.
 Use `include reusable` to bring a `mixin`'s members and predictions into a
-theory. Use `extends Parent without bundle` to withdraw inherited premises.
+theory. Keep included components distinct and write overrides in the theory.
 Candidate grants still require scope permission. Included parameters and
 numeric literals count toward audit complexity.
 
@@ -88,12 +98,12 @@ the surrogate over the whole box. Write `from y0 within d0 approx s` for an
 initial value known only to within `d0`. Give a surrogate its own bounds with
 `approx s residual <= eps, error <= delta`, or declare the system without
 surrogates and list contiguous pieces `on [a, b] { y approx s } residual <= eps,
-error <= delta`. Discharge a `NumericalApproximation` that
+error <= delta`. Discharge a `numerical` premise that
 states the same proposition, then carry `delta` into a `bounded` systematic that
 the theory's prediction declares: `predict role = s(...) shared surrogate_error
 along 1`. A bounded shift on a prediction is a worst-case range, never variance.
 Read the certified solution in a later claim as `<premise>.<state>(t, p, ...)`
-and check it `by surrogate_certificate`: each read becomes the piece's surrogate
+and check it `by ode_enclosure`: each read becomes the piece's surrogate
 plus an offset within its error bound. `t` may depend on the claim's `forall`
 variables; its enclosure must stay inside the `ode` interval, and across knots
 each `t` reads the earlier piece that contains it.
@@ -119,7 +129,7 @@ the exact physical quantity. Scaled units are refused elsewhere (`P0112`).
 An optional `"$schema"` string enables editor validation. In an `Axes` file,
 use the case-sensitive declared role name or its unique last segment, or omit
 `"role"` in a lookup-only table manifest. See the
-[artifact schemas](https://github.com/plumblang/plumb/tree/v0.3.0/schemas/v1/) and [language reference](https://plumb-lang.sh/docs/language.md).
+[artifact schemas](https://github.com/plumblang/plumb/tree/v0.4.0/schemas/v1/) and [language reference](https://plumb-lang.sh/docs/language.md).
 
 Write vectors as `[2 m, 3 m]` and matrices as `[[2, 1], [0, 3]]`. Use one
 physical dimension for all elements and equal row lengths. Index vectors,
@@ -146,8 +156,12 @@ For an external solver point audit, pass `--class <path>` or `--camb <path>`.
 Plumb records the binary and table digests. Add `--class-sha256` or
 `--camb-sha256` to verify pins. The matching executable pin is required under
 `--locked`.
-A CAMB spectrum binding can cover a multipole range, read as `tt(l)`:
-`tt(l in range(576, 6326)) : Dimensionless from camb.lensed_tt(<cosmology>, l, <discrepancy>)`.
+Every CAMB binding takes the same ten dimensionless coordinates
+`h, omega_b, omega_cdm, N_eff, g_nu, omega_nu, Y_He, A_s, n_s, tau`.
+For a single massive eigenstate, use its CAMB degeneracy and physical
+density for `g_nu` and `omega_nu`. The massless contribution is `N_eff - g_nu`.
+A spectrum binding can cover a multipole range, read as `tt(l)`.
+`param tt(l in range(576, 6326)) : Dimensionless from camb.lensed_tt(<cosmology>, l, <discrepancy>)`.
 Pass it to a release's band helper, such as `act_dr6_band_mean(tt, band)` or
 `plik_lite_band_sum(tt, band)`. `camb.lens_potential_pp` gives CAMB's
 lensing-potential `PP` = [L(L+1)]² C_L^φφ/(2π); sum it over the joint
@@ -194,18 +208,19 @@ using a prebuilt Mathlib library in `PLUMB_LEAN_OLEAN_CACHE`.
 `plumb lean goal <file.plumb> --claim <name>` prints the exact target, and
 `plumb lean init` scaffolds the sidecar. Plumb replays the theorem's
 dependency closure in the Lean kernel and checks its axioms. Use
-`states <prop>` on a `MathematicalPremise` or `NumericalApproximation` and
+`states <prop>` on a `mathematical` or `numerical` premise and
 `discharges <premise>` on the claim that proves it, in the same or a
 downstream module, to propagate verified theorems into empirical audits (`plumb trace`,
 `plumb axioms`). Run
 `plumb doctor --lean` to diagnose setup.
 
-Assumption kinds are `PhysicalOntology`, `RegimeApproximation`,
-`NumericalApproximation` (quadrature, surrogate or truncation error),
-`CalibrationAndInstrument`, `StatisticalModel` and `MathematicalPremise`.
+Declare each premise as `assumption name: kind` or group several with
+`assumptions kind { ... }`. The six kinds are `ontology`, `regime`,
+`numerical` (quadrature, surrogate or truncation error),
+`calibration`, `statistical` and `mathematical`.
 `plumb axioms <file.plumb>` sorts every reachable assumption into
 `discharged` (proved by a passing claim), `postulates` (unproved
-`PhysicalOntology`), `empirical_floor` (unproved calibration and statistical
+`ontology`), `empirical_floor` (unproved calibration and statistical
 premises), `open_premises` (unproved regime, numerical and mathematical
 premises) and `tested_domain` (the parameter ranges a verdict is quantified
 over: `<compare>::box.<param>`, a conflict's exact `<compare>::fixed.<param>`
@@ -236,18 +251,32 @@ the observations of the deepest tier. Example: `examples/cosmology/derivation_to
 | `plumb doc [topic]` | Read the guide offline. Use `--search <query>`, `--all` or `--llms` to search or export it. `plumb doc units` lists every unit's std.core scale and authority. |
 | `plumb list units\|roles\|modules\|scopes\|checkers [--filter <q>]` | Browse names or filter by substring. |
 | `plumb show <scope>` | Inspect a standard library scope. Also accepts a checker, module or receipt. |
+| `plumb library pack <name> [--out <tar>]` | Export a locked library with its dependencies and report the archive SHA-256. |
+| `plumb library list [name] [--from <source>] [--sha256 <hex>]` | Inspect an installed library, locked folder or tar. Verify an archive against a trusted digest before reading it. |
+| `plumb library add <name> <source> [--sha256 <hex>]` | Install from a local folder or tar. Only archives accept `--sha256`. Review the local scope before `plumb lock --review-libraries`. |
 | `plumb explain <code>` | Read about a reported diagnostic. |
 | `plumb check <file.plumb>` | Check a module. Add `--out <dir>` for a receipt. |
 | `plumb audit <file.plumb> --scope <S> [--theory <T>]` | Test a theory against a scope. The only declared theory is selected automatically. |
+| `plumb experiments <file.plumb> --json` | Read the named audits, fixed values, explicit free parameters, witness pins and published fit names. This does not evaluate them. |
+| `plumb expand <file.plumb> [--theory <T>] --json` | Read resolved members, premises, quantities and the dependency graph. Index `graph.nodes` by `id`. Dependency edges point from consumers to inputs. |
+| `plumb impact <file.plumb> --symbol <name> --json` | Trace possible dependents by name, alias or graph ID. Findings describe current inputs only. Neither inspection command runs external proof tools or solvers. |
+| `plumb audit <file.plumb> --case <name>` | Run one named audit. Use the same case for goals and axioms. The serve request field is `case`. |
 | `plumb goals <file.plumb> [--scope <S>] [--theory <T>] [--json]` | List what an incomplete check or audit still needs, as typed open goals. |
 | `plumb parity <file.plumb> --theory <T> --scope <S> --points <points.json>` | Get per-block chi-square and Gaussian log-likelihood at supplied points. |
 | `plumb axioms <file.plumb> [--theory <T>] [--scope <S>] [--obligation <O>] [--locked]` | Group the assumptions a result rests on into discharged, postulates, empirical floor, open premises and tested domain. |
 | `plumb trace <receipt.json> [--obligation <O>]` | Inspect assumptions, biases and discharged premises. |
 | `plumb compare <left.json> <right.json>` | Check that receipts use comparable observations, uncertainties and test conditions. |
+| `plumb diff <old.json> <new.json> [--json]` | Inspect scientific changes, study policy, provenance, packaging and comparison refusals. Use `compare` for the full comparability check. |
+| `plumb replay <receipt.json> [--target <file.plumb>] [--json]` | Reproduce a `--locked` check or audit offline with the same executable and pinned inputs. A reproduced conflict also exits with 0. See `plumb doc replay` for required files and limitations. |
 | `plumb fmt <file.plumb>` | Format a file in place. |
 | `plumb cache status\|clean [--all]` | Inspect or clear the private evaluation cache. |
+| `plumb data fetch [--all \| <module>...] \| path \| clean` | Prefetch, inspect, or clear cached standard-library data files (verified by SHA-256 against the embedded lockfile; pass `--offline` / `PLUMB_OFFLINE=1` for zero-network runs or `PLUMB_DATA_MIRROR` for `https://`/`file://` mirrors). |
 | `plumb lsp` | Start the editor language server for diagnostics, navigation and formatting. |
-| `plumb serve` | Keep one checker running: send `check`, `audit`, `goals`, `axioms` or `show` requests as JSON lines and get the `--json` output back for each. |
+| `plumb serve` | Send `check`, `audit`, `requirements`, `why`, `expand`, `impact`, `goals`, `axioms`, `show`, `compare`, `diff` or `replay` requests as JSON lines and get each command's `--json` output. |
+
+The [Python](https://github.com/plumblang/plumb/tree/v0.4.0/integrations/python)
+and [Julia](https://github.com/plumblang/plumb/tree/v0.4.0/integrations/julia)
+clients run the installed CLI offline and return its reports and diagnostics.
 
 For a tight edit-and-check loop, start `plumb serve` once and write one
 request per line, such as `{"id": 1, "method": "audit", "params": {"target":
@@ -257,7 +286,9 @@ carries the same `id`, the command's `exit_code`, and its `--json` output as
 case. Unknown fields, duplicate keys and malformed lines get an `error` with
 `code` `parse_error`, `invalid_request` or `invalid_params`, and the server
 keeps running. Edited files are re-read on every request, and unchanged
-imported modules are not checked again. See [Verdicts and
+imported modules can be reused. For `diff` supply `old` and `new`. For
+`replay` supply `receipt` and optionally `target`, `std`, `witness` or `fix`.
+Replay always checks afresh. See [Verdicts and
 receipts](https://plumb-lang.sh/docs/verdicts-and-receipts.md#a-long-lived-checker-for-agents-plumb-serve).
 
 Use `--json` for structured output from checks and audits. See the [editor

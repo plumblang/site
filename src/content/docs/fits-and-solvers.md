@@ -11,6 +11,26 @@ version: "latest"
 
 `validated_gls` is the method for a linear `fit`. P0316 flags an emission that cannot be expressed as an affine function of the named fitted coordinates with exact rational coefficients.
 
+Every output inherits the observations, pins and offset used in the fit.
+A view also inherits the inputs and assumptions of the emissions it selects.
+For example, `q["p"] + reading` carries the calibration `reading` into any
+comparison or pin that uses this output. If `reading` supplies the centre of
+an observation already in the fit, using it again in the offset or an
+emission blocks the fit with `circular_calibration`. Use the fitted coordinate
+to propagate the measurement and its uncertainty.
+
+An independent calibration has uncertainty too. Using its bare centre as
+an offset or emission would omit that uncertainty. Plumb refuses the fit
+with `unspecified_uncertainty`. Include the calibration as a fitted input,
+or use a [fixed reference](/docs/composition-and-ladders) if the question
+explicitly conditions on its centre. That choice remains in the assumptions
+of each affected output.
+
+If only one emission omits this uncertainty, the complete fit and all views
+that include the emission are withheld. A separately certified view can
+still be compared or pinned when it uses only unaffected outputs. An
+uncertain offset affects every output.
+
 A linear fit reports a certified interval for the minimum chi-square and its
 degrees of freedom. With zero Gaussianity defect, the `qhat` receipt measures
 and `q["axis_id"]` in acceptance conditions use the same Gaussian-marginalized
@@ -44,7 +64,7 @@ explicitly inside the selected theory. For example, this CLASS-EDE binding names
 the comoving sound horizon at baryon drag:
 
 ```text
-ruler : Mpc from class_ede.drag_horizon(0.7087, 0.022606, 0.12736, 0.09, 3.54, 2.76, 0.01 Mpc)
+param ruler : Mpc from class_ede.drag_horizon(0.7087, 0.022606, 0.12736, 0.09, 3.54, 2.76, 0.01 Mpc)
 ```
 
 The first six numbers give little *h*, physical baryon and cold-dark-matter
@@ -106,19 +126,27 @@ A frozen scope authorizes these point diagnostics with `backend camb`. Place
 the bindings inside the selected theory and use the bound names in predictions.
 
 ```text
-rd : Mpc from camb.drag_horizon(0.674, 0.0224, 0.12, 3.044, 0.245, 2.1e-9, 0.965, 0.054, 0.01 Mpc)
-theta : rad from camb.theta_s(0.674, 0.0224, 0.12, 3.044, 0.245, 2.1e-9, 0.965, 0.054, 0.0000001 rad)
-tt : Dimensionless from camb.lensed_tt(0.674, 0.0224, 0.12, 3.044, 0.245, 2.1e-9, 0.965, 0.054, 2000, 1e-14)
+param rd : Mpc from camb.drag_horizon(0.674, 0.0224, 0.12, 3.044, 1.0146666666666666, 0.000644866570625114, 0.245, 2.1e-9, 0.965, 0.054, 0.01 Mpc)
+param theta : rad from camb.theta_s(0.674, 0.0224, 0.12, 3.044, 1.0146666666666666, 0.000644866570625114, 0.245, 2.1e-9, 0.965, 0.054, 0.0000001 rad)
+param tt : Dimensionless from camb.lensed_tt(0.674, 0.0224, 0.12, 3.044, 1.0146666666666666, 0.000644866570625114, 0.245, 2.1e-9, 0.965, 0.054, 2000, 1e-14)
 ```
 
-The first eight arguments, in order, are little *h*, the physical baryon and
-cold-dark-matter densities *ω*<sub>b</sub> and *ω*<sub>c</sub>, total *N*<sub>eff</sub>, the helium mass
-fraction *Y*<sub>He</sub>, scalar amplitude *A*<sub>s</sub> at 0.05 Mpc⁻¹, scalar
-tilt *n*<sub>s</sub>, and reionization optical depth *τ*. The densities, *h*,
-the scalar amplitude and the tilt must be positive. The adapter accepts
-*N*<sub>eff</sub> ≥ 1, 0 ≤ *Y*<sub>He</sub> < 1, and 0 < *τ* < 1. Coordinates
-are dimensionless literals or local parameters with equal literal bounds.
-Use the same cosmological coordinates for all bindings.
+All bindings at a point take the same ten dimensionless coordinates in this order.
+
+| Position | Coordinate | Domain |
+| --- | --- | --- |
+| 1–3 | Little *h*, physical baryon density *ω*<sub>b</sub>, physical cold-dark-matter density *ω*<sub>c</sub> | Each positive |
+| 4–6 | Total *N*<sub>eff</sub>, degeneracy *g*<sub>ν</sub> of the one massive eigenstate, its physical density *ω*<sub>ν</sub> | 0 < *g*<sub>ν</sub> ≤ *N*<sub>eff</sub>, *ω*<sub>ν</sub> > 0 |
+| 7 | Helium mass fraction *Y*<sub>He</sub> | 0 ≤ *Y*<sub>He</sub> < 1 |
+| 8–10 | Scalar amplitude *A*<sub>s</sub> at 0.05 Mpc⁻¹, scalar tilt *n*<sub>s</sub>, reionization optical depth *τ* | *A*<sub>s</sub> and *n*<sub>s</sub> positive, 0 < *τ* < 1 |
+
+Use decimal literals or local parameters with equal literal bounds. For a fit
+made with CAMB's Python interface, read the massive species' degeneracy from
+`params.nu_mass_degeneracies[0]` and its density from `params.omnuh2` after
+`set_cosmology`. The latter is a physical density. Supplying a mass in eV
+would change the model. Recompute both values when varying the radiation
+content or neutrino prescription. [CAMB density conversion](https://github.com/cmbant/CAMB/blob/53c1f1c0208f75223cf3da2b163187deb7310f42/camb/model.py#L693-L709)
+and [eigenstate allocation](https://github.com/cmbant/CAMB/blob/53c1f1c0208f75223cf3da2b163187deb7310f42/fortran/model.f90#L253-L276).
 
 | Binding | Quantity |
 | --- | --- |
@@ -136,8 +164,8 @@ To bind a range of multipoles, name the multipole after the binding and
 pass that name as the multipole argument:
 
 ```text
-tt(l in range(576, 6326)) : Dimensionless from camb.lensed_tt(
-  0.674, 0.0224, 0.12, 3.044, 0.245, 2.1e-9, 0.965, 0.054, l, 1e-18)
+param tt(l in range(576, 6326)) : Dimensionless from camb.lensed_tt(
+  0.674, 0.0224, 0.12, 3.044, 1.0146666666666666, 0.000644866570625114, 0.245, 2.1e-9, 0.965, 0.054, l, 1e-18)
 ```
 
 `tt(l)` then reads the spectrum at multipole `l` from 576 through 6325, and
@@ -171,8 +199,8 @@ per-multipole weights, giving the band's *C*<sub>ℓ</sub>, and
 band `b`'s multipoles:
 
 ```text
-tt(l in range(30, 2509)) : Dimensionless from camb.lensed_tt(
-  0.674, 0.0224, 0.12, 3.044, 0.245, 2.1e-9, 0.965, 0.054, l, 1e-18)
+param tt(l in range(30, 2509)) : Dimensionless from camb.lensed_tt(
+  0.674, 0.0224, 0.12, 3.044, 1.0146666666666666, 0.000644866570625114, 0.245, 2.1e-9, 0.965, 0.054, l, 1e-18)
 predict cmb.plik_lite_tt_bandpower(band) =
   plik_lite_response(plik_lite_camb_power(plik_lite_band_sum(tt, band)), A_planck)
 ```
@@ -185,8 +213,8 @@ least that range. `cmb_convergence_cl_from_pp` multiplies by π/2 to give
 the convergence power *C*<sub>*L*</sub><sup>κκ</sup>:
 
 ```text
-pp(L in range(8, 3074)) : Dimensionless from camb.lens_potential_pp(
-  0.674, 0.0224, 0.12, 3.044, 0.245, 2.1e-9, 0.965, 0.054, L, 1e-15)
+param pp(L in range(8, 3074)) : Dimensionless from camb.lens_potential_pp(
+  0.674, 0.0224, 0.12, 3.044, 1.0146666666666666, 0.000644866570625114, 0.245, 2.1e-9, 0.965, 0.054, L, 1e-15)
 predict cmb.aps_convergence_bandpower(band) =
   cmb_convergence_cl_from_pp(aps_lensing_band_sum(pp, band))
 ```
@@ -204,9 +232,9 @@ so `class.theta_star` uses the same unit-optical-depth convention for
 [CLASS thermodynamics source](https://github.com/lesgourg/class_public/blob/3ad9caf3f9425cc7d6e17298e82c5b7b61f7bee3/source/thermodynamics.c#L3955)
 
 The native configuration uses a flat ΛCDM background, Recfast, a 2.7255 K
-photon temperature and one massive neutrino with fixed `omnuh2 = 0.000645`
-and `share_delta_neff = T`. The neutrino mass is roughly 0.06 eV near the
-standard *N*<sub>eff</sub> of 3.044 and varies when scanning *N*<sub>eff</sub>.
+photon temperature and one massive neutrino. With `share_delta_neff = F`,
+CAMB uses the supplied `nu_mass_degeneracies` and `omnuh2` and assigns the
+remaining *N*<sub>eff</sub> − *g*<sub>ν</sub> to massless species.
 The configuration sets `accurate_reionization = T`. Thermodynamics alone
 runs with `do_lensing = F` and `do_nonlinear = 0`. A spectrum runs at the
 lensing accuracy of the ACT DR6 likelihood's CAMB theory, carried up to the
@@ -217,7 +245,11 @@ lensing (`do_nonlinear = 2`, `halofit_version = 9`), `l_max_scalar = 11050`,
 Recfast rather than CosmoRec, keeps CAMB's default
 `min_l_logl_sampling = 5000` rather than 6000, and omits the matter-power
 settings `kmax = 10` and `k_per_logint = 130`. A spectrum point takes minutes rather than seconds.
-The lensing potential uses the same configuration.
+The lensing potential uses the same configuration. Plumb reads `PP` from
+the [lens-potential file](https://github.com/cmbant/CAMB/blob/53c1f1c0208f75223cf3da2b163187deb7310f42/fortran/results.f90#L2956-L3000).
+Its accompanying temperature and polarization spectra are unlensed.
+Plumb checks their numeric format but only requires nonnegative power
+for `PP` in that file. Lensed TT, EE and TE come from a separate file.
 [CAMB Python configuration](https://github.com/cmbant/CAMB/blob/53c1f1c0208f75223cf3da2b163187deb7310f42/camb/model.py#L956),
 [ACT DR6 likelihood CAMB settings](https://github.com/ACTCollaboration/DR6-ACT-lite/blob/880eacb40d66722eb1c32d7b5621e91662b4d808/yamls/theories/camb.yaml)
 
@@ -239,7 +271,9 @@ The local `frozen` scope and its dependencies must already be in `plumb.lock`.
 The receipt records the reported solver version, settings, binary and
 template digests, and typed quantities with their print-rounding and
 declared discrepancy allowances. Each finding is conditional on those
-allowances at this point.
+allowances at this point. In `report.md`, each spectrum range shows its
+inclusive endpoints, multipole count and largest print rounding. Read
+`receipt.json` for the individual values and error allowances.
 
 The discrepancy is your claim about the solver. Plumb checks only that it
 is positive, then widens each printed value *v* with print radius *p* to
@@ -258,7 +292,7 @@ discrepancy to a Gaussian covariance.
 
 ### Linear fit with `emit` and downstream `pin`
 
-The [SH0ES module](https://github.com/plumblang/plumb/blob/v0.3.0/std/astronomy/supernovae/shoes_2022.plumb) emits two correlated quantities from the same fit. The second fit tries to use the first result as a calibration on the original data. Plumb retains the shared origin and blocks the reuse.
+The [SH0ES module](https://github.com/plumblang/plumb/blob/v0.4.0/std/astronomy/supernovae/shoes_2022.plumb) emits two correlated quantities from the same fit. The second fit tries to use the first result as a calibration on the original data. Plumb retains the shared origin and blocks the reuse.
 
 ```plumb
 fit shoes_2022_r22_summary: shoes_2022_mb_flow ~ linear(r22_summary_design) as q
@@ -302,13 +336,15 @@ Beside it, save `point.plumb`. Both predictions use the same physical inputs. Th
 
 ```plumb
 theory camb_lcdm_point {
-  h in [0.674, 0.674]
-  rd: Mpc from camb.drag_horizon(
+  param h in [0.674, 0.674]
+  param rd: Mpc from camb.drag_horizon(
     h, 0.0224, 0.12, 3.044,
+    1.0146666666666666, 0.000644866570625114,
     0.245, 2.1e-9, 0.965, 0.054, 0.01 Mpc
   )
-  theta: rad from camb.theta_s(
+  param theta: rad from camb.theta_s(
     h, 0.0224, 0.12, 3.044,
+    1.0146666666666666, 0.000644866570625114,
     0.245, 2.1e-9, 0.965, 0.054, 1e-7 rad
   )
 
@@ -358,7 +394,7 @@ scope speeds {
 
 ```plumb
 theory constant_speed {
-  v in [280, 360] km/s
+  param v in [280, 360] km/s
   predict demo.speed = v
 }
 ```

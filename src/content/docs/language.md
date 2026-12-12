@@ -10,11 +10,19 @@ version: "latest"
 ## Lexical Rules & Comments
 
 - Line comments start with `--` and run to the end of the line.
-- Identifiers use ASCII letters, digits, and `_` (cannot start with a digit).
+- Identifiers use ASCII letters, digits, `_` and the Greek letters below. A digit cannot start a name. Separate tokens with spaces, tabs or line breaks.
 - Qualified names join identifiers with `.` (e.g., `ontology.cold_dark_matter`, `std.core.c`).
 - Numbers support integers (`42`), decimals (`73.04`), and scientific notation (`6.67430e-11`). Use `inf` for infinity.
 - Always write explicit `*` between a number and an identifier or function call (`2 * pi`, never `2 pi` — juxtaposition is rejected as `P0107`).
 - Attach unit exponents directly to the unit (`2 kpc^2`), or parenthesize the whole quantity (`(2 kpc)^2`). Writing `2 kpc ^ 2` with spaces is rejected (`P0109`).
+
+### Mathematical identifiers
+
+You can write `def ρ(Ω_m, α, θ) = Ω_m + α * θ`. With `plumb lsp`, type `\Omega`, accept the completion for `Ω`, then type `_m`. Shortcuts such as `\alpha`, `\rho` and `\theta` work only in the editor.
+
+Each part between underscores can be a single Greek letter followed by optional digits, as in `σ8`, `Ω_Λ` or `H_α`. Write `Ω_m` for a subscript and `Ω * m` for a product. Plumb rejects `Ωm`. The allowed letters are `α β γ δ ε ζ η θ ι κ λ μ ν ξ π ρ σ τ υ φ χ ψ ω` and `Γ Δ Θ Λ Ξ Π Σ Φ Ψ Ω`.
+
+Names are case-sensitive. Formatting preserves their exact spelling without Unicode normalization. `α` and `alpha` differ, and `π` is separate from the built-in `pi`. Plumb rejects combining marks, invisible characters and lookalikes such as the ohm sign `Ω` (U+2126) and micro sign `µ` (U+00B5). Use Greek `Ω` (U+03A9) and `μ` (U+03BC) as variables, as in `2 * Ω`. Write `1 Ohm` and `1 um` for units. Module and external theorem paths stay ASCII.
 
 ## Imports
 
@@ -38,11 +46,19 @@ Workspace modules resolve relative to the workspace root (e.g., `import helpers.
 - Unselected exports remain available as `module.name`, and conflicting wildcard imports report `P0121` until you use a qualified name or a selective import.
 - Importing a module makes its declarations available. Reference upstream checks through `derived from` or `scope ... after` to make their results prerequisites.
 
-## Built-In Units (Closed Table)
+## Standard library units
 
-Plumb accepts the unit symbols in this table. For a prefix absent from the table, write the scale explicitly, such as `1e-12 s` for a picosecond.
+The table below lists the symbols shipped with Plumb. Run `plumb list units` or `plumb doc units` to see their scales and sources. Write unlisted prefixes explicitly, such as `1e-12 s` for a picosecond. Only `std.core` can declare units. A `unit` or `units` declaration in your project gives `P0125`. For a reference scale specific to your model, declare a `convention`.
 
-`std.core` declares every symbol's exact scale and the authority it follows, for example `unit pc = 648000 / pi * 1 AU "IAU 2015 Resolution B2 exact definition."`; a `units { ... }` block declares several, one per line. Run `plumb doc units` or `plumb list units` to print each scale and its source, or `plumb doc std.core` to read the declarations. Every scale is an exact rational times a power of pi. Units with the same power of pi, such as `km` and `AU`, convert by an exact rational; a conversion across a factor of pi, such as `m` to `pc` or `deg` to `rad`, needs that factor in the expression for an `exact_rational` check, as in `1 pc * pi == 648000 AU`. Units cannot be declared outside `std.core`: `unit` or `units` there gives `P0125`.
+Read the declarations with `plumb doc std.core`. The coherent base units are `m`, `s`, `kg`, `A`, `K`, `mol`, `arcsec` and `mag`. A derived unit gives its name, its dimension in those base units, an exact scale and an authority. For example, the parsec has dimension `m` even though its definition uses astronomical units.
+
+```plumb
+unit pc "parsec": m = 648000 / pi * 1 AU "IAU 2015 Resolution B2 exact definition."
+```
+
+A `units { ... }` block groups declarations. Scales may refer to other units and exact `std.core` conventions in any order. Each scale must reduce to a positive rational times an integer power of `pi` and have the declared dimension. Circular definitions are refused. An explicitly selected library (`--std`) can add derived symbols in its locked `std.core`. It must retain the shipped symbols and their dimensions. If a workspace uses these additional units, pass the same `--std <dir>` to `plumb fmt`, `plumb lock` and `plumb check` so they all read the same unit declarations.
+
+When two units carry the same power of `pi`, such as `km` and `AU`, their conversion factor is rational. For an `exact_rational` check across a factor of `pi`, include that factor in the expression, as in `1 pc * pi == 648000 AU`.
 
 | Dimension | Allowed unit symbols |
 | --- | --- |
@@ -77,3 +93,21 @@ Join compound unit symbols without spaces, as in `km/s/Mpc`, `kg*m^2/s`, or `m/s
 - **Symbolic derivatives:** `deriv(x, e)` differentiates with respect to an independent scalar coordinate `x` (formal parameter, quantified variable, integral variable, or typed theory parameter) before call-site substitution, with dimension `dim(e) / dim(x)`.
 - **Folds & integrals:** `sum(r in tbl, ...)` and `prod(r in tbl, ...)` iterate over rows. Use `sum(i in range(lo, hi), ...)` or `prod(i in range(lo, hi), ...)` for integer coordinates. `integral(u in range(lo, hi), ...)` integrates over a continuous interval.
 - **Bracketed roots:** `certified_root(x in range(lo, hi), residual)` encloses the unique zero of a scalar residual and returns a quantity in the units of the bracket.
+
+### Drafting an expression with `?`
+
+Write `?` in place of an expression you still need to supply. For example, in
+`def travel(t : s, speed : m/s) : m = ? * t`, Plumb reports `P0304` at the
+question mark and suggests `speed` because the missing factor needs units of
+velocity. Replace `?` with `speed` and run `plumb check draft.plumb` again.
+
+`plumb --json check draft.plumb` and the `result` of a `plumb serve` check
+include `diagnostics[].hole`. The language server shows the same information
+on hover and in `data.hole`. Look for `expected_type`, `expected_unit`, the
+enclosing `signature`, the target physical `role`, visible `locals` and
+type-matching `candidates`. A target role describes the whole prediction.
+An inner factor may need different units. Unknown fields are `null`, as
+when neither factor of `? * ?` has a known dimension.
+
+Check the physical meaning yourself before using a candidate. Every hole
+blocks checking and scoring, even in an unused definition or imported module.

@@ -27,9 +27,9 @@ Plumb can chain up to six rules from the roles a theory predicts to the role a c
 
 <!-- plumb:check -->
 ```plumb
-assumption stat.g: StatisticalModel
-assumption ontology.recomb: PhysicalOntology "Standard recombination history."
-assumption regime.background: RegimeApproximation "Flat background expansion."
+assumption stat.g: statistical
+assumption ontology.recomb: ontology "Standard recombination history."
+assumption regime.background: regime "Flat background expansion."
 
 role particle.delta_neff: Dimensionless
 role early.drag_horizon: Mpc
@@ -42,8 +42,8 @@ inference product_fit: early.rate_times_drag = 10187.1 +- 10 km/s {
 }
 
 theory early_universe {
-  H0: km/s/Mpc
-  dneff in [0, 2]
+  param H0: km/s/Mpc
+  param dneff in [0, 2]
   predict early.rate = H0
   predict particle.delta_neff = dneff
 }
@@ -73,14 +73,14 @@ compare product_excludes_large_neff: product_fit ~ early_universe
 
 A prediction of the theory always outranks a rule; two rules that both reach the role are refused as `ambiguous_bridge`, and a cycle of rules is `P0330`.
 
-### Inheritance: Variants That Face Their Consequences
+### How changes to a theory affect inherited predictions
 
-`theory Child extends Parent` inherits parameters, definitions, assumptions, and predictions. An inherited prediction reads the child's version of each member. Replacing a member the prediction reads clears its inherited `assuming` premises.
+`theory Child extends Parent` inherits parameters, definitions, assumptions, and predictions. Use `override param`, `override def` or `override predict` to replace a member or role. An inherited prediction reads the child's version of each member. Replacing a dependency clears its inherited `assuming` premises. Narrowing a parameter box with the same type and backend preserves them.
 
 <!-- plumb:check -->
 ```plumb
-assumption stat.g: StatisticalModel
-assumption regime.standard: RegimeApproximation "The standard response."
+assumption stat.g: statistical
+assumption regime.standard: regime "The standard response."
 
 role demo.signal: Dimensionless
 
@@ -90,7 +90,7 @@ inference signal_fit: demo.signal = 6 +- 1 {
 }
 
 theory standard {
-  amp in [0, 10]
+  param amp in [0, 10]
   def gain = 2
   predict demo.signal = amp * gain
     assuming regime.standard
@@ -103,7 +103,7 @@ theory relabelled extends standard {
 
 -- Replaces `gain`, which the prediction reads: the prediction still predicts, but no longer grants.
 theory boosted extends standard {
-  def gain = 3
+  override def gain = 3
 }
 
 compare standard_fits: signal_fit ~ standard
@@ -124,14 +124,57 @@ compare boosted_must_grant_for_itself: signal_fit ~ boosted
 
 Declare `assume regime.standard` inside `boosted` to run the comparison with the inherited prediction and the new `gain`.
 
+### When a calibration depends on the tested range
+
+Suppose a unity-gain amplifier has been calibrated for inputs up to 1 V. The reading below is compatible with the linear prediction at 0.8 V. What happens when we extend the input range to 2 V?
+
+<!-- plumb:check -->
+```plumb
+assumption regime.linear: regime "The amplifier stays linear over the calibrated input range."
+
+role bench.output: V
+
+inference calibrated: bench.output = 0.8 +- 0.1 V {
+  conditioned on linear_response requires regime.linear
+}
+
+theory amplifier {
+  param ceiling in [0, 1] V
+  param input in [0, 2] V
+  where input <= amplifier.ceiling
+}
+
+theory calibrated_range extends amplifier {
+  override def ceiling = 1 V
+  predict bench.output = input
+    assuming regime.linear
+}
+
+theory extended_range extends calibrated_range {
+  override def ceiling = 2 V
+}
+
+compare within_range: calibrated ~ calibrated_range
+  accept chi2 <= 1
+  expect compared
+  by consistency_graph
+
+compare missing_calibration: calibrated ~ extended_range
+  accept chi2 <= 1
+  expect blocked incompatible_conditioning from regime.linear
+  by consistency_graph
+```
+
+The formula `output = input` stays the same. The inherited `where` clause now permits inputs above 1 V. Even the qualified name `amplifier.ceiling` reads the value supplied by the selected theory. The second comparison needs evidence for linearity over the wider range or a measurement that can be used without that premise.
+
 ### Reusing a prediction with a different instrument offset
 
 This toy distance-modulus check uses a shared calibration bundle and a reusable offset prediction. The alternate theory still predicts the observed modulus after withdrawing the original reduction's compression premise. The compressed observation requires that premise to be usable.
 
 <!-- plumb:check -->
 ```plumb
-assumption calibration.zero_point: CalibrationAndInstrument
-assumption regime.compressed: RegimeApproximation
+assumption calibration.zero_point: calibration
+assumption regime.compressed: regime
 assumptions compressed_fit = calibration.zero_point, regime.compressed
 
 role survey.modulus: mag
@@ -140,7 +183,7 @@ inference compressed_modulus: survey.modulus = 40 +- 1 mag {
 }
 
 mixin instrument_offset {
-  offset in [-1, 1] mag
+  param offset in [-1, 1] mag
   predict survey.modulus = base_modulus + offset
     assuming calibration.zero_point
 }
@@ -151,7 +194,7 @@ theory calibrated {
   include instrument_offset
 }
 
-theory alternate extends calibrated without regime.compressed {}
+theory alternate extends calibrated { relax regime.compressed }
 
 compare with_compression: compressed_modulus ~ calibrated
   at offset = 0 mag
@@ -183,7 +226,7 @@ Imports resolve from the workspace root: the folder holding `plumb.lock`, or the
 -- action.plumb
 def rvm_e2(z, om, nu) = 1 + om / (1 - nu) * ((1 + z)^(3 * (1 - nu)) - 1)
 
-assumption math.cand.rvm_expansion_positive: MathematicalPremise "E^2 stays positive on the redshift range and parameter box, so H(z) is real."
+assumption math.cand.rvm_expansion_positive: mathematical "E^2 stays positive on the redshift range and parameter box, so H(z) is real."
   states forall z in [0, 2], forall om in [0.2, 0.4], forall nu in [-0.01, 0.01], rvm_e2(z, om, nu) > 0
 ```
 
@@ -197,7 +240,7 @@ claim rvm_expansion_positive discharges math.cand.rvm_expansion_positive
 
 `plumb axioms audit.plumb` then lists the premise under `discharged`, with the claim and checker that proved it, and the receipt's `axiom_summary` counts it as discharged. Declaring a premise and its proof in different files changes nothing else. Plumb schedules the proof before every check that uses the premise. If the proof fails or is unresolved, the premise stays an open premise and `plumb goals` suggests the checkers that could discharge it.
 
-A claim without its own proposition proves the one premise it discharges, read in the premise's module. A claim with a proposition must state the same proposition as each premise it discharges (`P0207`). Each premise has exactly one discharging claim (`P0121`), and only a `MathematicalPremise` or `NumericalApproximation` can be discharged. A `by lean` claim discharges in the same way. A premise declared in the standard library can only be discharged inside the standard library (`P0207`). Under audit, a candidate's claim can discharge only the candidate's own premises (`P0342`). A discharged candidate premise is proved, but it does not gain authority over the scope's conditioning. Only the scope's `allow` list gives a candidate premise that authority.
+A claim without its own proposition proves the one premise it discharges, read in the premise's module. A claim with a proposition must state the same proposition as each premise it discharges (`P0207`). Each premise has exactly one discharging claim (`P0121`), and only a `mathematical` or `numerical` premise can be discharged. A `by lean` claim discharges in the same way. A premise declared in the standard library can only be discharged inside the standard library (`P0207`). Under audit, a candidate's claim can discharge only the candidate's own premises (`P0342`). A discharged candidate premise is proved, but it does not gain authority over the scope's conditioning. Only the scope's `allow` list gives a candidate premise that authority.
 
 Data products stack across files in the same way. A `fit` in one module can `pin` a coordinate emitted by a `fit` in an imported module. The downstream `valid` range must lie inside the upstream one (`blocked domain_violation` otherwise). A `rule` in one module grants its premises to any comparison that applies it. Under audit, the candidate side of the tower may declare only theories, mixins, definitions, predictions, claims and assumptions. Rules, fits and observations come from the scope's modules (`P0342`), so a candidate cannot build its own bridge or data reduction.
 
@@ -219,14 +262,14 @@ against, the comparison is `blocked circular_calibration`. In this example,
 
 <!-- plumb:check -->
 ```plumb
-assumption stat.cal_gaussian: StatisticalModel
+assumption stat.cal_gaussian: statistical
 
 role cal.flux: mag
 
 measurement cal_anchor: cal.flux = 12 +- 0.05 mag
   assuming stat.cal_gaussian
 
-prediction cal_self_model: cal.flux {
+benchmark cal_self_model: cal.flux {
   value 12 mag
   derived from cal_anchor
 }
@@ -236,6 +279,86 @@ compare circular_calibration_refused: cal_anchor ~ cal_self_model
   expect blocked circular_calibration
   by gaussian_ldlt
 ```
+
+The same rule applies to a named measured value. For example, the
+Cassini inference uses `cassini_offset` as its centre. Predicting either
+`cassini_gamma` or `cassini_offset` against that inference is circular.
+Renaming the import, applying a function, or fixing a parameter to the
+centre carries the dependency through. A null prediction of zero is an
+independent test.
+
+Use the observable itself when a calculation needs its uncertainty.
+Subtracting `cassini_offset` from `cassini_gamma` would remove the observed
+centre while retaining the original variance. Plumb refuses that comparison.
+Subtracting the observable from itself cancels the shared noise too, leaving
+no positive variance for a Gaussian score.
+
+The centre and the endpoints of a published interval carry the source's
+lineage and premises. Two different summaries of the same fit can therefore
+be circular even if they have different names and numerical values. A
+calculation that reads only a centre in place of an independent noisy input
+is blocked with `unspecified_uncertainty`. If an analysis genuinely conditions
+on a fixed input, declare the observable with `noise none assuming` and state
+the statistical premise. Use that observable in the calculation.
+
+For a sensitivity test at a measured centre or a first-order expansion,
+name the centre and state which input you hold fixed.
+
+<!-- plumb:check -->
+```plumb
+role lab.reading: Dimensionless
+def calibration_centre = 4
+measurement calibration_run: lab.reading = calibration_centre +- 1
+assumption stat.nominal: statistical
+    "Condition on the calibration centre for this sensitivity test."
+def nominal = calibration_centre fixed from calibration_run assuming stat.nominal
+measurement holdout: lab.reading = 5 +- 1
+theory calibrated {
+  predict lab.reading = nominal
+}
+compare independent: holdout ~ calibrated
+  accept chi2 <= 9
+  expect compared
+  by gaussian_ldlt
+compare reused: calibration_run ~ calibrated
+  accept chi2 <= 9
+  expect blocked circular_calibration
+  by gaussian_ldlt
+```
+
+Only the holdout error contributes to the first score. The result is
+conditional on `stat.nominal`. The reference must alias the definition
+that supplies the untransformed scalar centre. It inherits the source's
+lineage and premises. For a first-order prediction, use the observable
+for the fluctuating operand and the fixed alias for the expansion point.
+For example, the linearization of a square is
+`nominal^2 + 2 * nominal * (calibration_run - nominal)`. At the measured
+centre its derivative with respect to the fixed expansion point vanishes.
+Plumb checks that cancellation symbolically before allowing both readings
+in the same value. The statistical premise still has to justify the
+linear approximation over the range of interest.
+
+Subtracting `nominal` alone from `calibration_run` would keep a spurious
+variance. Plumb refuses this reuse in either order of comparison, including
+through fit outputs and pins. Use the observable on both paths when the
+same measurement fluctuates on both paths. An exact cancellation can then
+leave a singular covariance, which cannot support a Gaussian score.
+
+Use `convention` for an exact reference such as a unit conversion.
+Sharing the conversion or applying the same function to two samples does
+not identify the samples. A convention that reads measured data retains
+the dependency. A fixed parameter used to compute a theoretical reference
+can also specify the point at which you test that reference.
+
+In an audit, inspect each observation's `lineage`. The `definitions` field
+names fixed quantities used to construct empirical values.
+`prediction_inputs` lists fixed inputs used only through theoretical
+references. Each `selections` entry records a predicate and its inputs,
+including the table columns used to select rows. The receipt also identifies
+conventions, fits and the tables or columns read to compute the values.
+Independent literals with equal values have different
+origins. If you copy a reported number by hand, Plumb cannot recover its
+source. Import the original declaration instead.
 
 ### Account for overlap between observations
 
@@ -251,9 +374,9 @@ comparison has not accounted for.
 Use `consistency_graph` to test whether one point in the parameter box can
 meet the joint budget. A passing result records a witness in
 `witness.<parameter>` and certified bounds on the joint minimum in
-`chi2_min.lo` and `chi2_min.hi`. For independent partitions, `q_dmap.lo` and
-`q_dmap.hi` bound the difference between the joint minimum and the sum of
-the separate minima.
+`measures["chi2_min"]`. For independent partitions, `measures["q_dmap"]`
+bounds the difference between the joint minimum and the sum of the separate
+minima. Both objects have exact rational `lo` and `hi` endpoints.
 
 If the lower bound exceeds the budget throughout the box, Plumb reports
 `conflict certified_enclosure` and looks for minimal conflict cores. A core
@@ -277,7 +400,7 @@ values of $x + y$. Plumb reports `conflict_core = "obs_x,obs_y,obs_sum"`.
 
 <!-- plumb:check -->
 ```plumb
-assumption stat.g: StatisticalModel
+assumption stat.g: statistical
 
 role demo.x: Dimensionless
 role demo.y: Dimensionless
@@ -305,9 +428,9 @@ measurement obs_bystander: demo.b {
 }
 
 theory linear_net {
-  x: Dimensionless
-  y: Dimensionless
-  b: Dimensionless
+  param x: Dimensionless
+  param y: Dimensionless
+  param b: Dimensionless
   predict demo.x = x
   predict demo.y = y
   predict demo.s = x + y
@@ -358,3 +481,72 @@ split into statistical noise and named loadings. Plumb withholds the
 Gaussianity defect certificate when the factor drops residual dependence.
 Use the original observations to evaluate the full likelihood. The consumer
 reports the upstream fit's chi-square separately.
+
+## Check whether a conflict reuses fit data
+
+A standalone study maps receipt identities to dataset families, including
+partial sample overlap. Save this example as `study.plumb`.
+
+<!-- plumb:check -->
+```plumb
+study detector {
+  datasets ["calibration", "beam"]
+  source paper pin "Run 17 archive, release 2025-02-13, Table 4"
+  fit published from paper uses ["calibration"]
+  identity lab.anchor = ["calibration"]
+  identity benchmark.beam_run = ["beam"]
+  identity lab.catalogue = []
+  reviewed lab.reading
+}
+```
+
+```sh
+plumb lineage study.plumb --json
+plumb lineage study.plumb --receipt trial/receipt.json \
+  --control baseline/receipt.json --fit published --json
+```
+
+Use the canonical observation symbol after `reviewed`. Map its data sources
+with `identity`, including origins, empirical definitions, lineage tags,
+fits, inline tables, releases and object catalogues. For example, if
+`lab.anchor` supplies the measured value, its mapping above identifies
+the calibration family even when the observation has a different name.
+Write a receipt fit `lab::reduction` as `lab.reduction` in the study.
+An empty list recognizes a key without assigning a family. An outside
+result requires a reviewed observation, all named sources recognized
+and at least one family for **each** core member. Review raw data files
+and literal values as part of the observation that uses them.
+
+Plumb checks for shared data even when a family mapping is missing.
+It matches an external table by content digest and an inline table by
+its defining symbol. Two selections share an input if they intersect
+in a table column, release row or catalogue object. An entire source
+includes all its selections. Different columns alone give no evidence
+of reuse. A shared family can still identify overlap between reductions.
+Equal numbers, common conventions, prediction inputs and selection rules
+alone do not establish shared measurements.
+
+Use a control with the same standard library lock. Different scopes can
+share standard observations. To compare local names across scopes, run
+both audits against the same locked workspace. Two unlocked receipts can
+share local names only when their input digests match. A local name in
+another workspace cannot establish overlap or disjointness.
+
+A core contained in one control core is a `control_tension`. Other shared
+inputs or families give `shares_control_data`. An outside result needs a
+fully covered control with at least one conflict core. Every control
+conflict must be localized and every core resolved and reviewed. A single
+observation can localize its own block. A truncated search retains known
+overlaps and leaves other control relations `unknown`. Without a control
+the relation is `unknown`.
+
+For a named audit, `lineage` reads the published fit directly
+from the experiment in the receipt. An explicit `--fit` must agree with
+that declaration. For an unnamed audit, omit `--fit` for an unpublished point.
+
+Only a core outside both gets `unrelated_to_fit_and_control: true`.
+This describes the reviewed input inventory and the control's conflict
+cores. It cannot establish statistical independence. An undecided result
+is `null`. Plumb records the citation without fetching it. These annotations
+grant no premises, never change the audit verdict and never attribute a
+joint conflict to each member.

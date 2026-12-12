@@ -21,6 +21,39 @@ artifact my_cov   : Matrix from "data/my.cov.json"    axes my_axes
 artifact full_cov : Matrix from "data/full.cov.json"  axes my_axes includes zp_cal
 ```
 
+### Record an external reduction
+
+When an external script produced a file, record its SHA-256 and the SHA-256
+of each raw input on the output artifact. Replace these example digests with
+the hashes of your exact files.
+
+```plumb
+artifact bins: Axes
+  from "bins.json"
+  rows 1
+
+artifact counts: CSV[Dimensionless]
+  from "counts.csv"
+  axes bins
+  layout table
+  producer from "reduce.py" sha256
+      "ef4b31108b7aaebad544f89d0ff673fdd9538026850987678e57fdfe8e6fd66b"
+  input "samples.txt" sha256 "6f50d1619aec8d87cfda85a39fc9a71a7c270dd263d26a610b5c86c04fb70592"
+```
+
+Use one `producer` and at least one `input`. Give each a distinct relative
+path and a distinct digest of 64 lowercase hexadecimal digits. Add `from`
+to either kind of pin when you supply that file in the project. Plumb checks
+those bytes and includes them in `plumb lock`. Here `reduce.py` is required.
+The `samples.txt` pin records an archived input. Plumb neither opens nor
+downloads files named without `from`.
+
+Plumb never executes the producer. Matching hashes establish byte identity
+only. They cannot establish that the script generated the output or that its
+method is valid. Declare the assumptions and checks on the reduction in
+Plumb. See [the receipt](/docs/verdicts-and-receipts#save-and-inspect-a-receipt)
+for how to trace the output back to these pins.
+
 ### Strict JSON Schemas for Data Artifacts
 
 JSON artifacts reject duplicate keys and unknown fields. An optional
@@ -52,6 +85,22 @@ when there are none.
 Two fields connect a row to the model side:
 - `"role"` names a **visible `role`** (see below). Role names are case-sensitive. Plumb checks the full declared name first, such as `"demo.flux"`. If a bare name such as `"flux"` has no full match, it may match the last segment of exactly one visible role. Use the qualified name when several roles share that segment. Lookup-only manifests used solely by tables or CSV files may omit `"role"`; omitting it on an observable or fit axis, or naming an unknown or ambiguous role, gives `P0302`. A role whose dimension differs from the observable's unit gives `P0301`.
 - `"coordinate"` supplies the row's coordinates. Use `"z=0.1"` for one coordinate or `"x=1 m, y=2 s"` for two. Each value can carry its own unit, independently of the row's observable unit. An untyped table cell whose column matches a coordinate key inherits that coordinate's unit. A matching arm can use both values, as in `demo.speed(x, y) = x / y`.
+
+When a role declares coordinates, **every** row of that role must supply exactly those keys, once each, in any order. Units must match each coordinate's dimension. This also applies to masked rows and predictions that ignore the coordinate.
+
+Use `coordinates` on an `Axes` artifact to document the source labels. For example, a catalogue may print `R/R0.3=0.5` for a dimensionless ring radius.
+
+```plumb
+role ring.scaled_radius
+role ring.speed(ratio: ring.scaled_radius): km/s
+
+artifact rings: Axes from "rings.json"
+  coordinates (ratio: ring.scaled_radius from "R/R0.3")
+```
+
+This maps the printed key to `ratio` and leaves the row ID, table column names and data bytes intact. List all coordinates on the axis, omitting `from` where the names already coincide. Each source key must occur once. If the measured role has a coordinate signature, the axis must agree with it by both name and physical role. Tables and matrices aligned with the same vector must agree on the coordinate declarations, even when they use identical manifest bytes.
+
+A label mapping asserts that the source already measures that quantity. Use a rule for a change of physical coordinate.
 
 **2. `Table` (`plumb.table/v1`):**
 ```json
@@ -88,6 +137,8 @@ A literal such as `[2 m, 3 m]` is a vector. A literal such as `[[2, 1], [0, 3]]`
 If an `if` condition is undecided and only one branch has an invalid index, the result is `unresolved`.
 
 A pinned `Matrix` artifact can be indexed in stored row and column order. Its labels and square dimensions must match the declared axis manifest. Use `Matrix[unit]` to specify the common element unit in an expression. A bare `Matrix` has dimensionless entries when used this way.
+
+A two-dimensional `FITS` image or a `CSV layout matrix` artifact can also be used in matrix expressions. Declare the row axis first and the column axis second for a rectangular matrix. In a FITS image, `NAXIS1` is the number of columns. Plumb uses the exact values of the decoded binary64 entries. Give the artifact one element unit or omit it for dimensionless entries.
 
 Use `len(v)` for the vector length, `len(M)` for the number of matrix rows, `dot(u, v)` for the dot product of equal-length vectors, and `matvec(M, v)` when the vector length matches the number of columns. Use `transpose(M)` to exchange rows and columns. Products multiply the element units. Add and subtract arrays of the same shape and dimension element by element. Multiply an array by a scalar on either side, or divide an array by a scalar.
 

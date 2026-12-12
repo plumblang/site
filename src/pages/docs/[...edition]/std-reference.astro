@@ -34,7 +34,7 @@ plumb show std.cosmology.expansion`;
 const CONTRIBUTE_SNIPPET = `-- Reference: Author et al. (Year), Journal / arXiv, Table 1
 import std.core
 
-assumption stat.gaussian_reading: ${version === 'main' ? 'statistical' : 'StatisticalModel'} "Published Gaussian uncertainty."
+assumption stat.gaussian_reading: statistical "Published Gaussian uncertainty."
 role myfield.observable: km/s "Measured observable."
 
 measurement experiment_2025: myfield.observable = 120.4 +- 1.8 km/s

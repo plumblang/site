@@ -292,7 +292,7 @@ discrepancy to a Gaussian covariance.
 
 ### Linear fit with `emit` and downstream `pin`
 
-The [SH0ES module](https://github.com/plumblang/plumb/blob/4c304336812c815550d33ce10b65d553af3e6c2b/std/astronomy/supernovae/shoes_2022.plumb) emits two correlated quantities from the same fit. The second fit tries to use the first result as a calibration on the original data. Plumb retains the shared origin and blocks the reuse.
+The [SH0ES module](https://github.com/plumblang/plumb/blob/85cec04424108a5e1c891d398969447522a525a4/std/astronomy/supernovae/shoes_2022.plumb) emits two correlated quantities from the same fit. The second fit tries to use the first result as a calibration on the original data. Plumb retains the shared origin and blocks the reuse.
 
 ```plumb
 fit shoes_2022_r22_summary: shoes_2022_mb_flow ~ linear(r22_summary_design) as q

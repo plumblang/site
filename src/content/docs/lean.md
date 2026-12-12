@@ -35,7 +35,7 @@ write `by lean theorem Model.balance from lake "formal" module Model`. Add
 `by lean refute theorem Mod.disproof from lake "formal" module Mod`) to verify
 the negation and report `conflict` (`exact_witness`). See the
 [worked examples](/docs#plug-in-your-existing-lean-4-proof-in-60-seconds)
-and [the Etherington distance-duality audit](https://github.com/plumblang/plumb/blob/v0.3.0/examples/cosmology/etherington_duality_lean.plumb).
+and [the Etherington distance-duality audit](https://github.com/plumblang/plumb/blob/v0.4.0/examples/cosmology/etherington_duality_lean.plumb).
 
 ## Toolchains, kernel replay & verdicts
 
@@ -62,10 +62,10 @@ Theory `where` clauses, including inherited clauses, become hypotheses of the Le
 | `blocked backend_unavailable` | Plumb could not find a usable Lean backend or required `PLUMB_LEAN_OLEAN_CACHE` library for a `Real` target, or Lean could not start inside the macOS sandbox (for example because `plumb` itself runs inside another sandbox). Run `plumb doctor --lean`. |
 | `unresolved timeout` | Verification ran out of time. Set `PLUMB_LEAN_TIMEOUT_SECS` to change the 120-second timeout. |
 
-Declare `assumption math.balance: MathematicalPremise states <proposition>`
+Declare `assumption math.balance: mathematical states <proposition>`
 and write `discharges math.balance` on the claim to use a
 verified claim as a premise (a refuted claim cannot discharge a premise). The
-proof must establish the same proposition. A `NumericalApproximation` that
+proof must establish the same proposition. A `numerical` premise that
 states its error bound can be discharged the same way. A claim that discharges
 one premise can leave out its proposition, `claim <name> discharges <premise>`,
 and proves exactly what the premise states. Use `plumb trace` or
@@ -93,13 +93,13 @@ Run `plumb check balance.plumb`. Closed rational claims check offline against Le
 
 ### Universal algebraic theorem (`OrderedField`) discharged into an audit
 
-The [distance-duality example](https://github.com/plumblang/plumb/blob/v0.3.0/examples/cosmology/etherington_duality_lean.plumb) connects a Lean theorem to the assumption used by a zero-tilt prediction. Here are the declarations from that module. The full example also supplies the definitions, imports and Lake project.
+The [distance-duality example](https://github.com/plumblang/plumb/blob/v0.4.0/examples/cosmology/etherington_duality_lean.plumb) connects a Lean theorem to the assumption used by a zero-tilt prediction. Here are the declarations from that module. The full example also supplies the definitions, imports and Lake project.
 
 ```plumb
 claim etherington_reciprocity discharges math.cand.etherington_reciprocity
   by lean theorem Etherington.reciprocity_and_tolman from lake "cosmology/formal/etherington" module Etherington
 
-assumption math.cand.etherington_reciprocity: MathematicalPremise
+assumption math.cand.etherington_reciprocity: mathematical
     "Metric null-geodesic reciprocity with conserved photons gives d_L = (1+z)^2 d_A (eta = 1, tilt epsilon = 0)."
   states forall z in [0, inf),
       forall da in (0 m, inf),

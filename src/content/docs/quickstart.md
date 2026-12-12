@@ -18,14 +18,14 @@ of 300 km/s and a Gaussian standard deviation of 10 km/s.
 
 <!-- plumb:check -->
 ```plumb
-assumption stat.gaussian_demo: StatisticalModel "Independent Gaussian measurement error."
+assumption stat.gaussian_demo: statistical "Independent Gaussian measurement error."
 
 role demo.speed: km/s "Speed of the demo carrier."
 
 measurement obs_speed: demo.speed = 300 +- 10 km/s assuming stat.gaussian_demo
 
 theory constant_speed {
-  v: km/s
+  param v: km/s
   predict demo.speed = v
 }
 
@@ -81,7 +81,7 @@ second,310
 **`analysis.plumb`**
 
 ```plumb
-assumption stat.independent: StatisticalModel "Independent Gaussian errors."
+assumption stat.independent: statistical "Independent Gaussian errors."
 role demo.speed: km/s "Carrier speed."
 
 artifact speed_axes: Axes from "axes.json"
@@ -234,3 +234,165 @@ and `validate` skip it, so slow checks can live there and run on their own.
 A scope defined in your workspace and used as an audit referee must already
 be locked with its dependencies, even for a live audit or an inline
 `audit ... against ...`. Embedded `std.*` scopes are already pinned.
+
+## Share an independent library
+
+A library is a folder of ordinary modules under `vendor/<namespace>/`. Choose a
+lowercase identifier such as `decay`. Use lowercase filenames and keep any CSV,
+JSON or FITS data under the same folder, with paths from the project root.
+Libraries can import `std` and other vendored libraries. No registry or change
+to Plumb is needed.
+
+In a new folder called `author`, save **`vendor/decay/exponential.plumb`**.
+
+```plumb
+-- For survival probability exp(-rate * time), the mean lifetime is 1 / rate.
+def mean_lifetime(rate: Hz): us when rate > 0 Hz = 1 / rate
+```
+
+From `author`, check the files and make a portable archive.
+
+```sh
+plumb lock
+plumb --offline validate .
+plumb library pack decay
+```
+
+Share `decay.tar` or the locked folder. The archive includes the requested
+namespace, its transitive library dependencies, their referenced data and
+`plumb.lock`. It excludes the author's local studies and referees.
+
+In a new folder beside `author`, inspect the archive and install a local copy.
+
+```sh
+plumb library list --from ../author/decay.tar
+plumb library add decay ../author/decay.tar
+plumb library list decay
+```
+
+For a folder, use `plumb library add decay ../author` instead. Plumb reuses
+identical dependencies and refuses to replace conflicting files or refresh
+your referee. The hashes verify contents. Verify the publisher separately.
+
+Save **`test.plumb`** alongside the new `plumb.lock`.
+
+```plumb
+import vendor.decay.exponential
+
+claim half_second: mean_lifetime(2 Hz) == 0.5 s
+  by exact_rational
+```
+
+Run `plumb --offline check test.plumb`. To pin your own study too, run
+`plumb lock` and repeat the check with `--locked`.
+
+### Verify an archive from another group
+
+Ask the publisher for the archive digest through a channel you already
+trust. For a tar file, `pack`, `list` and `add` print the digest and include
+`archive_sha256` in JSON. A digest sent alongside a download by the same
+unknown party cannot establish who published it.
+
+With the trusted 64-digit hexadecimal value in `$pin`, use the same value
+for inspection and installation. Each command verifies the exact bytes it
+will read, even if the file changed between the two commands.
+
+```sh
+plumb library list --from decay.tar --sha256 "$pin"
+plumb library add decay decay.tar --sha256 "$pin"
+```
+
+For example, a group that already signs files with OpenSSH can sign a
+one-line file containing the lowercase digest. In the author's folder, run
+the following with the group's own signing key.
+
+```sh
+shasum -a 256 decay.tar | awk '{print $1}' > decay.sha256
+ssh-keygen -Y sign -f "$signing_key" -n plumb-library@plumb-lang.sh decay.sha256
+```
+
+Send the tar, digest and `decay.sha256.sig`. On the receiving side, use
+an [allowed signers file](https://man.openbsd.org/ssh-keygen#ALLOWED_SIGNERS)
+you maintain independently. Replace `decay@example.org` with the expected
+publisher's identity in that file. Stop if verification fails.
+
+```sh
+pin=$(cat decay.sha256) &&
+  printf '%s\n' "$pin" | ssh-keygen -Y verify -f "$allowed_signers" \
+    -I decay@example.org -n plumb-library@plumb-lang.sh -s decay.sha256.sig &&
+  plumb library list --from decay.tar --sha256 "$pin"
+```
+
+After reviewing the listing, install with the verified `$pin` as above.
+The signature authenticates the publisher's digest. You still need to
+review the physical assumptions and decide which premises your study allows.
+
+### Review a local referee
+
+Installing a library never authorizes a candidate grant or sets a budget.
+Libraries cannot contain scopes, audit directives or Lean sidecars. To use
+library observations in a referee, review the modules your scope reaches,
+including their imports, raw data, units and conditioning. Write the scope and
+its allowed premises in a separate local `.plumb` file. After review, run
+`plumb lock --review-libraries`. This updates the **whole workspace** lock.
+The same review is required to change pinned library contents. If you receive
+a complete study, review its local scopes and lock before trusting the results.
+
+The [muon lifetime study](https://github.com/plumblang/plumb/blob/v0.4.0/examples/particle/muon_decay/rates.plumb) uses
+a [local referee](https://github.com/plumblang/plumb/blob/v0.4.0/examples/particle/muon_decay/referee.plumb) and two libraries.
+It tests illustrative fixed decay rates against [MuLan's combined lifetime,
+Eq. (22) and Table V](https://arxiv.org/pdf/1211.0960#page=28). From that
+study's folder, run the three audits.
+
+```sh
+plumb --offline check rates.plumb --locked
+plumb --offline audit rates.plumb --locked --scope muon.decay --theory fast_rate
+plumb --offline audit rates.plumb --locked --scope muon.decay --theory unspecified_shape
+```
+
+At a budget of 9, 455,170 per second passes and 455,172 conflicts. The last
+model matches the mean but leaves the single-exponential premise open, so
+Plumb blocks the comparison. This tests the published summary only.
+
+For offline replay, keep `vendor/`, `plumb.lock`, the local files and the
+same Plumb build. Library imports never download data. If a standard module
+needs additional data, fetch it explicitly with `plumb data fetch <module>` before
+going offline or bring a local mirror. Verify the study with
+`plumb --offline validate .` on the receiving machine.
+
+## Prepare the examples for offline use
+
+The speed check uses only the numbers in `demo.plumb`. When you import a
+standard observation, Plumb can fetch its data on first use and check each
+file against the standard-library lock. To try the [solar neutrino and
+expansion examples](/docs/std-reference) without a connection, run this
+once while online.
+
+```sh
+plumb data fetch std.astroparticle.solar_neutrinos std.cosmology.expansion
+```
+
+Then use `plumb check --offline sno_salt.plumb` with the solar neutrino
+example. For other modules, pass their names to `plumb data fetch`.
+
+## Updating an existing study
+
+Keep the original sources, lockfile, receipts and executable together. Work on
+a copy. If you used Plumb 0.3.0, check these changes before running the study
+with 0.4.0.
+
+1. Change `v: km/s` to `param v: km/s` inside the theory. Keep the units and range.
+2. Change `StatisticalModel` to `statistical` after the assumption name. Check
+   the [six assumption kinds](/docs/declarations#assumption--typed-epistemic-premises)
+   before updating other premises.
+3. Use [`benchmark`](/docs/declarations#measurement-inference-and-benchmark) for
+   a reference formerly declared with `prediction`. A theory still uses `predict`.
+4. Write a variant as `theory Child extends Parent`. Mark replacements with
+   `override` and move withdrawals into the child with `relax`. Review
+   [the inherited predictions](/docs/composition-and-ladders#how-changes-to-a-theory-affect-inherited-predictions)
+   and the premises that still apply.
+
+Update imported modules together. Run `plumb lock .`, review the changed pins
+and run `plumb validate .`. Check the units, premises and verdict of each
+changed result. For scripts that read receipts, see
+[numerical results in JSON](/docs/verdicts-and-receipts#reading-numerical-results-in-json).

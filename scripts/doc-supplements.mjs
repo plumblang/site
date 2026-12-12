@@ -1,5 +1,4 @@
 // Curated worked examples appended to reference pages during `npm run sync`.
-// Examples with different source and release syntax are parameterized by edition.
 
 function excerpt(source, first, after, { inclusive = false } = {}) {
   const start = source.indexOf(first);
@@ -81,9 +80,7 @@ by
 `.trim();
 };
 
-export const fitsAndSolversExamples = (read, main) => {
-  const parameter = main ? 'param ' : '';
-  const neutrinos = main ? '1.0146666666666666, 0.000644866570625114,\n    ' : '';
+export const fitsAndSolversExamples = (read) => {
   const shoes = read('std/astronomy/supernovae/shoes_2022.plumb');
   const fits = excerpt(shoes, 'fit shoes_2022_r22_summary:', 'fit shoes_2022_r22_refuse_reuse:');
   const refusal = excerpt(shoes, 'fit shoes_2022_r22_refuse_reuse:', '\n  by validated_gls', { inclusive: true });
@@ -121,14 +118,16 @@ Beside it, save \`point.plumb\`. Both predictions use the same physical inputs. 
 
 \`\`\`plumb
 theory camb_lcdm_point {
-  ${parameter}h in [0.674, 0.674]
-  ${parameter}rd: Mpc from camb.drag_horizon(
+  param h in [0.674, 0.674]
+  param rd: Mpc from camb.drag_horizon(
     h, 0.0224, 0.12, 3.044,
-    ${neutrinos}0.245, 2.1e-9, 0.965, 0.054, 0.01 Mpc
+    1.0146666666666666, 0.000644866570625114,
+    0.245, 2.1e-9, 0.965, 0.054, 0.01 Mpc
   )
-  ${parameter}theta: rad from camb.theta_s(
+  param theta: rad from camb.theta_s(
     h, 0.0224, 0.12, 3.044,
-    ${neutrinos}0.245, 2.1e-9, 0.965, 0.054, 1e-7 rad
+    1.0146666666666666, 0.000644866570625114,
+    0.245, 2.1e-9, 0.965, 0.054, 1e-7 rad
   )
 
   predict demo.ruler = rd
@@ -177,7 +176,7 @@ scope speeds {
 
 \`\`\`plumb
 theory constant_speed {
-  ${parameter}v in [280, 360] km/s
+  param v in [280, 360] km/s
   predict demo.speed = v
 }
 \`\`\`

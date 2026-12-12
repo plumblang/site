@@ -20,42 +20,42 @@ To convert Planck lengths to metres, derive the length from $\sqrt{\hbar G/c^3}$
 
 ## `assumption` — Typed Epistemic Premises
 
-Each assumption has one of six kinds.
+Give every assumption a name and one of six lowercase kinds. The kind after the colon determines what the premise can justify. A name such as `regime.linear` does not supply a kind or grant the premise.
 
-- `PhysicalOntology` — postulates physical entities or couplings (forbidden on raw `measurement`!)
-- `RegimeApproximation` — validity regime (flat FLRW, weak field, low redshift, etc.)
-- `NumericalApproximation` — numerical error bound (quadrature, surrogate, truncated series, etc.)
-- `CalibrationAndInstrument` — telescope/detector/anchor calibration model
-- `StatisticalModel` — likelihood or error distribution assumption
-- `MathematicalPremise` — mathematical regularity or remainder premise
+- `ontology` — postulates physical entities or couplings (forbidden on raw `measurement`!)
+- `regime` — validity regime (flat FLRW, weak field, low redshift, etc.)
+- `numerical` — numerical error bound (quadrature, surrogate, truncated series, etc.)
+- `calibration` — telescope/detector/anchor calibration model
+- `statistical` — likelihood or error distribution assumption
+- `mathematical` — mathematical regularity or remainder premise
 
 ```plumb
-assumption ontology.cold_dark_matter   : PhysicalOntology "Pressureless cold dark matter."
-assumption regime.low_z_cosmography    : RegimeApproximation
-assumption numeric.distance_quadrature : NumericalApproximation "Gauss-Legendre error stays below 1e-6."
-assumption calibration.hst_wfc3        : CalibrationAndInstrument
-assumption stat.gaussian_errors        : StatisticalModel
-assumption math.smooth_integrand       : MathematicalPremise
+assumption ontology.cold_dark_matter   : ontology "Pressureless cold dark matter."
+assumption regime.low_z_cosmography    : regime
+assumption numeric.distance_quadrature : numerical "Gauss-Legendre error stays below 1e-6."
+assumption calibration.hst_wfc3        : calibration
+assumption stat.gaussian_errors        : statistical
+assumption math.smooth_integrand       : mathematical
 
 -- Optional: state the proposition a verified claim (Lean or built-in) proves:
-assumption math.hypercharge_sum : MathematicalPremise "Multiplicity-weighted hypercharges sum to zero."
+assumption math.hypercharge_sum : mathematical "Multiplicity-weighted hypercharges sum to zero."
   states sum(f in sm_family_charges, f["d3"] * f["d2"] * f["Y"]) == 0
 
 -- A claim that discharges one stated premise proves its proposition:
 claim grav_u1 discharges math.hypercharge_sum
   by lean "particle/proofs/grav_u1.lean"
 
-assumptions StatisticalModel {
+assumptions statistical {
   stat.gaussian_clock "Gaussian laboratory clock uncertainty"
   stat.independent_clocks "Independent laboratory clock readings"
 }
 ```
 
-Use `assumptions <Kind> { ... }` to group assumptions of one kind. Each entry keeps its full name and can carry a short description.
+Use `assumptions <kind> { ... }` to group assumptions of one kind. Each entry keeps its full name and can carry a short description.
 
-A `MathematicalPremise` or `NumericalApproximation` can state the proposition it assumes with `states <proposition>`. A passing claim of the same proposition discharges it: write `discharges <premise>` on the claim, in the premise's module or in a module that imports it (see [Build a derivation tower across files](/docs/composition-and-ladders#build-a-derivation-tower-across-files)). A claim that discharges one premise can leave out its proposition, `claim <name> discharges <premise>`, and then proves exactly what the premise states. Write `claim <name>: <proposition> discharges <premise>, ...` to discharge several premises with one proof or to keep the proposition next to the proof. The `discharges` clause can stand anywhere among the claim's other clauses before `by`. Each premise has one discharging claim. Until the claim passes, the premise stays an open assumption.
+A `mathematical` or `numerical` premise can state the proposition it assumes with `states <proposition>`. A passing claim of the same proposition discharges it: write `discharges <premise>` on the claim, in the premise's module or in a module that imports it (see [Build a derivation tower across files](/docs/composition-and-ladders#build-a-derivation-tower-across-files)). A claim that discharges one premise can leave out its proposition, `claim <name> discharges <premise>`, and then proves exactly what the premise states. Write `claim <name>: <proposition> discharges <premise>, ...` to discharge several premises with one proof or to keep the proposition next to the proof. The `discharges` clause can stand anywhere among the claim's other clauses before `by`. Each premise has one discharging claim. Until the claim passes, the premise stays an open assumption.
 
-Use `NumericalApproximation` for the error of a numerical method and `RegimeApproximation` for the physical limit a calculation assumes. Both behave the same in checks and audits. `plumb axioms` lists them separately from postulates and the empirical floor so you can see which approximations remain to be proved (see [What a result rests on](/docs/verdicts-and-receipts#what-a-result-rests-on-plumb-axioms)).
+Use `numerical` for the error of a numerical method and `regime` for the physical limit a calculation assumes. Only the numerical bound can be discharged directly. `plumb axioms` groups both kinds under open premises until they are resolved (see [What a result rests on](/docs/verdicts-and-receipts#what-a-result-rests-on-plumb-axioms)).
 
 ## `artifact` and Inline `table`
 
@@ -66,15 +66,19 @@ External raw data files (`Axes`, `Table`, `Matrix`, `CSV`, `FITS`), finite table
 A `role` identifies a measurable quantity by name. For example, $D_M/r_d$ and $D_H/r_d$ are distinct roles with the same dimension. Observables record roles. Predictions and rules produce them. A role has an optional unit and description and defaults to `Dimensionless`.
 
 ```plumb
-role cosmo.hubble_constant : km/s/Mpc "Present-day expansion rate H0."
+role cosmo.hubble_constant: km/s/Mpc "Present-day expansion rate H0."
+role cosmo.redshift
+role cosmo.rate(z: cosmo.redshift): km/s/Mpc
 
 roles bao {
-  d_m_over_r_d "Transverse comoving distance over drag horizon"
-  d_h_over_r_d "Hubble distance over drag horizon"
+  d_m_over_r_d(z: cosmo.redshift) "Transverse comoving distance over drag horizon"
+  d_h_over_r_d(z: cosmo.redshift) "Hubble distance over drag horizon"
 }
 ```
 
-`roles <prefix> { ... }` adds the prefix to each entry, giving `bao.d_m_over_r_d` and `bao.d_h_over_r_d` above. An imported role keeps its identity under aliases. Use `plumb doc std` to find roles in the standard library.
+`roles <prefix> { ... }` adds the prefix to each entry, giving `bao.d_m_over_r_d` and `bao.d_h_over_r_d` above. Use `plumb list roles` to find standard roles and their coordinate signatures.
+
+In `cosmo.rate(z: cosmo.redshift)`, `z` names the input and `cosmo.redshift` identifies its physical meaning and dimension. A coordinate must name a declared role. Importing that role under an alias preserves its identity. A scale factor and a redshift are both dimensionless, yet a scale factor cannot supply this input.
 
 ## `nuisance` and Top-Level `bounded`
 
@@ -88,16 +92,38 @@ bounded ceph_metal_sys : abs(delta) <= 0.020 mag
   assuming calibration.synthetic_metallicity_shift
 ```
 
-## `measurement`, `inference`, and `prediction`
+## `measurement`, `inference`, and `benchmark`
 
 All three declare observables with shape `<role>`, `<role> as <unit>`, or `Vector[<axes_artifact>, <unit>]`:
 
 - `<role>` takes its unit from the declared role. `<role> as <unit>` states the unit, which may be any unit of the role's dimension (a `Mpc` role recorded in `kpc`); another dimension is `P0301`.
 - `Vector[<axes_artifact>, <unit>]` has one row per item of the axis manifest, and every row names its own declared role.
 
-- **`measurement`**: Raw empirical data. **Cannot** carry `PhysicalOntology` assumptions (`P0322`).
-- **`inference`**: Model-conditioned or derived summary. **May** carry `PhysicalOntology` via `conditioned on ... requires ...`.
-- **`prediction`**: Benchmark or synthetic prediction. **Must** declare `derived from ...` (`P0321`).
+- Use **`measurement`** for empirical data. It cannot carry `ontology` assumptions (`P0322`).
+- Use **`inference`** for a model-conditioned or derived summary. Declare any required `ontology` assumptions with `conditioned on ... requires ...`.
+- Use **`benchmark`** for a reference value or synthetic prediction. Name its inputs with `derived from ...` (`P0321`).
+
+A `benchmark` declares an observable. Inside a theory, `predict` maps the theory to a role. Both can supply the model side of a comparison. In the example below, `benchmark.table` is an opaque source tag. Only the word at the start of the declaration introduces the benchmark.
+
+<!-- plumb:check -->
+```plumb
+role lab.ratio
+assumption stat.lab: statistical "Gaussian reading error."
+measurement reading: lab.ratio = 2 +- 0.1 assuming stat.lab
+benchmark reference: lab.ratio {
+  value 2
+  derived from benchmark.table
+}
+theory fixed { predict lab.ratio = 2 }
+compare against_reference: reading ~ reference
+  accept chi2 <= 1
+  expect compared
+  by gaussian_ldlt
+compare against_theory: reading ~ fixed
+  accept chi2 <= 1
+  expect compared
+  by gaussian_ldlt
+```
 
 Write a scalar Gaussian reading as `value +- sigma Unit` so one unit applies to both numbers. Append `assuming` to name the statistical premise. Omit the unit for a dimensionless quantity. Add a braced block after the reading when you need extra clauses such as `conditioned on`, `derived from`, or `bounded`.
 
@@ -130,7 +156,7 @@ Key stage notes:
   - `select model coordinate curve["rest_energy"] == wimp.rest_energy` selects the tabulated row at the compared theory's predicted rest energy.
   - `select truncate observed <pred>` — non-ignorable outcome selection (e.g., `select truncate observed x < 24.5 mag`, where `x` is the implicit variable denoting the current observed value at that stage, or a table column like `my_table["m_B"] < 24.5 mag`).
 - **Stage order:** `transform`, `bounded`, and `select` are applied in declared order (for example, placing `transform x => x - 0.012 mag` before vs after `select truncate observed x < 24.5 mag` changes which rows survive, and a `transform` after a `bounded` stage scales that systematic!). `noise` and `shared` Gaussian nuisances commute in the pooled covariance.
-- `supersedes <observation> when not <assumptions>` marks a deeper-tier `measurement` or `inference` that replaces a compressed summary when an audited candidate does not satisfy one of the listed assumptions. Each listed assumption must appear in the summary's `conditioned on ... requires` clause, and neither side may be a `prediction` (`P0323`). On a scope block, `when <routed observations> accept chi2 <= <number>` sets the cut for the complete replacement group. For tier routing under audit, see [Verdicts & Receipts](/docs/verdicts-and-receipts).
+- `supersedes <observation> when not <assumptions>` marks a deeper-tier `measurement` or `inference` that replaces a compressed summary when an audited candidate does not satisfy one of the listed assumptions. Each listed assumption must appear in the summary's `conditioned on ... requires` clause, and neither side may be a `benchmark` (`P0323`). On a scope block, `when <routed observations> accept chi2 <= <number>` sets the cut for the complete replacement group. For tier routing under audit, see [Verdicts & Receipts](/docs/verdicts-and-receipts).
 - `derived from benchmark.common` names an opaque data source. Reusing the same tag across observations blocks an independence assumption. Reusing it across a model and its observation blocks circular calibration.
 - Use `CSV layout table` with a header and one axis. The optional `labels "id"` and `objects "object_id"` pins check row identities against the manifest. Use comma (default) or space as the delimiter. Fields may be double-quoted. Inside quotes, delimiters are literal and `""` represents one quote. Each record occupies one line. `layout matrix` reads numeric rows, and `layout count_prefixed` reads the dimension followed by its square in entries. Declare matrix axes in order. A square CSV covariance can name its common axis once. Nonzero decimal covariance entries must fit the normal binary64 range.
 - A `FITS` artifact reads a finite binary32 or binary64 primary image, a fixed-width `BINTABLE`, or a losslessly tiled image. Use `hdu 2` for the first extension or `hdu "EXTNAME"` to select by extension name. The default is the primary image if populated, or the sole extension if the primary is empty. A binary table has one axis, scalar numeric columns (`B`, `I`, `J`, `K`, `E`, or `D`) and fixed-width ASCII columns. Use `labels` and `objects` to verify identities. To fold over a FITS or CSV table, declare one unit per numeric data column in header order, omitting columns pinned as labels or objects, as in `FITS[mag, Dimensionless]`. Use `axes A` for an image vector and `axes A, A` for a square covariance. Tiled images support `NOCOMPRESS`, `GZIP_1`, `GZIP_2`, and integer `RICE_1`. FITS image axes follow row-major data order.
@@ -138,13 +164,20 @@ Key stage notes:
 - Comparisons report shared release rows as `Duplicate`, repeated lineage as `SharedLineage`, common catalogue objects as `SharedObjects`, and nonzero cross-covariance between disjoint release rows as `ReleaseCoupled`. The receipt records the class, count and up to eight identifiers.
 - A **lineage-only** `inference` (no `value` stage) can represent a shared posterior origin (like `planck_2018_base_lcdm_posterior` in `std.cosmology.cmb.planck_2018`) so downstream marginals (`planck_2018_h0`, `planck_2018_rd`) share a common `derived from` parent and cannot be combined as independent Gaussians.
 
-For a published upper-limit curve declared as `Table[GeV, cm^2]`, the vector inference can select by the candidate's rest energy:
+In a published upper-limit curve, the quantity being limited can be a scalar model parameter. Declare the scan coordinate on the axis itself. For instance, the LZ and XENONnT axes in `std.astroparticle.dark_matter_recoil` use `coordinates (rest_energy: wimp.rest_energy from "m_chi_c2")`.
+
+Suppose `curve` is a `Table[GeV, cm^2]` on axis `scan`. The candidate’s rest energy selects the row. This example requires the reference halo assumption used to infer the limit.
 
 ```plumb
-value curve["upper_limit"]
-select model coordinate curve["rest_energy"] == wimp.rest_energy
-noise published_limit(confidence = 0.9)
+inference upper_bound: Vector[scan, cm^2] {
+  value curve["upper_limit"]
+  select model coordinate curve["rest_energy"] == wimp.rest_energy
+  noise published_limit(confidence = 0.9)
+  conditioned on recoil_fit requires regime.reference_halo
+}
 ```
+
+When the axis or role declares coordinates, the selected table column must name one of those coordinates and the model must supply its declared role. The column and manifest must agree in physical units on every row, including rows outside the selected point.
 
 A candidate that predicts `wimp.rest_energy = 9000 MeV` selects the 9 GeV row, even with a separate binding `at wimp_rest_energy = 40 GeV`. An imported alias denotes the same role. The role must have one certified value across the supplied point or box, and the selection must identify exactly one row. With `exclusion_contour`, an off-grid prediction yields `unassessed no_applicable_checker`. Selecting an observed response column through an alias of the same table yields `blocked unconsumed_bias`.
 
@@ -253,15 +286,15 @@ Root enclosures can be used in interval claims and theory predictions checked by
 
 ```plumb
 theory flat_lcdm {
-  H0 in [50, 90] km/s/Mpc
-  Omega_m
-  r_d     : Mpc
+  param H0 in [50, 90] km/s/Mpc
+  param Omega_m
+  param r_d : Mpc
   assume ontology.cold_dark_matter, regime.flat_lcdm_background
   def H_at(z : Dimensionless) : km/s/Mpc = H0 * E_flat(z, Omega_m)
 }
 ```
 
-- Declare a free parameter as `name` or `name: Unit`. Give it a default box with `name in [lo, hi]` for dimensionless values or `name in [lo, hi] Unit` for a shared unit. A `consistency_graph` comparison uses the default box when it has no explicit `at` binding for that parameter.
+- Start every theory or mixin parameter with `param`. Write `param x` for a dimensionless parameter or `param x: Unit` for a typed parameter. To give it a default box, write `param x in [lo, hi]`, `param x in [lo, hi] Unit`, or `param x: Unit in [lo, hi]`. A `consistency_graph` comparison uses the default box when it has no explicit `at` binding for that parameter.
 - `assume <assumption>, ...` lists the premises the theory itself vouches for.
 - `def` members are functions and constants of the theory.
 
@@ -269,53 +302,64 @@ Use `where` to restrict the domain jointly across parameters. This CPL prior req
 
 ```plumb
 theory cpl_prior {
-  w0 in [-3, 1]
-  wa in [-3, 2]
+  param w0 in [-3, 1]
+  param wa in [-3, 2]
   where w0 + wa < 0
 }
 ```
 
 All `where` clauses must hold. Predicates can read theory parameters and definitions, use chained comparisons, and combine comparisons with `and`, `or`, and `not`. Compared quantities must have compatible units. In `consistency_graph`, the clauses restrict the parameter boxes. Plumb certifies each reported witness against all clauses and reports `blocked domain_violation` for a parameter value fixed with `at` (or `--fix`) outside the domain or a domain it can prove empty. Lean goals, proofs, and refutations use the clauses as hypotheses.
 
-A theory may **extend** another:
+## Extending a theory
+
+Use `extends` to change a theory while keeping its other predictions and constraints.
 
 ```plumb
 theory early_shift extends flat_lcdm {
-  eps : Dimensionless in [0, 0.1]
+  param eps : Dimensionless in [0, 0.1]
   assume ontology.cand.early_shift
-  def H_at(z : Dimensionless) : km/s/Mpc = (1 + eps) * H0 * E_flat(z, Omega_m)
+  override def H_at(z : Dimensionless) : km/s/Mpc = (1 + eps) * H0 * E_flat(z, Omega_m)
 }
 ```
 
-The child inherits the parent's parameters, definitions, assumptions, predictions, and `where` clauses. New clauses further restrict the domain. A replacement keeps the inherited member's argument count and dimension (`P0301`). A definition can replace a parameter or vice versa.
+The child inherits the parent's parameters, definitions, assumptions, predictions and `where` clauses. Additional clauses restrict the domain further. A cycle in the `extends` chain gives `P0330`.
 
-- An inherited prediction is evaluated **in the child**: it reads the child's members, including the ones the child replaced.
-- If the child replaces a member that a prediction reads, the child must supply any required premises that came from that prediction's `assuming` clause. Narrowing a parameter box with the same type preserves those premises.
-- A child prediction for a role takes precedence over the parent's prediction and premises for that role.
-- `extends` chains must not cycle (`P0330`).
+- Use `param`, `def` or `predict` for a new declaration. Replacing an existing one requires `override`. A missing target or an implicit replacement gives `P0324`. Replace each member or role at most once.
+- `override param` can change a parameter box or let a fixed scalar vary. `override def` can change a definition or fix a parameter. Preserve the argument count and dimensions of the inherited member (`P0301`).
+- After `override def` fixes a parameter, remove its `at` binding from claims and comparisons. A comparison can still use `at` for a separate prediction coordinate with the same name.
+- `override predict instrument.distance = reading` replaces the prediction for that role, including its premises. For a group, write `override predict group_name { ... }`. Every role in the group must already have a prediction. Put new roles in a separate `predict` declaration.
+- An inherited prediction reads the child's members. If a replacement changes a dependency, even through a helper or a sibling role, the prediction loses its inherited `assuming` premises. Restricting a parameter to a subinterval with the same type and backend preserves those premises. Plumb compares the bounds after unit conversion.
+- Write `relax premise, bundle` inside the child to withdraw assumptions granted by the parent or its active predictions. The withdrawal also applies to inherited predictions and further descendants. The child cannot grant the same premise at the same time. A later descendant can explicitly restore it with `assume` or a prediction's `assuming` clause.
 
-Write `theory Child extends Parent without premise, bundle { ... }` to withdraw assumptions from the parent's theory-wide grants and inherited predictions. Every withdrawn assumption must be granted by the parent or by one of its active predictions. Descendants also inherit the withdrawal. A new `assume` or `predict ... assuming ...` can grant the premise again at its declared level. In a frozen audit, withdrawing a trusted ancestor's premise removes the child's automatic authority to use the ancestor's theory-wide grants.
+An inherited `where` clause can also depend on a replaced member. Suppose `base` declares a parameter `cap` and a definition `cutoff`. The two qualified names have different meanings.
 
-## Scoped variants
+- `base.cap` reads the parameter on the selected theory, even if an intermediate theory fixed it with `override def`.
+- `base.cutoff` uses the formula declared in `base`. Parameters in its formula or its validity condition still read their values on the selected theory.
 
-Use a variant to test a change to an existing theory in a comparison or frozen scope.
+When a prediction calls a definition on a sibling theory, that definition uses the sibling's own parameter values. A missing value stays unresolved. See [the calibrated range example](/docs/composition-and-ladders#when-a-calibration-depends-on-the-tested-range).
+
+In a frozen audit, changing a trusted ancestor's dependencies or relaxing a premise can remove the authority to use its grants. Any premise asserted by the candidate needs scope permission. Conditioning may then require a different observation supplied by the referee.
 
 <!-- plumb:check -->
 ```plumb
-assumption regime.fixed_offset : RegimeApproximation
+assumption regime.fixed_offset : regime
 role instrument.distance : m
 
 theory fixed_offset {
-  offset in [0, 0] m
+  param offset in [0, 0] m
   assume regime.fixed_offset
   def reading = 10 m
   predict instrument.distance = reading
 }
 
-variant fitted_offset of fixed_offset {
-  free offset in [-1, 1] m
-  swap def reading = 10 m + offset
+theory fitted_offset extends fixed_offset {
+  override param offset in [-1, 1] m
+  override def reading = 10 m + offset
   relax regime.fixed_offset
+}
+
+theory calibrated_offset extends fitted_offset {
+  override predict instrument.distance = reading + 0.1 m
 }
 
 measurement distance : instrument.distance = 10.5 +- 0.1 m {}
@@ -323,25 +367,24 @@ compare check_offset : distance ~ fitted_offset
   accept chi2 <= 1
   expect compared
   by consistency_graph
+
+compare check_calibration : distance ~ calibrated_offset
+  at offset = 0.4 m
+  accept chi2 <= 1
+  expect compared
+  by gaussian_ldlt
 ```
 
-- `free` declares a parameter box or replaces an inherited box or fixed scalar member. For a dimensional parameter write `free x in [lo, hi] Unit` or `free x: Unit in [lo, hi]`.
-- `swap def` replaces an existing definition and preserves its signature. `swap predict role = expression` replaces the prediction for an existing role and preserves the role's dimension. Use ordinary `predict` syntax after `swap`, including for a group of roles. Inherited predictions lose their `assuming` grants when they read a member or role the variant replaces.
-- `relax` withdraws named assumptions from the theory and its predictions. It also removes a candidate's automatic authority to use the base theory's grants. A conditioned observation may then need a different applicable premise or a referee-declared replacement observation.
-- A descendant can explicitly restore a relaxed premise with `assume` or a new prediction's `assuming` clause. In a frozen audit, the scope must allow that premise. A variant cannot relax and grant the same premise in its own replacement prediction.
-
-Replacing a member or binding an unbound prediction binder that the base theory uses revokes the authority of inherited grants that relied on it.
-
-Use the variant's name in `compare`, `audit`, or `extends`. An audit's complexity accounts for free parameters, charged numeric literals, and withdrawn assumptions.
+Use the child's name in `compare`, `audit`, or another `extends` declaration. An audit's complexity accounts for free parameters, charged numeric literals, and withdrawn assumptions.
 
 ## Assumption bundles and mixins
 
-`assumptions early = regime.background, calibration.ruler` names a list of premises. The list may contain other bundles. Use a bundle anywhere an assumption list is accepted, including `assume`, prediction `assuming`, rule `requires` and `grants`, observable conditioning and supersession, `scope allow`, `without`, and a variant's `relax`. Import a bundle by name with `import my_module (early)` or qualify it as `my_module.early` after importing the module. Plumb expands bundles at the point of use and counts each premise once. In an audit, candidate grants from a bundle need the same scope permission as premises written directly in the candidate.
+`assumptions early = regime.background, calibration.ruler` names a list of premises. The list may contain other bundles. Use a bundle anywhere an assumption list is accepted, including `assume`, prediction `assuming`, rule `requires` and `grants`, observable conditioning and supersession, `scope allow`, and `relax`. Import a bundle by name with `import my_module (early)` or qualify it as `my_module.early` after importing the module. Plumb expands bundles at the point of use and counts each premise once. In an audit, candidate grants from a bundle need the same scope permission as premises written directly in the candidate.
 
 A `mixin` packages parameters, definitions, theory-wide assumptions, and predictions. Write `include <mixin>` inside a theory or another mixin. Mixins can be imported like other declarations. Their predictions and definitions can refer to members of the theory that includes them, with dimensions checked in that theory. A comparison can name the resulting theory or one of its named prediction groups, such as `T.grp`.
 
 - The same mixin contributes its members once, even when included along several paths. Two distinct mixins in one theory cannot declare the same member or predict the same role.
-- A directly declared member or prediction takes precedence over a mixin's, and a mixin's takes precedence over one inherited from a parent theory.
+- Use mixins for independent components. An inclusion cannot silently replace an inherited member or prediction. Write any `override` or `relax` in the host theory. A direct replacement of a mixin member or role also requires `override`.
 - A host member cannot shadow a module definition read by the mixin. Give the member a distinct name.
 - A mixin prediction loses its premises if a replacement changes a member or sibling role it reads. Narrowing the same parameter box preserves its premises.
 - A candidate's included assumptions and prediction premises require scope permission. The audit prices parameters and numeric literals introduced by the inclusion.
@@ -366,7 +409,10 @@ theory background extends flat_lcdm {
 
 - Every target is a declared role, every arm is labelled with one target (by its full path or its last segment), and every target has exactly one arm (`P0302`, `P0121`).
 - An arm's body has the dimension of its role (`P0301`).
-- An arm with no binders ignores the row's coordinates. A lone binder takes a row's single coordinate by position. If the arm has more binders, a single coordinate binds by name and the remaining binders take matching `at` bindings. When a row has several coordinates, their keys must match the arm's binder names exactly. Duplicate coordinate keys and dimensional mismatches block the comparison. In a row without coordinates, binders can take matching `at` bindings.
+- Coordinates bind **by name**, even when there is only one. A row labelled `a=0.5` cannot supply a binder `z`, even with `at z = 0.5`. Omit all binders for a prediction independent of the coordinates.
+- An `at z` binding supplies a local coordinate when the prediction takes `z` as an argument. If the same check also needs an independent theory parameter named `z`, give them distinct names. Plumb refuses an ambiguous binding with `axis_mismatch`.
+- For a role with a coordinate signature, write the binders in declaration order. A scalar observation with no row coordinates needs an explicit `at` value for each binder. One `at` binding may serve multiple arms only for the same coordinate role. A role call must supply every declared coordinate, even when the chosen prediction is constant. Pass a binder of the required role, a value produced by that role or a named fixed value such as `d_v_over_r_d(z = 0.106)`.
+- For a role without a signature, one matching row coordinate may share an arm with other binders supplied by `at`. With several row coordinates the names must match the arm's binders exactly, in any order. Duplicate names, unexpected keys and incompatible units block the comparison. A row without coordinates can use matching `at` bindings. When forwarding a binder positionally to a role without a signature, its label must match the receiving binder. Give both roles coordinate signatures to establish a shared physical meaning across different labels.
 - An arm may read a sibling role by its last segment or full path, as a value or applied to binders (`d_m_over_r_d(z)`). A binder or theory parameter of the same name takes precedence; write the full path to read the role.
 - A prediction's `assuming` clause satisfies `conditioned on ... requires` and enters the ledger only when that prediction is evaluated.
 - Append `shared <bounded> along <weight>` to an arm when the prediction itself is only known to within a worst-case bound, for example the certified error of a surrogate: `predict cosmo.omega_de = omega_hat(lam) shared surrogate_error along 1`. The weight is an exact dimensionless number. The systematic's bound has the role's dimension, and its `assuming` premises enter the ledger with the prediction. `bounded_gaussian`, `gaussian_ldlt`, `consistency_graph` and `exclusion_contour` carry the shift with the opposite sign to an observation's, so the same systematic on both sides cancels. A rule or another arm of the theory that reads the shifted role gives `blocked unconsumed_bias`: declare the propagated systematic on the prediction of the role you compare instead.
@@ -404,7 +450,33 @@ rule local_response: (neutron.total_mean_life) -> bbn.helium_mass_fraction
 
 Plumb checks the inputs supplied by the selected prediction or rule chain on each selected row. Every bound must hold over the entire declared comparison box, even if a proposed witness satisfies it. A failed or uncertifiable bound produces `blocked domain_violation`. Guarded inputs require scalar expressions with known dimensions throughout. Use the compared theory's parameters and unqualified members. Coordinate-taking arms, implicit table rows, and theory-qualified member references cannot certify an input bound. A `def` called from an input expression must also satisfy any guard declared with `when`.
 
-Inside an arm each input role is in scope by its last segment or full path (and applied to binders when the role's producer takes them). Arms follow the same rules as prediction arms.
+Inside an arm each input role is in scope by its last segment or full path. Arms follow the same coordinate rules as prediction arms.
+
+To compare a redshift prediction with values indexed by scale factor, write the conversion explicitly. This example assumes a positive scale factor normalized to one today and uses a toy linear distance law.
+
+<!-- plumb:check -->
+```plumb
+role epoch.scale_factor
+role epoch.redshift(a: epoch.scale_factor)
+role demo.distance(z: epoch.redshift): m
+role demo.length(a: epoch.scale_factor): m
+
+def redshift_at(a): Dimensionless when a > 0 = 1 / a - 1
+
+rule convert: (demo.distance) -> epoch.redshift, demo.length {
+  epoch.redshift(a) = redshift_at(a)
+  demo.length(a) = distance(redshift(a))
+}
+
+theory model { predict demo.distance(z) = z * 1 m }
+measurement observed: demo.length = 1 +- 0.1 m
+compare point: observed ~ model at a = 1/2
+  accept chi2 <= 1
+  expect compared
+  by gaussian_ldlt
+```
+
+Here `redshift(a)` has role `epoch.redshift`. Passing `a` directly, even as `distance(z = a)`, fails the role check (`P0302`). A coordinate with the wrong dimension gives `P0301`.
 
 For a role without a theory prediction, Plumb looks for a chain of up to six rules whose starting inputs the theory can predict. Each evaluated rule's grants enter the ledger and count toward conditioning. The receipt records the chain in `bridge_id`.
 
@@ -536,7 +608,7 @@ Frozen scope policies:
 - `alpha <p>` sets a decimal upper-tail probability strictly between zero and one. A block with `accept chi2 <= alpha` uses the χ² critical value for its selected Gaussian rows. Each row contributes one degree of freedom at a candidate point. This calibrates the block's acceptance region. The audit still searches the declared parameter box for a common point. Write a numeric cut to set a fixed budget.
 - `accept q_dmap <= <number>` adds a cut on the difference between the overall minimum χ² and the sum of the minima of the scope's blocks. Declare at least two observation check blocks in that scope. The cut requires certified bounds for a complete, independent partition and is unresolved if the bounds straddle the threshold or the partition cannot be certified.
 - `share witness with <scope>` also audits the linked scope against the same theory. Use a qualified path for an imported scope. A comma-separated list links several scopes. Links can be followed transitively and must be acyclic. Every linked scope keeps its own checks and conditioning policies. The audit also checks their budgets at one common parameter assignment.
-- `allow <assumptions>` — explicitly authorizes listed library assumptions when asserted by a candidate theory or prediction under audit. Any library `MathematicalPremise` or `NumericalApproximation` that a passing library claim discharges is also admitted automatically into conditioned audit blocks without requiring an `allow` entry.
+- `allow <assumptions>` authorizes the listed library premises when a candidate theory or one of its `predict` mappings asserts them under audit. Conditioned audit blocks automatically admit a `mathematical` or `numerical` library premise discharged by a passing library claim.
 
 In a linked audit, the primary scope's `baseline` and `allow` declarations determine the reported complexity and `price`, and each scope applies its own `limit`s using its own baseline, authorized assumptions, and observation checks.
 Plumb checks for accommodation and unused parameters against each linked scope's own baseline, so a parameter inherited from the primary baseline can still count as added against a companion baseline.
@@ -551,6 +623,57 @@ audit proposal against std.atomic.alpha_variation
 
 Define `theory proposal` in the same module. Both `plumb check` and `plumb validate` evaluate the candidate's claims and the frozen scope.
 
+## Run a named experiment
+
+Give each experiment its own name when testing several questions in one file.
+Here the first audit searches a parameter range and the second tests a
+specific value of the same parameter.
+
+```plumb
+theory light_time {
+  param offset in [-1, 1]
+  predict gravity.ppn_gamma_minus_one = offset assuming regime.ppn_metric
+}
+
+audit mechanism: light_time against std.gravity.cassini {
+  free offset
+}
+
+audit null: light_time against std.gravity.cassini {
+  fix offset = 0
+}
+```
+
+Save this as `test.plumb`. Run `plumb experiments test.plumb` to see the
+questions, then `plumb audit test.plumb --case null`. Use the same
+`--case` with `plumb goals` or `plumb axioms`. A file with one experiment
+also works with `plumb check`. This checks the file's own claims, comparisons
+and fits alongside the experiment. In a locked library, `plumb validate` runs
+every named experiment and verifies those independent expectations.
+`plumb audit --case` reports the selected scope alone. A passing scope
+cannot establish a separate claim in the candidate file.
+
+- `fix` restricts the trial within the theory's declared bounds. A conflict at
+  that point alone cannot exclude the entire mechanism.
+- `free` lists the coordinates that can vary. If you list any, list them all.
+  Leave out a fixed coordinate or a parameter whose bounds coincide. Omitting
+  the list leaves every varying coordinate available to the search.
+- `witness from "seed.json" sha256 "<digest>"` proposes a search point.
+  Use the file's 64 lowercase SHA-256 digits and a relative path under
+  the module's directory. The file maps parameter names to quoted values
+  with units where needed. A repeated fixed coordinate must agree exactly
+  after unit conversion. For example, a witness may repeat `1 km` as
+  `1000 m`.
+  A witness alone never restricts the search domain.
+- `published fit <name>` identifies the source fit for a study's overlap
+  analysis. It grants no assumptions or evidence.
+
+The receipt identifies the experiment, theory, fixed and unfixed coordinates,
+and any witness digest and published fit. Changing the case selects a
+separate attempt even if the resulting scores happen to agree.
+
+## Fit and emit quantities
+
 A linear fit declares its observation vector and a design matrix whose first axis names parameters and whose second axis names observations. Inside the fit, index a parameter by its axis item ID.
 
 ```plumb
@@ -560,4 +683,6 @@ fit ladder: magnitudes ~ linear(design) as q
   by validated_gls
 ```
 
-Each emitted label has a declared role. An emission can include exact affine combinations of the parameter coordinates. A named `view label(axis_a, axis_b)` groups emitted labels in the stated order.
+Each emitted label has a declared role. An emission can include exact affine combinations of the parameter coordinates. To emit a role with a coordinate signature, project a named design parameter of the same role directly, as in `q["bin_a"]`. The fitted row retains its physical coordinates in the joint result, scalar exports and views. A named `view label(axis_a, axis_b)` groups emitted labels in the stated order.
+
+A scalar observation that takes its value directly from an export of the same role retains the export's coordinates. Averaging values at different locations cannot establish a single location. Downstream fits must preserve the coordinates whether they take the export as an observation or pin it to a design parameter.

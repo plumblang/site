@@ -31,7 +31,7 @@ When a scalar or vector is a fixed input for a particular test, state the premis
 <!-- plumb:check -->
 ```plumb
 role scan.statistic: Dimensionless
-assumption stat.use_printed_grid: StatisticalModel "Use q at the precision tabulated for this grid point."
+assumption stat.use_printed_grid: statistical "Use q at the precision tabulated for this grid point."
 inference released_ordinate: scan.statistic {
   value 2.71
   noise none assuming stat.use_printed_grid
@@ -45,21 +45,21 @@ compare inside: cutoff ~ released_ordinate
   by exclusion_contour
 ```
 
-The assumption appears in the comparison ledger. A noiseless theoretical prediction can still be written as a `prediction`. For a separate analysis that supplies a distribution for a published centre, declare the centre and its noise together in a new inference, name the model assumption, and record the original summary with `derived from`. This records provenance and leaves the original record available on its own terms.
+The assumption appears in the comparison ledger. A noiseless theoretical prediction can still be written as a `benchmark`. For a separate analysis that supplies a distribution for a published centre, declare the centre and its noise together in a new inference, name the model assumption, and record the original summary with `derived from`. This records provenance and leaves the original record available on its own terms.
 
 ## Two-sided published intervals
 
-Use `published_interval` when a source supplies both scalar endpoints, the interval level, and its statistical construction. Express the endpoints in the observable's physical dimension and the level as a fraction strictly between zero and one. Give the construction a `StatisticalModel` name. For a confidence interval, describe how the source established coverage. For a credible interval, state its prior and posterior construction. A likelihood-profile quantile can be reported in the source's own terms. A quoted pair of asymmetric errors alone does not specify any of these constructions.
+Use `published_interval` when a source supplies both scalar endpoints, the interval level, and its statistical construction. Express the endpoints in the observable's physical dimension and the level as a fraction strictly between zero and one. Describe the construction in a named `statistical` premise. For a confidence interval, describe how the source established coverage. For a credible interval, state its prior and posterior construction. A likelihood-profile quantile can be reported in the source's own terms. A quoted pair of asymmetric errors alone does not specify any of these constructions.
 
 <!-- plumb:check -->
 ```plumb
 role illustration.distance: m
-assumption stat.illustrative_posterior: StatisticalModel "Illustrative central 90% credible interval from a posterior with a uniform prior on distance between 0 and 10 m."
+assumption stat.illustrative_posterior: statistical "Illustrative central 90% credible interval from a posterior with a uniform prior on distance between 0 and 10 m."
 inference released_distance: illustration.distance {
   noise published_interval(lower = 2 m, upper = 5 m, level = 0.9) assuming stat.illustrative_posterior
 }
 theory reference_distance {
-  d: m
+  param d: m
   predict illustration.distance = d
 }
 compare upper_endpoint: released_distance ~ reference_distance
@@ -68,7 +68,7 @@ compare upper_endpoint: released_distance ~ reference_distance
   by exclusion_contour
 ```
 
-A source may also supply a `value` within the interval. Both endpoints are included at their declared precision. The checker compares one scalar prediction with one published set. A bounded shift shared by the endpoints translates the entire interval coherently. Shared shifts on the prediction pool with those on the interval. The receipt records `interval.lower`, `interval.upper`, `interval.level` and the prediction relative to those endpoint shifts. An entire predicted range inside the set gives `compared`, and a disjoint range gives `conflict`. Attainable bounded shifts on both sides of the membership decision give `systematics_limited`. Uncertified numerical overlap gives `unresolved`. Use a separate observation with a source-backed likelihood for Gaussian scoring or joint fits.
+A source may also supply a `value` within the interval. Both endpoints are included at their declared precision. The checker compares one scalar prediction with one published set. A bounded shift shared by the endpoints translates the entire interval coherently. Shared shifts on the prediction pool with those on the interval. In the receipt, `measures["interval"]` contains both endpoints under `lo` and `hi`. The measures `interval.level`, `contour.unit` and `relative_prediction` give the level, unit and prediction relative to those endpoint shifts. An entire predicted range inside the set gives `compared`, and a disjoint range gives `conflict`. Attainable bounded shifts on both sides of the membership decision give `systematics_limited`. Uncertified numerical overlap gives `unresolved`. Use a separate observation with a source-backed likelihood for Gaussian scoring or joint fits.
 
 ## Keep worst-case bounds separate from statistical covariance
 
@@ -101,9 +101,9 @@ This runnable example uses two synthetic Cepheid magnitudes and locally declared
 
 <!-- plumb:check -->
 ```plumb
-assumption calibration.synthetic_photometric_offset: CalibrationAndInstrument "Simulated shared magnitude zero-point."
-assumption calibration.synthetic_metallicity_shift: CalibrationAndInstrument "Simulated shared abundance-related magnitude shift."
-assumption stat.synthetic_cepheid_scatter: StatisticalModel "Simulated independent Gaussian magnitude errors."
+assumption calibration.synthetic_photometric_offset: calibration "Simulated shared magnitude zero-point."
+assumption calibration.synthetic_metallicity_shift: calibration "Simulated shared abundance-related magnitude shift."
+assumption stat.synthetic_cepheid_scatter: statistical "Simulated independent Gaussian magnitude errors."
 
 nuisance zp_phot: mag ~ gaussian(sigma = 0.015 mag)
   assuming calibration.synthetic_photometric_offset, stat.synthetic_cepheid_scatter
@@ -135,9 +135,9 @@ inference delta_ceph: ceph.delta_mag {
 }
 
 theory ceph_model {
-  mu_anchor: mag
-  mu_host: mag
-  M_W: mag
+  param mu_anchor: mag
+  param mu_host: mag
+  param M_W: mag
   predict anchor_prediction {
     ceph.anchor_mag = mu_anchor + M_W
   }

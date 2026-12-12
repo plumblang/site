@@ -1,6 +1,6 @@
 {
-  "totalModules": 273,
-  "totalScopes": 41,
+  "totalModules": 277,
+  "totalScopes": 43,
   "domains": [
     {
       "id": "cosmology",
@@ -8,8 +8,8 @@
       "shortName": "Cosmology",
       "namespace": "std.cosmology",
       "blurb": "CMB, BBN, expansion history, BAO, large-scale structure, time delays, and recombination.",
-      "moduleCount": 72,
-      "scopeCount": 19,
+      "moduleCount": 75,
+      "scopeCount": 21,
       "modules": [
         {
           "module": "std.cosmology",
@@ -36,6 +36,13 @@
             "std.cosmology.bbn",
             "std.cosmology.bbn.pisanti_pivot"
           ]
+        },
+        {
+          "module": "std.cosmology.bbn.absorbers",
+          "path": "std/cosmology/bbn/absorbers.plumb",
+          "subgroup": "Big Bang Nucleosynthesis",
+          "description": "Cooke’s seven absorber fits, their inverse-variance mean in log₁₀(D/H) and their internal scatter, plus the separate J1332+0052 profile fit at z = 3.42. The linear and logarithmic summaries share one sample.",
+          "scopes": []
         },
         {
           "module": "std.cosmology.bbn.deuterium",
@@ -194,6 +201,13 @@
           "scopes": []
         },
         {
+          "module": "std.cosmology.cmb.planck_pr4_lensing",
+          "path": "std/cosmology/cmb/planck_pr4_lensing.plumb",
+          "subgroup": "Cosmic Microwave Background",
+          "description": "Carron, Mirmelstein & Lewis, JCAP 09 (2022) 039, arXiv:2206. 07773, Sec.",
+          "scopes": []
+        },
+        {
           "module": "std.cosmology.cmb.plik_lite",
           "path": "std/cosmology/cmb/plik_lite.plumb",
           "subgroup": "Cosmic Microwave Background",
@@ -227,7 +241,7 @@
           "module": "std.cosmology.duality",
           "path": "std/cosmology/duality.plumb",
           "subgroup": "Cosmology",
-          "description": "Artola distance-duality tilt.",
+          "description": "flat_lcdm_duality | Zero distance-duality tilt for transparent propagation",
           "scopes": [
             "std.cosmology.duality"
           ]
@@ -245,7 +259,7 @@
           "module": "std.cosmology.expansion.dovekie",
           "path": "std/cosmology/expansion/dovekie.plumb",
           "subgroup": "Expansion History",
-          "description": "DES-Dovekie, DESI DR2 BAO and SH0ES magnitude.",
+          "description": "flat_lcdm_dovekie | One magnitude offset shared across both supernova samples",
           "scopes": [
             "std.cosmology.expansion.dovekie"
           ]
@@ -254,7 +268,7 @@
           "module": "std.cosmology.expansion.h0dn",
           "path": "std/cosmology/expansion/h0dn.plumb",
           "subgroup": "Expansion History",
-          "description": "H0DN joint magnitude and Hubble scale, early CMB and DESI DR2 BAO.",
+          "description": "flat_lcdm_h0dn | One expansion history for the joint H0DN magnitude and Hubble rate, early CMB and DESI BAO",
           "scopes": [
             "std.cosmology.expansion.h0dn"
           ]
@@ -325,6 +339,16 @@
           "subgroup": "Large-Scale Structure",
           "description": "Adame et al. , JCAP 09 (2025) 008, corrected arXiv:2411.",
           "scopes": []
+        },
+        {
+          "module": "std.cosmology.lss.desi_dr1_lrg2_multipoles",
+          "path": "std/cosmology/lss/desi_dr1_lrg2_multipoles.plumb",
+          "subgroup": "Large-Scale Structure",
+          "description": "Standard library module std.cosmology.lss.desi_dr1_lrg2_multipoles.",
+          "scopes": [
+            "std.cosmology.lss.desi_dr1_lrg2_growth_floor",
+            "std.cosmology.lss.desi_dr1_lrg2_shape_floor"
+          ]
         },
         {
           "module": "std.cosmology.lss.desi_dr1_peculiar_velocities",
@@ -507,7 +531,7 @@
           "module": "std.cosmology.same_host",
           "path": "std/cosmology/same_host.plumb",
           "subgroup": "Cosmology",
-          "description": "Cepheid and TRGB differences in ten paired hosts.",
+          "description": "flat_lcdm_same_host | Zero differential Cepheid and red-giant-tip corrections relative to GR",
           "scopes": [
             "std.cosmology.same_host"
           ]
@@ -1995,7 +2019,7 @@
       "shortName": "Core & Math",
       "namespace": "std.core · std.math",
       "blurb": "SI & CODATA constants, mathematical helpers, statistical utilities, detectors, and radiation metrology.",
-      "moduleCount": 11,
+      "moduleCount": 12,
       "scopeCount": 0,
       "modules": [
         {
@@ -2038,6 +2062,13 @@
           "path": "std/math/rational.plumb",
           "subgroup": "Math",
           "description": "equal_half_weights, a Lean proof that two equal half-weights sum to one.",
+          "scopes": []
+        },
+        {
+          "module": "std.planetary.jupiter_gravity",
+          "path": "std/planetary/jupiter_gravity.plumb",
+          "subgroup": "Planetary",
+          "description": "Juno’s PJ3 and PJ6 joint gravity solution for Jupiter. Five odd zonal harmonics test equatorial symmetry separately using the published uncertainty scales.",
           "scopes": []
         },
         {

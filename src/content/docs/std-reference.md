@@ -24,8 +24,8 @@ Save this as `sno_salt.plumb` and run `plumb check sno_salt.plumb`. The standard
 import std.astroparticle.solar_neutrinos
 
 theory sno_boron8_fluxes {
-  electron_flux: cm^-2/s
-  mu_tau_flux: cm^-2/s
+  param electron_flux: cm^-2/s
+  param mu_tau_flux: cm^-2/s
   assume ontology.sno_weak_response, regime.sno_boron8_undistorted, calibration.sno_salt_signal_extraction
   predict solar_neutrino.boron8_e_flux = electron_flux
   predict solar_neutrino.boron8_mu_tau_flux = mu_tau_flux
@@ -67,7 +67,7 @@ examples/cosmology/hubble_tension.plumb  Comparisons using the distance ladder a
   - `parallax_from_mu(mu: mag): mas`
   - `distance_from_mu(mu: mag): Mpc`
 - **Roles:** `astro.distance_megamaser : Mpc`, `astro.modulus_lmc : mag`.
-- **Measurements (zero `PhysicalOntology`):**
+- **Measurements (no `ontology` premises):**
   - `ngc4258_maser: astro.distance_megamaser` gives $7.576 \pm 0.082\text{ (stat)} \pm 0.076\text{ (sys) Mpc}$.
   - `lmc_deb: astro.modulus_lmc` gives $18.477 \pm 0.004\text{ (stat)} \pm 0.026\text{ (sys) mag}$.
 - The disk-model and eclipsing-binary systematic scales are represented as separate Gaussian nuisances, each shared by uses of its anchor.
@@ -87,7 +87,7 @@ Breuval et al. (2024) report an SMC H-band Wesenheit period slope of $-3.31 \pm 
 - **Function:** `h0_from_mb_ab(M_B: mag, a_B): km/s/Mpc`.
 - **Roles:** `astro.joint_fit_lineage`, `astro.hubble_intercept` (both `Dimensionless`), `astro.sn_ia_fiducial_mB : mag`; `shoes_2022_h0` records `cosmo.hubble_constant` from `std.cosmology.flrw`.
 - **Lineage origin.** `shoes_2022_joint_fit` traces the NGC 4258 and LMC geometric anchors, Riess et al. Milky Way Cepheid inputs, the separate HST spatial-scan constraint and eight supernovae also used by Anand et al.
-- **Inferences (zero `PhysicalOntology` — calibration + low-$z$ cosmography only):**
+- **Inferences (no `ontology` premises — calibration + low-$z$ cosmography only):**
   - `shoes_hubble_flow_aB`: $0.714158 \pm 0.001769$ (`derived from shoes_2022_joint_fit`).
   - `shoes_2022_mb0`: $-19.253 \pm 0.027\text{ mag}$ (`derived from shoes_2022_joint_fit`).
   - `shoes_2022_h0`: $73.04 \pm 1.01\text{ km/s/Mpc}$ (`derived from shoes_2022_mb0, shoes_hubble_flow_aB`).
@@ -100,7 +100,7 @@ The selected NGC 4258 outer-halo tip, its extinction correction and the maser di
 `std.astronomy.ladder.overlap` reproduces the published Anand et al. calibrator means and tests the effect of covariance shared by supernovae in the same host. The SH0ES and Anand summaries reuse eight explosions. Their common event identities survive changes in the photometric reduction.
 
 ### `std.cosmology.recombination`
-- **Explicit `PhysicalOntology` & regime assumptions:** `ontology.cold_dark_matter`, `ontology.standard_neutrinos_neff3046`, `ontology.standard_bbn_recombination`, `regime.flat_lcdm_background`.
+- **Explicit `ontology` and `regime` assumptions:** `ontology.cold_dark_matter`, `ontology.standard_neutrinos_neff3046`, `ontology.standard_bbn_recombination`, `regime.flat_lcdm_background`.
 - **Convention:** `H100: km/s/Mpc = 100 km/s/Mpc`.
 - **Functions:**
   - `baryon_photon_ratio(a, omega_b, omega_gamma)`
@@ -150,6 +150,17 @@ plumb doc std.cosmology
 
 Use `std.cosmology` to test expansion and DES Y6 shear at one shared point. DESI DR1 growth shares tracers with DR2 BAO, so the combined scope excludes it. Run the growth, duality, same-host and expansion-swap scopes separately when their data overlap. Inspect the joint finding to see whether a common parameter point clears all budgets.
 
+Each companion compares a candidate with a control that predicts the same observables. To run a control, import its scope and extend the corresponding theory.
+
+| Scope | Control | Prediction |
+|---|---|---|
+| `std.cosmology.same_host` | `flat_lcdm_same_host` | Zero differential Cepheid and red-giant-tip corrections relative to GR |
+| `std.cosmology.duality` | `flat_lcdm_duality` | Zero distance-duality tilt for transparent propagation |
+| `std.cosmology.expansion.h0dn` | `flat_lcdm_h0dn` | One expansion history for the joint H0DN magnitude and Hubble rate, early CMB and DESI BAO |
+| `std.cosmology.expansion.dovekie` | `flat_lcdm_dovekie` | One magnitude offset shared across both supernova samples |
+
+The Dovekie control leaves the SH0ES magnitude comparison open. Using that reduction requires the separate `regime.r22_kinematic_q0j0` premise.
+
 ## Atoms, Heat and Materials
 
 ### `std.atomic`
@@ -194,7 +205,7 @@ import std.cosmology.cmb.planck_2018
 import std.astronomy.supernovae.shoes_2022
 
 theory common_h0 {
-  H0: km/s/Mpc
+  param H0: km/s/Mpc
   assume ontology.cold_dark_matter, regime.flat_lcdm_background, ontology.standard_neutrinos_neff3046, ontology.standard_bbn_recombination, ontology.planck_base_gravity
   predict cosmo.hubble_constant = H0
     assuming calibration.shoes_2022_baseline, calibration.sn_standardization, regime.low_z_cosmography
