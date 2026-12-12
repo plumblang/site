@@ -2,8 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import 'katex/dist/katex.min.css';
 import BaseLayout from './BaseLayout.astro';
-import { DOC_SECTIONS, DOCS_VERSIONS, docHref } from '../config/docs';
-import stdCatalog from '../data/std-catalog.json';
+import { DOC_SECTIONS, docHref, editions, editionIds, type Edition } from '../config/docs';
 
 interface Heading {
   depth: number;
@@ -22,7 +21,7 @@ interface Props {
   section?: string;
   currentSlug?: string;
   currentPath?: string;
-  version?: string;
+  version: Edition;
   docs: CollectionEntry<'docs'>[];
   headings?: Heading[];
   prev?: CollectionEntry<'docs'>;
@@ -37,7 +36,7 @@ const {
   section,
   currentSlug,
   currentPath,
-  version = 'latest',
+  version,
   docs,
   headings = [],
   prev,
@@ -46,18 +45,18 @@ const {
   nextLink,
 } = Astro.props;
 
+const { prefix, assets, catalog: stdCatalog, label, ref } = editions[version];
 const activeHref = currentPath ?? (currentSlug ? docHref(currentSlug, version) : undefined);
 
-const versionDocs = docs.filter((d) => (d.data.version ?? 'latest') === version);
-const sorted = [...versionDocs].sort((a, b) => a.data.order - b.data.order);
+const otherPath = activeHref?.slice(prefix.length) ?? '';
 const groups = DOC_SECTIONS.map((g) => {
-  const docItems = sorted
+  const docItems = docs
     .filter((d) => d.data.section === g.key)
     .map((d) => ({ href: docHref(d.id, version), label: d.data.shortTitle }));
   const extraItems =
-    g.key === 'Standard Library' && version === 'latest'
+    g.key === 'Standard Library'
       ? stdCatalog.domains.map((dom) => ({
-          href: `/docs/std/${dom.id}`,
+          href: `${prefix}/std/${dom.id}`,
           label: dom.shortName,
         }))
       : [];
@@ -85,42 +84,33 @@ const toc = headings
 
 const breadcrumbs = [
   { name: 'Home', path: '/' },
-  { name: 'Documentation', path: '/docs' },
+  { name: `Documentation · ${label}`, path: prefix },
   ...(currentSlug && currentSlug !== 'quickstart'
     ? [{ name: title, path: docHref(currentSlug, version) }]
     : []),
 ];
-
-const hasMultipleVersions = DOCS_VERSIONS.archived.length > 0;
 ---
 
 <BaseLayout
-  title={`${title} — Plumb`}
+  title={`${title} — Plumb ${label}`}
   description={description}
   headline={title}
   active="docs"
   wide
-  markdownHref={currentSlug && version === 'latest' ? `/docs/${currentSlug}.md` : undefined}
+  markdownHref={currentSlug ? `${prefix}/${currentSlug}.md` : undefined}
   breadcrumbs={breadcrumbs}
 >
   <div class="docs-frame docs-grid">
     <aside class="sidebar" aria-label="Documentation">
       <div class="sidebar-inner">
-        {hasMultipleVersions && (
-          <div class="version-bar">
-            <label for="docs-version" class="sr-only">Documentation version</label>
-            <select id="docs-version" class="version-select" data-version-select>
-              <option value={DOCS_VERSIONS.current.prefix} selected={version === 'latest'}>
-                {DOCS_VERSIONS.current.label}
-              </option>
-              {DOCS_VERSIONS.archived.map((v) => (
-                <option value={v.prefix} selected={version === v.id}>
-                  {v.label}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
+        <nav class="edition" aria-label="Documentation version">
+          {editionIds.map((id) => (
+            <a href={editions[id].prefix + otherPath}
+              aria-current={id === version ? 'page' : undefined}>
+              {id === 'latest' ? `Release ${editions[id].label}` : 'Source · main'}
+            </a>
+          ))}
+        </nav>
 
         <div class="search">
           <svg
@@ -141,6 +131,7 @@ const hasMultipleVersions = DOCS_VERSIONS.archived.length > 0;
           <label for="docs-search" class="sr-only">Search documentation</label>
           <input
             id="docs-search"
+            data-index={`${assets}/docs-search.json`}
             type="search"
             placeholder="Search docs…"
             autocomplete="off"
@@ -174,7 +165,9 @@ const hasMultipleVersions = DOCS_VERSIONS.archived.length > 0;
 
     <article class="main">
       <header class="doc-header">
-        {section && <p class="doc-section">{section}</p>}
+        {section && <p class="doc-section">{section}{version === 'main' && (
+          <> · <a href={`${prefix}#install`}>Source build {ref.slice(0, 8)}</a></>
+        )}</p>}
         <h1>{title}</h1>
         {description && <p class="doc-lead">{description}</p>}
       </header>
@@ -230,6 +223,7 @@ const hasMultipleVersions = DOCS_VERSIONS.archived.length > 0;
 
     const LANG_LABELS = {
       plumb: 'plumb',
+      'plumb-main': 'plumb',
       sh: 'shell',
       bash: 'bash',
       lean: 'lean 4',
@@ -297,13 +291,6 @@ const hasMultipleVersions = DOCS_VERSIONS.archived.length > 0;
       heading.appendChild(a);
     });
 
-    // Version switcher (when archived versions exist)
-    document.querySelector('[data-version-select]')?.addEventListener('change', (e) => {
-      if (e.target instanceof HTMLSelectElement && e.target.value) {
-        window.location.href = e.target.value;
-      }
-    });
-
     const details = document.querySelector('.nav-details');
     const wide = window.matchMedia('(min-width: 1000px)');
     const syncNav = () => {
@@ -331,7 +318,7 @@ const hasMultipleVersions = DOCS_VERSIONS.archived.length > 0;
     if (!input || !results) return;
 
     let index = null;
-    const load = () => (index ??= fetch('/docs-search.json').then((r) => r.json()).catch(() => []));
+    const load = () => (index ??= fetch(input.dataset.index).then((r) => r.json()).catch(() => []));
 
     document.addEventListener('keydown', (e) => {
       const tag = document.activeElement?.tagName;
@@ -427,21 +414,28 @@ const hasMultipleVersions = DOCS_VERSIONS.archived.length > 0;
     scrollbar-color: var(--rule) transparent;
   }
 
-  .version-bar {
-    margin-bottom: 12px;
-  }
-
-  .version-select {
-    width: 100%;
-    height: 32px;
-    padding: 0 10px;
-    border: 1px solid var(--rule);
-    border-radius: 6px;
-    background: var(--code-bg);
-    color: var(--fg);
-    font-family: var(--sans);
+  .edition {
+    display: flex;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--rule);
     font-size: 13px;
     font-weight: 500;
+  }
+
+  .edition a {
+    flex: 1;
+    color: var(--muted);
+    white-space: nowrap;
+    padding: 8px 0;
+    margin-bottom: -1px;
+    text-align: center;
+    border-bottom: 2px solid transparent;
+  }
+
+  .edition a:hover, .edition a[aria-current] {
+    color: var(--fg);
+    border-color: currentColor;
+    text-decoration: none;
   }
 
   .search {

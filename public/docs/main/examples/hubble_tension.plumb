@@ -1,0 +1,51 @@
+-- End-to-end Hubble distance-ladder and early/late-universe consistency network.
+-- Compares independent published datasets only:
+--   1) Planck 2018 VI base-LCDM H0 vs SH0ES 2022 local H0 (certified 4.96-sigma conflict).
+--   2) DESI DR2 13-row ALL_GCcomb BAO + SH0ES 2022 local H0 + Planck 2018 VI r_d (honest feasible witness).
+import std.astronomy.supernovae.shoes_2022
+import std.cosmology.cmb.planck_2018
+import std.cosmology.lss.desi_dr2_bao
+
+-- The theory itself grants only what flat LCDM is; every other premise is vouched for by the prediction
+-- that needs it, so a comparison carries the premises of the predictions it actually uses and no others.
+theory flat_lcdm_hubble_network {
+  param H0: km/s/Mpc
+  param r_d: Mpc
+  param Omega_m
+  assume ontology.cold_dark_matter, regime.flat_lcdm_background
+  -- One prediction for every record of the role `cosmo.hubble_constant` (Planck 2018 VI and SH0ES 2022).
+  predict cosmo.hubble_constant = H0
+    assuming ontology.standard_neutrinos_neff3046,
+        ontology.standard_bbn_recombination,
+        ontology.planck_base_gravity,
+        calibration.shoes_2022_baseline,
+        calibration.sn_standardization,
+        regime.low_z_cosmography
+  predict cosmo.drag_horizon = r_d
+    assuming ontology.standard_neutrinos_neff3046,
+        ontology.standard_bbn_recombination,
+        ontology.planck_base_gravity
+  -- Template-based BAO compression is valid only near the fiducial cosmology: granted here, not by the theory.
+  predict lcdm_bao assuming regime.template_near_fiducial {
+    bao.d_m_over_r_d(z) = c * I_flat(z, Omega_m) / (H0 * r_d)
+    bao.d_h_over_r_d(z) = c / (H0 * E_flat(z, Omega_m) * r_d)
+    bao.d_v_over_r_d(z) = (z * d_m_over_r_d(z)^2 * d_h_over_r_d(z))^(1 / 3)
+  }
+}
+
+-- Real-data Planck 2018 VI vs SH0ES 2022 direct H0 comparison (two independent datasets):
+-- exact marginal minimum chi2 = (73.04 - 67.36)^2 / (0.54^2 + 1.01^2) = 322624 / 13117 ~= 24.596 > 16.
+compare planck_vs_shoes_h0: planck_2018_h0, shoes_2022_h0 ~ flat_lcdm_hubble_network
+  at H0 in [60, 80] km/s/Mpc, r_d = 147.09 Mpc, Omega_m = 0.3
+  accept chi2 <= 16
+  expect conflict certified_enclosure
+  by consistency_graph
+
+-- Honest real-data joint comparison of DESI DR2 13-row ALL_GCcomb BAO + SH0ES 2022 H0 + Planck 2018 r_d:
+-- Under a 15-observation absolute chi2 <= 25 budget, a certified feasible witness exists near
+-- (H0 = 69.7 km/s/Mpc, r_d = 147.0 Mpc, Omega_m = 0.288) with chi2 <= 22.90 < 23.
+compare desi_shoes_rd_honest: desi_dr2_bao, shoes_2022_h0, planck_2018_rd ~ flat_lcdm_hubble_network
+  at H0 in [66, 73.4] km/s/Mpc, r_d in [145, 149] Mpc, Omega_m in [0.256, 0.32]
+  accept chi2 <= 25
+  expect compared
+  by consistency_graph

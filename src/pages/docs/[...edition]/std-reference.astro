@@ -1,14 +1,18 @@
 ---
-import { getCollection, render } from 'astro:content';
-import DocsLayout from '../../layouts/DocsLayout.astro';
-import CodeFrame from '../../components/CodeFrame.astro';
-import stdCatalog from '../../data/std-catalog.json';
-import { SITE } from '../../config/site';
+import { render } from 'astro:content';
+import { docSlug, guides } from '../../../config/docs';
+import DocsLayout from '../../../layouts/DocsLayout.astro';
+import CodeFrame from '../../../components/CodeFrame.astro';
+import { SITE } from '../../../config/site';
 
-const docs = (await getCollection('docs'))
-  .filter((d) => (d.data.version ?? 'latest') === 'latest')
-  .sort((a, b) => a.data.order - b.data.order);
-const idx = docs.findIndex((d) => d.id === 'std-reference');
+export async function getStaticPaths() {
+  return (await guides()).map(({ params, docs, catalog, prefix, ref, version }) => ({
+    params, props: { docs, catalog, prefix, ref, version },
+  }));
+}
+
+const { docs, catalog: stdCatalog, prefix, ref, version } = Astro.props;
+const idx = docs.findIndex((d) => docSlug(d.id) === 'std-reference');
 const entry = docs[idx];
 const prev = idx > 0 ? docs[idx - 1] : undefined;
 const firstDomain = stdCatalog.domains[0];
@@ -20,8 +24,8 @@ const allHeadings = [
   { depth: 2, slug: 'contributing', text: 'Contributing to std/' },
 ];
 
-const blob = (path: string) => `${SITE.project.githubUrl}/blob/main/${path}`;
-const tree = (path: string) => `${SITE.project.githubUrl}/tree/main/${path}`;
+const blob = (path: string) => `${SITE.project.githubUrl}/blob/${ref}/${path}`;
+const tree = (path: string) => `${SITE.project.githubUrl}/tree/${ref}/${path}`;
 
 const INSPECT_SNIPPET = `plumb list modules
 plumb doc std.astroparticle.solar_neutrinos
@@ -30,7 +34,7 @@ plumb show std.cosmology.expansion`;
 const CONTRIBUTE_SNIPPET = `-- Reference: Author et al. (Year), Journal / arXiv, Table 1
 import std.core
 
-assumption stat.gaussian_reading: StatisticalModel "Published Gaussian uncertainty."
+assumption stat.gaussian_reading: ${version === 'main' ? 'statistical' : 'StatisticalModel'} "Published Gaussian uncertainty."
 role myfield.observable: km/s "Measured observable."
 
 measurement experiment_2025: myfield.observable = 120.4 +- 1.8 km/s
@@ -41,12 +45,12 @@ measurement experiment_2025: myfield.observable = 120.4 +- 1.8 km/s
   title={entry.data.title}
   description={entry.data.description}
   section={entry.data.section}
-  currentSlug={entry.id}
-  version={entry.data.version ?? 'latest'}
+  currentSlug={docSlug(entry.id)}
+  version={version}
   docs={docs}
   headings={allHeadings}
   prev={prev}
-  nextLink={firstDomain ? { href: `/docs/std/${firstDomain.id}`, title: firstDomain.name } : undefined}
+  nextLink={firstDomain ? { href: `${prefix}/std/${firstDomain.id}`, title: firstDomain.name } : undefined}
 >
   <p>
     Plumb ships with <strong>{stdCatalog.totalModules}</strong> standard library modules and
@@ -70,7 +74,7 @@ measurement experiment_2025: myfield.observable = 120.4 +- 1.8 km/s
     {stdCatalog.domains.map((domain) => (
       <div class="ref-row">
         <dt>
-          <a href={`/docs/std/${domain.id}`} class="ref-name">{domain.name}</a>
+          <a href={`${prefix}/std/${domain.id}`} class="ref-name">{domain.name}</a>
           <span class="ref-ns">{domain.namespace}</span>
         </dt>
         <dd>
@@ -100,7 +104,7 @@ measurement experiment_2025: myfield.observable = 120.4 +- 1.8 km/s
   </ul>
 
   <div class="doc-code">
-    <CodeFrame code={CONTRIBUTE_SNIPPET} lang="plumb" filename="std/<domain>/<probe>.plumb" />
+    <CodeFrame code={CONTRIBUTE_SNIPPET} lang={version === 'main' ? 'plumb-main' : 'plumb'} filename="std/<domain>/<probe>.plumb" />
   </div>
 
   <p>

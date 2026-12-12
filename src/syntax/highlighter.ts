@@ -1,5 +1,5 @@
 import { createHighlighter, type Highlighter } from 'shiki';
-import { plumbLanguage } from './plumb-lang';
+import { plumbLanguage, plumbMainLanguage } from './plumb-lang';
 import { plumbInkDark, plumbInkLight } from './shiki-themes';
 
 let highlighterPromise: Promise<Highlighter> | undefined;
@@ -8,7 +8,7 @@ function getPlumbHighlighter(): Promise<Highlighter> {
   if (!highlighterPromise) {
     highlighterPromise = createHighlighter({
       themes: [plumbInkLight, plumbInkDark],
-      langs: [plumbLanguage, 'sh', 'bash', 'json', 'toml', 'text', 'lean', 'csv', 'lua', 'python'],
+      langs: [plumbLanguage, plumbMainLanguage, 'sh', 'bash', 'json', 'toml', 'text', 'lean', 'csv', 'lua', 'python'],
     });
   }
   return highlighterPromise;

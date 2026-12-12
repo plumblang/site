@@ -19,7 +19,7 @@ Install the **Plumb** extension (`sprajs.plumb`) from the
 (Cursor, Windsurf, VSCodium) for syntax highlighting, snippets, and `plumb lsp`
 integration. You can also download the signed `.vsix` from
 [GitHub Releases](https://github.com/plumblang/plumb/releases/latest) or build
-locally with `npm ci && npm run package` in [editors/vscode/](https://github.com/plumblang/plumb/tree/main/editors/vscode).
+locally with `npm ci && npm run package` in [editors/vscode/](https://github.com/plumblang/plumb/tree/v0.3.0/editors/vscode).
 
 ## Neovim
 

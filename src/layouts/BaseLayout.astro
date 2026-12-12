@@ -45,6 +45,7 @@ const {
 const containerFrame = frame ?? (wide ? 'docs' : 'column');
 
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const guideBase = /^\/docs\/main(?:\/|$)/.test(path) ? '/docs/main' : '';
 const canonical = new URL(path, SITE.url).href;
 const ogImage = new URL('/og-card.png', SITE.url).href;
 const author = { '@type': 'Person', name: SITE.author.name, url: SITE.author.url };
@@ -59,7 +60,7 @@ const software = {
   '@type': 'SoftwareApplication',
   '@id': `${SITE.url}/#software`,
   name: SITE.name,
-  softwareVersion: SITE.version,
+  softwareVersion: guideBase ? SITE.sourceCommit : SITE.version,
   description: SITE.description,
   url: SITE.url,
   sameAs: [
@@ -129,8 +130,8 @@ const jsonLd = path.startsWith('/docs')
       content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1'}
     />
     <meta name="author" content={SITE.author.name} />
-    <link rel="alternate" type="text/plain" href="/llms.txt" title="Plumb Documentation Index" />
-    <link rel="alternate" type="text/plain" href="/llms-full.txt" title="Plumb Complete Documentation" />
+    <link rel="alternate" type="text/plain" href={`${guideBase}/llms.txt`} title="Plumb Documentation Index" />
+    <link rel="alternate" type="text/plain" href={`${guideBase}/llms-full.txt`} title="Plumb Complete Documentation" />
     {markdownHref && <link rel="alternate" type="text/markdown" href={markdownHref} title="Markdown source" />}
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <meta property="og:title" content={title} />

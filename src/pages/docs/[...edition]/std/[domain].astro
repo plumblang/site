@@ -1,36 +1,29 @@
 ---
-import { getCollection } from 'astro:content';
-import DocsLayout from '../../../layouts/DocsLayout.astro';
-import stdCatalog from '../../../data/std-catalog.json';
-import { SITE } from '../../../config/site';
+import DocsLayout from '../../../../layouts/DocsLayout.astro';
+import { guides } from '../../../../config/docs';
+import { SITE } from '../../../../config/site';
 
 export async function getStaticPaths() {
-  const docs = (await getCollection('docs'))
-    .filter((d) => (d.data.version ?? 'latest') === 'latest')
-    .sort((a, b) => a.data.order - b.data.order);
-
-  return stdCatalog.domains.map((domain, idx) => {
-    const prevDomain = idx > 0 ? stdCatalog.domains[idx - 1] : undefined;
-    const nextDomain = idx + 1 < stdCatalog.domains.length ? stdCatalog.domains[idx + 1] : undefined;
-
-    return {
-      params: { domain: domain.id },
-      props: {
-        domain,
-        docs,
-        prevLink: prevDomain
-          ? { href: `/docs/std/${prevDomain.id}`, title: prevDomain.name }
-          : { href: '/docs/std-reference', title: 'Standard Library Overview' },
-        nextLink: nextDomain
-          ? { href: `/docs/std/${nextDomain.id}`, title: nextDomain.name }
-          : undefined,
-      },
-    };
-  });
+  return (await guides()).flatMap(({ params, docs, catalog, prefix, ref, version }) =>
+    catalog.domains.map((domain, idx) => {
+      const prev = catalog.domains[idx - 1];
+      const next = catalog.domains[idx + 1];
+      return {
+        params: { ...params, domain: domain.id },
+        props: {
+          domain, docs, prefix, ref, version,
+          prevLink: prev
+            ? { href: `${prefix}/std/${prev.id}`, title: prev.name }
+            : { href: `${prefix}/std-reference`, title: 'Standard Library Overview' },
+          nextLink: next ? { href: `${prefix}/std/${next.id}`, title: next.name } : undefined,
+        },
+      };
+    }),
+  );
 }
 
-const { domain, docs, prevLink, nextLink } = Astro.props;
-const blob = (path: string) => `${SITE.project.githubUrl}/blob/main/${path}`;
+const { domain, docs, prefix, ref, version, prevLink, nextLink } = Astro.props;
+const blob = (path: string) => `${SITE.project.githubUrl}/blob/${ref}/${path}`;
 const slugify = (s: string) =>
   s
     .toLowerCase()
@@ -66,8 +59,8 @@ const allHeadings =
   title={domain.name}
   description={domain.blurb}
   section="Standard Library"
-  currentPath={`/docs/std/${domain.id}`}
-  version="latest"
+  currentPath={`${prefix}/std/${domain.id}`}
+  version={version}
   docs={docs}
   headings={allHeadings}
   prevLink={prevLink}

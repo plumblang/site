@@ -1,0 +1,398 @@
+---
+title: "Quickstart & Everyday Workflow"
+shortTitle: "Quickstart"
+chapter: 1
+order: 1
+section: "Getting Started"
+description: "Check a theory, a CSV dataset, or an existing Lean 4 proof in 60 seconds, then run everyday audits and traces."
+version: "main"
+---
+In an empty directory, run `plumb init` and `plumb check main.plumb`.
+To start with a different example, pass `--template basic|data|audit|lean`
+and choose one of the four names.
+
+## Check your first theory in 60 seconds
+
+Save this as `demo.plumb`. It compares two predicted speeds with a measurement
+of 300 km/s and a Gaussian standard deviation of 10 km/s.
+
+<!-- plumb:check -->
+```plumb
+assumption stat.gaussian_demo: statistical "Independent Gaussian measurement error."
+
+role demo.speed: km/s "Speed of the demo carrier."
+
+measurement obs_speed: demo.speed = 300 +- 10 km/s assuming stat.gaussian_demo
+
+theory constant_speed {
+  param v: km/s
+  predict demo.speed = v
+}
+
+compare check_consistent: obs_speed ~ constant_speed
+  at v = 305 km/s
+  accept chi2 <= 4
+  expect compared
+  by gaussian_ldlt
+
+compare check_conflict: obs_speed ~ constant_speed
+  at v = 350 km/s
+  accept chi2 <= 4
+  expect conflict declared_budget_exceeded
+  by gaussian_ldlt
+```
+
+Run `plumb check` to see both verdicts.
+
+```sh
+plumb check demo.plumb
+```
+
+Plumb reports `compared` for 305 km/s ($\chi^2 = 0.25$) and
+`conflict declared_budget_exceeded` for 350 km/s ($\chi^2 = 25$). Both checks
+complete successfully. The declared budget is 4.
+
+## Check your first dataset in 60 seconds
+
+Create these three files in an empty folder. This example treats the two readings
+as independent, each with a Gaussian standard deviation of 10 km/s.
+
+**`obs.csv`**
+
+```csv
+id,speed
+first,300
+second,310
+```
+
+**`axes.json`**
+
+```json
+{
+  "schema_version": "plumb.axis_manifest/v1",
+  "id": "speed_readings",
+  "items": [
+    {"id": "first", "role": "demo.speed", "unit": "km/s", "coordinate": "trial=1"},
+    {"id": "second", "role": "demo.speed", "unit": "km/s", "coordinate": "trial=2"}
+  ]
+}
+```
+
+**`analysis.plumb`**
+
+```plumb
+assumption stat.independent: statistical "Independent Gaussian errors."
+role demo.speed: km/s "Carrier speed."
+
+artifact speed_axes: Axes from "axes.json"
+artifact readings: CSV layout table labels "id" from "obs.csv" axes speed_axes
+
+measurement speeds: Vector[speed_axes, km/s] {
+  value readings["speed"]
+  noise gaussian(sigma = 10 km/s) assuming stat.independent
+}
+
+theory constant_speed {
+  predict demo.speed = 305 km/s
+}
+
+compare agreement: speeds ~ constant_speed
+  accept chi2 <= 4
+  expect compared
+  by gaussian_ldlt
+```
+
+Run the comparison from that folder.
+
+```sh
+plumb check analysis.plumb
+```
+
+Plumb reports `compared` with $\chi^2 = 0.5$. The Axes file lists the rows in
+CSV order and gives each a role, unit and trial number. For your own data,
+match the row IDs and declare the uncertainty. Use a covariance matrix for
+correlated errors. [Data artifact formats](/docs/main/data-artifacts#strict-json-schemas-for-data-artifacts)
+
+## Plug in your existing Lean 4 proof in 60 seconds
+
+Plumb can check Lean proofs of closed rational comparisons. It checks that
+the proof matches the generated statement, verifies its dependency closure
+in the Lean kernel, and checks the axioms used. A proof that relies on
+`sorry` or an unapproved axiom is blocked.
+
+**A standalone proof file.** Save this as `balance.plumb`.
+
+```plumb
+claim balance: 1 / 2 + 1 / 2 == 1
+  by lean "balance.lean"
+```
+
+Run `plumb lean goal balance.plumb --claim balance` to see the Lean statement.
+Save the proof term from your theorem (the part after `:=`) as
+`balance.lean` next to the claim. For this example, use the following tactic
+body.
+
+```lean
+by decide +kernel
+```
+
+```sh
+plumb check balance.plumb
+```
+
+The same sidecar can be a complete module with a theorem named
+`plumb_checked`. Replace the tactic body with the following module and run
+the same check.
+
+```lean
+import Std
+
+theorem plumb_checked : (1 : Rat) / 2 + (1 : Rat) / 2 = 1 := by decide +kernel
+```
+
+**A theorem in a Lake project.** If your local Lake project is in `formal/` and
+`formal/Model.lean` defines `Model.balance`, use the theorem name and module
+instead of the proof file.
+
+```plumb
+claim balance: 1 / 2 + 1 / 2 == 1
+  by lean theorem Model.balance from lake "formal" module Model
+```
+
+A matching theorem in `Model.lean` could be:
+
+```lean
+import Std
+
+theorem Model.balance : (1 : Rat) / 2 + (1 : Rat) / 2 = 1 := by decide +kernel
+```
+
+Run `plumb check balance.plumb` again. Plumb builds the module offline and
+reuses the project's `.lake` cache, including available Mathlib or Physlib
+dependencies, without writing to the original cache.
+
+Plumb tries the project's declared Lean toolchain when available and can
+fall back to another installed Lean 4 toolchain. A verified proof gives
+`conditional_result`. Add `--out runs/balance` to save the actual
+`toolchain`, the `declared_toolchain` and `lake_packages` when available,
+and the proof inputs and axioms. Run `plumb doctor --lean` to check setup.
+See [Lean proof checks](/docs/main/lean)
+for supported statements and results.
+
+## Everyday workflow
+
+Use `check` to run the checks in your file. Use `audit` to test a theory against
+the observations and budgets in a library scope.
+
+```sh
+plumb check demo.plumb --out runs/attempt-1
+plumb trace runs/attempt-1/receipt.json --obligation check_consistent
+plumb audit candidate.plumb --scope std.cosmology.expansion
+```
+
+`--out` writes `receipt.json` and `report.md` to a new directory. `trace` shows the
+assumptions and biases behind a finding. Omit `--obligation` to see the full
+trace. If the candidate file declares one theory, `audit` selects it
+automatically.
+
+For a model comparison, run each model against the same data with matching
+check names and save each receipt. Then run:
+
+```sh
+plumb compare runs/model-a/receipt.json runs/model-b/receipt.json
+```
+
+Plumb checks that the observations, uncertainties and test conditions match
+before comparing results.
+
+| Command | Use |
+| --- | --- |
+| `plumb fmt demo.plumb` | Format the file in place. |
+| `plumb doc quickstart` | Read a guide page offline. |
+| `plumb doc --search "covariance"` | Search the guide. |
+| `plumb list units --filter pc` | Find units. Also list `roles`, `checkers`, `modules`, or `scopes`. |
+| `plumb show std.cosmology.expansion` | Inspect an audit scope. This also accepts a checker, module or receipt. |
+| `plumb explain P0312` | Look up a diagnostic you encountered. |
+
+## Pin inputs for archival or CI
+
+For archival or CI, pin the inputs of a shared study from its project folder.
+
+```sh
+plumb lock .
+plumb check analysis.plumb --locked
+plumb validate .
+```
+
+`lock` records source and data files in `plumb.lock`. `--locked` verifies
+those pins for a single `check`, `audit`, or `parity` run. `validate` verifies
+the pins and reruns the checks and expectations in the project. Keep the
+lockfile with the study and regenerate it after intentional changes. A
+subfolder with its own `plumb.lock` is a separate project: the outer `lock`
+and `validate` skip it, so slow checks can live there and run on their own.
+
+A scope defined in your workspace and used as an audit referee must already
+be locked with its dependencies, even for a live audit or an inline
+`audit ... against ...`. Embedded `std.*` scopes are already pinned.
+
+## Share an independent library
+
+A library is a folder of ordinary modules under `vendor/<namespace>/`. Choose a
+lowercase identifier such as `decay`. Use lowercase filenames and keep any CSV,
+JSON or FITS data under the same folder, with paths from the project root.
+Libraries can import `std` and other vendored libraries. No registry or change
+to Plumb is needed.
+
+In a new folder called `author`, save **`vendor/decay/exponential.plumb`**.
+
+```plumb
+-- For survival probability exp(-rate * time), the mean lifetime is 1 / rate.
+def mean_lifetime(rate: Hz): us when rate > 0 Hz = 1 / rate
+```
+
+From `author`, check the files and make a portable archive.
+
+```sh
+plumb lock
+plumb --offline validate .
+plumb library pack decay
+```
+
+Share `decay.tar` or the locked folder. The archive includes the requested
+namespace, its transitive library dependencies, their referenced data and
+`plumb.lock`. It excludes the author's local studies and referees.
+
+In a new folder beside `author`, inspect the archive and install a local copy.
+
+```sh
+plumb library list --from ../author/decay.tar
+plumb library add decay ../author/decay.tar
+plumb library list decay
+```
+
+For a folder, use `plumb library add decay ../author` instead. Plumb reuses
+identical dependencies and refuses to replace conflicting files or refresh
+your referee. The hashes verify contents. Verify the publisher separately.
+
+Save **`test.plumb`** alongside the new `plumb.lock`.
+
+```plumb
+import vendor.decay.exponential
+
+claim half_second: mean_lifetime(2 Hz) == 0.5 s
+  by exact_rational
+```
+
+Run `plumb --offline check test.plumb`. To pin your own study too, run
+`plumb lock` and repeat the check with `--locked`.
+
+### Verify an archive from another group
+
+Ask the publisher for the archive digest through a channel you already
+trust. For a tar file, `pack`, `list` and `add` print the digest and include
+`archive_sha256` in JSON. A digest sent alongside a download by the same
+unknown party cannot establish who published it.
+
+With the trusted 64-digit hexadecimal value in `$pin`, use the same value
+for inspection and installation. Each command verifies the exact bytes it
+will read, even if the file changed between the two commands.
+
+```sh
+plumb library list --from decay.tar --sha256 "$pin"
+plumb library add decay decay.tar --sha256 "$pin"
+```
+
+For example, a group that already signs files with OpenSSH can sign a
+one-line file containing the lowercase digest. In the author's folder, run
+the following with the group's own signing key.
+
+```sh
+shasum -a 256 decay.tar | awk '{print $1}' > decay.sha256
+ssh-keygen -Y sign -f "$signing_key" -n plumb-library@plumb-lang.sh decay.sha256
+```
+
+Send the tar, digest and `decay.sha256.sig`. On the receiving side, use
+an [allowed signers file](https://man.openbsd.org/ssh-keygen#ALLOWED_SIGNERS)
+you maintain independently. Replace `decay@example.org` with the expected
+publisher's identity in that file. Stop if verification fails.
+
+```sh
+pin=$(cat decay.sha256) &&
+  printf '%s\n' "$pin" | ssh-keygen -Y verify -f "$allowed_signers" \
+    -I decay@example.org -n plumb-library@plumb-lang.sh -s decay.sha256.sig &&
+  plumb library list --from decay.tar --sha256 "$pin"
+```
+
+After reviewing the listing, install with the verified `$pin` as above.
+The signature authenticates the publisher's digest. You still need to
+review the physical assumptions and decide which premises your study allows.
+
+### Review a local referee
+
+Installing a library never authorizes a candidate grant or sets a budget.
+Libraries cannot contain scopes, audit directives or Lean sidecars. To use
+library observations in a referee, review the modules your scope reaches,
+including their imports, raw data, units and conditioning. Write the scope and
+its allowed premises in a separate local `.plumb` file. After review, run
+`plumb lock --review-libraries`. This updates the **whole workspace** lock.
+The same review is required to change pinned library contents. If you receive
+a complete study, review its local scopes and lock before trusting the results.
+
+The [muon lifetime study](https://github.com/plumblang/plumb/blob/4c304336812c815550d33ce10b65d553af3e6c2b/examples/particle/muon_decay/rates.plumb) uses
+a [local referee](https://github.com/plumblang/plumb/blob/4c304336812c815550d33ce10b65d553af3e6c2b/examples/particle/muon_decay/referee.plumb) and two libraries.
+It tests illustrative fixed decay rates against [MuLan's combined lifetime,
+Eq. (22) and Table V](https://arxiv.org/pdf/1211.0960#page=28). From that
+study's folder, run the three audits.
+
+```sh
+plumb --offline check rates.plumb --locked
+plumb --offline audit rates.plumb --locked --scope muon.decay --theory fast_rate
+plumb --offline audit rates.plumb --locked --scope muon.decay --theory unspecified_shape
+```
+
+At a budget of 9, 455,170 per second passes and 455,172 conflicts. The last
+model matches the mean but leaves the single-exponential premise open, so
+Plumb blocks the comparison. This tests the published summary only.
+
+For offline replay, keep `vendor/`, `plumb.lock`, the local files and the
+same Plumb build. Library imports never download data. If a standard module
+needs additional data, fetch it explicitly with `plumb data fetch <module>` before
+going offline or bring a local mirror. Verify the study with
+`plumb --offline validate .` on the receiving machine.
+
+## Prepare the examples for offline use
+
+The speed check uses only the numbers in `demo.plumb`. When you import a
+standard observation, Plumb can fetch its data on first use and check each
+file against the standard-library lock. To try the [solar neutrino and
+expansion examples](/docs/main/std-reference) without a connection, run this
+once while online.
+
+```sh
+plumb data fetch std.astroparticle.solar_neutrinos std.cosmology.expansion
+```
+
+Then use `plumb check --offline sno_salt.plumb` with the solar neutrino
+example. For other modules, pass their names to `plumb data fetch`.
+
+## Updating an existing study
+
+Keep the original sources, lockfile, receipts and executable together. Work on
+a copy. The two guides use the same speed measurement, so you can check the
+migration against the scores above.
+
+1. Change `v: km/s` to `param v: km/s` inside the theory. Keep the units and range.
+2. Change `StatisticalModel` to `statistical` after the assumption name. Check
+   the [six assumption kinds](/docs/main/declarations#assumption--typed-epistemic-premises)
+   before updating other premises.
+3. Use [`benchmark`](/docs/main/declarations#measurement-inference-and-benchmark) for
+   a reference formerly declared with `prediction`. A theory still uses `predict`.
+4. Write a variant as `theory Child extends Parent`. Mark replacements with
+   `override` and move withdrawals into the child with `relax`. Review
+   [the inherited predictions](/docs/main/composition-and-ladders#how-changes-to-a-theory-affect-inherited-predictions)
+   and the premises that still apply.
+
+Update imported modules together. Run `plumb lock .`, review the changed pins
+and run `plumb validate .`. Check the units, premises and verdict of each
+changed result. For scripts that read receipts, see
+[numerical results in JSON](/docs/main/verdicts-and-receipts#reading-numerical-results-in-json).

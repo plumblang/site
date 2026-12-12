@@ -592,21 +592,21 @@
     "chapter": "Checkers & Diagnostics",
     "section": "Verification & Tooling · Checkers & Diagnostics",
     "href": "/docs/checkers-and-diagnostics#worked-checker-examples",
-    "snippet": "Published exclusion contour (by exclusion contour) Test a prediction against a published upper limit or two-sided scalar interval while keeping conditioning assumptions enforced (from dark sirens.plumb): Joint consistency over a parameter box (by consistency graph) Check whether a single shared parameter assignment satisfies multiple observations within a joint \\chi^2 budget, certifying conflict across the entire box when no common point exists:"
+    "snippet": "Published exclusion contour (by exclusion contour) The dark sirens example checks two trial values against the published interval. The third comparison removes the distance-equivalence premise used in the reduction. Joint consistency over a parameter box (by consistency graph) In the Hubble network example, Plumb checks whether one choice of parameters can meet the joint budget for all three inputs."
   },
   {
     "title": "Published exclusion contour (by exclusion_contour)",
     "chapter": "Checkers & Diagnostics",
     "section": "Verification & Tooling · Checkers & Diagnostics",
     "href": "/docs/checkers-and-diagnostics#published-exclusion-contour-by-exclusion_contour",
-    "snippet": "Test a prediction against a published upper limit or two-sided scalar interval while keeping conditioning assumptions enforced (from dark sirens.plumb):"
+    "snippet": "The dark sirens example checks two trial values against the published interval. The third comparison removes the distance-equivalence premise used in the reduction."
   },
   {
     "title": "Joint consistency over a parameter box (by consistency_graph)",
     "chapter": "Checkers & Diagnostics",
     "section": "Verification & Tooling · Checkers & Diagnostics",
     "href": "/docs/checkers-and-diagnostics#joint-consistency-over-a-parameter-box-by-consistency_graph",
-    "snippet": "Check whether a single shared parameter assignment satisfies multiple observations within a joint \\chi^2 budget, certifying conflict across the entire box when no common point exists:"
+    "snippet": "In the Hubble network example, Plumb checks whether one choice of parameters can meet the joint budget for all three inputs."
   },
   {
     "title": "Lean 4 Integration",
@@ -641,7 +641,7 @@
     "chapter": "Lean 4 Integration",
     "section": "Verification & Tooling · Lean 4 Integration",
     "href": "/docs/lean#worked-examples",
-    "snippet": "Closed rational sidecar (Rat) Save the claim in balance.plumb: Inspect the exact target with plumb lean goal balance.plumb --claim balance, then save the proof term in balance.lean: Run plumb check balance.plumb. Closed rational claims check offline against Lean's Std without needing Mathlib. Universal algebraic theorem (OrderedField) discharged into an audit Quantified polynomial and rational-function claims lower to universal ordered-field targets and can discharge a MathematicalPremise used by an empirical theory (excerpted from etherington duality lean.plumb): Real-valued theorem (Real wit"
+    "snippet": "Closed rational sidecar (Rat) Save the claim in balance.plumb: Inspect the exact target with plumb lean goal balance.plumb --claim balance, then save the proof term in balance.lean: Run plumb check balance.plumb. Closed rational claims check offline against Lean's Std without needing Mathlib. Universal algebraic theorem (OrderedField) discharged into an audit The distance-duality example connects a Lean theorem to the assumption used by a zero-tilt prediction. Here are the declarations from that module. The full example also supplies the definitions, imports and Lake project. Read the states c"
   },
   {
     "title": "Closed rational sidecar (Rat)",
@@ -655,7 +655,7 @@
     "chapter": "Lean 4 Integration",
     "section": "Verification & Tooling · Lean 4 Integration",
     "href": "/docs/lean#universal-algebraic-theorem-orderedfield-discharged-into-an-audit",
-    "snippet": "Quantified polynomial and rational-function claims lower to universal ordered-field targets and can discharge a MathematicalPremise used by an empirical theory (excerpted from etherington duality lean.plumb):"
+    "snippet": "The distance-duality example connects a Lean theorem to the assumption used by a zero-tilt prediction. Here are the declarations from that module. The full example also supplies the definitions, imports and Lake project. Read the states clause to see the mathematical obligation. The observational test still depends on the physical assumptions in assuming."
   },
   {
     "title": "Real-valued theorem (Real with Mathlib)",
@@ -704,35 +704,35 @@
     "chapter": "Linear Fits & Solvers",
     "section": "Verification & Tooling · Linear Fits & Solvers",
     "href": "/docs/fits-and-solvers#worked-examples",
-    "snippet": "Linear fit with emit and downstream pin A linear fit projects a Gaussian dataset onto named affine coordinates and emits a view carrying its certified mean, covariance, and data identity. Downstream fits can pin emitted coordinates without losing shared-data lineage: CAMB point audit in .plumb When a frozen referee scope declares backend camb, bind the point outputs inside your candidate theory and use them in predictions: Running a CLASS or CAMB point audit from Python Call plumb audit from a Python workflow to evaluate a parameter point with a local CLASS or CAMB executable and inspect the r"
+    "snippet": "Linear fit with emit and downstream pin The SH0ES module emits two correlated quantities from the same fit. The second fit tries to use the first result as a calibration on the original data. Plumb retains the shared origin and blocks the reuse. CAMB point audit in .plumb In a new directory, save the following as referee.plumb. The two synthetic measurements let you check the solver wiring and units. They do not represent survey results. Beside it, save point.plumb. Both predictions use the same physical inputs. The last argument of each solver call bounds its numerical error in the output uni"
   },
   {
     "title": "Linear fit with emit and downstream pin",
     "chapter": "Linear Fits & Solvers",
     "section": "Verification & Tooling · Linear Fits & Solvers",
     "href": "/docs/fits-and-solvers#linear-fit-with-emit-and-downstream-pin",
-    "snippet": "A linear fit projects a Gaussian dataset onto named affine coordinates and emits a view carrying its certified mean, covariance, and data identity. Downstream fits can pin emitted coordinates without losing shared-data lineage:"
+    "snippet": "The SH0ES module emits two correlated quantities from the same fit. The second fit tries to use the first result as a calibration on the original data. Plumb retains the shared origin and blocks the reuse."
   },
   {
     "title": "CAMB point audit in .plumb",
     "chapter": "Linear Fits & Solvers",
     "section": "Verification & Tooling · Linear Fits & Solvers",
     "href": "/docs/fits-and-solvers#camb-point-audit-in-plumb",
-    "snippet": "When a frozen referee scope declares backend camb, bind the point outputs inside your candidate theory and use them in predictions:"
+    "snippet": "In a new directory, save the following as referee.plumb. The two synthetic measurements let you check the solver wiring and units. They do not represent survey results. Beside it, save point.plumb. Both predictions use the same physical inputs. The last argument of each solver call bounds its numerical error in the output unit."
   },
   {
-    "title": "Running a CLASS or CAMB point audit from Python",
+    "title": "Run the point from Python",
     "chapter": "Linear Fits & Solvers",
     "section": "Verification & Tooling · Linear Fits & Solvers",
-    "href": "/docs/fits-and-solvers#running-a-class-or-camb-point-audit-from-python",
-    "snippet": "Call plumb audit from a Python workflow to evaluate a parameter point with a local CLASS or CAMB executable and inspect the resulting receipt:"
+    "href": "/docs/fits-and-solvers#run-the-point-from-python",
+    "snippet": "This is a fixed-point diagnostic. Read the individual findings in its receipt. A full parameter search would require evidence across the tested domain. Set CAMB BINARY to the absolute path of a reviewed CAMB executable and CAMB SHA256 to its expected checksum. Keep the standard HighLExtrapTemplate lenspotentialCls.dat beside it. In this directory run the following Python code once to lock the inputs, evaluate the point and read the saved receipt."
   },
   {
     "title": "Verifying a Python solver or MCMC likelihood with plumb parity",
     "chapter": "Linear Fits & Solvers",
     "section": "Verification & Tooling · Linear Fits & Solvers",
     "href": "/docs/fits-and-solvers#verifying-a-python-solver-or-mcmc-likelihood-with-plumb-parity",
-    "snippet": "Before running an MCMC sampler (Cobaya, emcee, NumPyro, or a custom camb / classy likelihood), verify that your Python log-likelihood matches Plumb's exact per-block \\chi^2 at fixed parameter points: For CLASS or CAMB parameter scans in Python (classy or camb), compute the background quantities for the same parameter tuples, compare against plumb parity (or plumb audit --class / --camb), and pass your best-fit point back into plumb audit --witness best fit.json for a final certified receipt."
+    "snippet": "Before running a sampler, compare the score at two fixed points with an independent calculation. This example uses a synthetic speed measurement. In a separate empty directory, save referee.plumb and candidate.plumb respectively. Use Python 3.10 or later. For the points 305 and 350 km/s, the expected scores are 1/4 and 25. The Gaussian log likelihoods without their normalization term are −1/8 and −25/2. For CLASS or CAMB parameter scans in Python (classy or camb), compute the background quantities for the same parameter tuples, compare against plumb parity (or plumb audit --class / --camb), an"
   },
   {
     "title": "CLI Reference & Exit Codes",

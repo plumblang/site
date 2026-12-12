@@ -35,7 +35,7 @@ write `by lean theorem Model.balance from lake "formal" module Model`. Add
 `by lean refute theorem Mod.disproof from lake "formal" module Mod`) to verify
 the negation and report `conflict` (`exact_witness`). See the
 [worked examples](/docs#plug-in-your-existing-lean-4-proof-in-60-seconds)
-and [the Etherington distance-duality audit](https://github.com/plumblang/plumb/blob/main/examples/cosmology/etherington_duality_lean.plumb).
+and [the Etherington distance-duality audit](https://github.com/plumblang/plumb/blob/v0.3.0/examples/cosmology/etherington_duality_lean.plumb).
 
 ## Toolchains, kernel replay & verdicts
 
@@ -93,41 +93,34 @@ Run `plumb check balance.plumb`. Closed rational claims check offline against Le
 
 ### Universal algebraic theorem (`OrderedField`) discharged into an audit
 
-Quantified polynomial and rational-function claims lower to universal ordered-field targets and can discharge a `MathematicalPremise` used by an empirical theory (excerpted from [`etherington_duality_lean.plumb`](https://github.com/plumblang/plumb/blob/main/examples/cosmology/etherington_duality_lean.plumb)):
+The [distance-duality example](https://github.com/plumblang/plumb/blob/v0.3.0/examples/cosmology/etherington_duality_lean.plumb) connects a Lean theorem to the assumption used by a zero-tilt prediction. Here are the declarations from that module. The full example also supplies the definitions, imports and Lake project.
 
 ```plumb
-import std.cosmology.duality
-import std.cosmology.propagation
-import std.cosmology.lcdm
-
-def emitted_luminosity(rate: s^-1, energy: J): W = rate * energy
-def observer_area_distance(da: m, z): m = (1 + z) * da
-def bolometric_flux(rate: s^-1, energy: J, z, da: m): W/m^2 =
-  rate / (1 + z) * (energy / (1 + z)) / observer_area_distance(da, z)^2
-def conserved_dl(da: m, z): m = (1 + z)^2 * da
-
-claim etherington_reciprocity:
-    forall z in [0, inf), forall da in (0 m, inf),
-    forall rate in (0 s^-1, inf), forall energy in (0 J, inf),
-    emitted_luminosity(rate, energy) / bolometric_flux(rate, energy, z, da)
-      == conserved_dl(da, z)^2
-  by lean theorem Etherington.reciprocity_and_tolman
-    from lake "cosmology/formal/etherington" module Etherington
+claim etherington_reciprocity discharges math.cand.etherington_reciprocity
+  by lean theorem Etherington.reciprocity_and_tolman from lake "cosmology/formal/etherington" module Etherington
 
 assumption math.cand.etherington_reciprocity: MathematicalPremise
-  "Metric reciprocity with conserved photons gives d_L = (1 + z)^2 d_A."
-  states forall z in [0, inf), forall da in (0 m, inf),
-    forall rate in (0 s^-1, inf), forall energy in (0 J, inf),
-    emitted_luminosity(rate, energy) / bolometric_flux(rate, energy, z, da)
-      == conserved_dl(da, z)^2
-  discharged by etherington_reciprocity
+    "Metric null-geodesic reciprocity with conserved photons gives d_L = (1+z)^2 d_A (eta = 1, tilt epsilon = 0)."
+  states forall z in [0, inf),
+      forall da in (0 m, inf),
+          forall rate in (0 s^-1, inf),
+              forall energy in (0 J, inf),
+                  emitted_luminosity(rate, energy) / bolometric_flux(rate, energy, z, da)
+                      == conserved_dl(da, z)^2
+                      and bolometric_flux(rate, energy, z, da)
+                          / (emitted_luminosity(rate, energy) / da^2)
+                          == 1 / (1 + z)^4
 
 theory conserved_metric_photons extends flat_lcdm_background {
   predict propagation.tilt = 0
-    assuming regime.flat_lcdm_background, ontology.cold_dark_matter,
-             regime.template_near_fiducial, math.cand.etherington_reciprocity
+    assuming regime.flat_lcdm_background,
+        ontology.cold_dark_matter,
+        regime.template_near_fiducial,
+        math.cand.etherington_reciprocity
 }
 ```
+
+Read the `states` clause to see the mathematical obligation. The observational test still depends on the physical assumptions in `assuming`.
 
 ### Real-valued theorem (`Real` with Mathlib)
 

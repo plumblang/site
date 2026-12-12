@@ -263,7 +263,7 @@ code.nw {
   white-space: nowrap;
 }
 
-/* Code blocks: Shiki output, never soft-wrapped */
+/* Shiki code blocks */
 .code-block {
   position: relative;
   margin: 0;
@@ -522,6 +522,8 @@ pre.shiki span {
 
 .prose pre.astro-code,
 .prose pre.shiki {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   font-size: 13px;
   padding: 14px 18px 15px;
 }

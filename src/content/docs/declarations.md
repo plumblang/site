@@ -217,7 +217,7 @@ claim negative_multipole: window_sum(triangular, -1, 1) == 0
 Supported expression forms:
 - Arithmetic: `+`, `-`, `*`, `/`, `^`, unary `-`
 - Comparisons & logic: `==`, `!=`, `<`, `<=`, `>`, `>=`, `and`, `or`, `not`
-- Built-in constants & math: `pi`, `inf`, `ones` and the functions in [Expressions, Built-In Functions & Control Forms](#expressions-built-in-functions--control-forms)
+- Built-in constants & math: `pi`, `inf`, `ones` and the functions in [Expressions, Built-In Functions & Control Forms](/docs/language#expressions-built-in-functions--control-forms)
 - Indexing: `my_table["col_name"]`
 - Binders & aggregations: `integral(u in range(a, b), body)`, `sum(row in my_table, body)`, `prod(...)`, `let x = e1 in e2`, `if cond then e1 else e2`
 

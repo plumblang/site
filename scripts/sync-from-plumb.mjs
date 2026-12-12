@@ -5,9 +5,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import GithubSlugger from 'github-slugger';
 import {
-  CHECKER_EXAMPLES,
-  FITS_AND_SOLVERS_EXAMPLES,
-  LEAN_EXAMPLES,
+  checkerExamples,
+  fitsAndSolversExamples,
+  leanExamples,
 } from './doc-supplements.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -16,12 +16,36 @@ const PLUMB_ROOT = process.env.PLUMB_REPO
   ? path.resolve(process.env.PLUMB_REPO)
   : path.resolve(SITE_ROOT, '..', 'plumb');
 
-const refIdx = process.argv.indexOf('--ref');
-const GIT_REF = refIdx !== -1 ? process.argv[refIdx + 1] : process.env.PLUMB_REF || null;
+const versionsFile = path.join(SITE_ROOT, 'src/config/versions.json');
+const versions = JSON.parse(fs.readFileSync(versionsFile, 'utf8'));
+const git = (...args) => execFileSync('git', ['-C', PLUMB_ROOT, ...args], { encoding: 'utf8' });
+const [, script, option, argument] = process.argv;
 
-const verIdx = process.argv.indexOf('--version');
-const DOC_VERSION = verIdx !== -1 ? process.argv[verIdx + 1] : 'latest';
+// Resolve both revisions before writing any generated files. All outputs for an
+// edition, including the module index and grammar, come from the same commit.
+if (option !== '--edition') {
+  if (option && (option !== '--ref' || !argument)) throw new Error('Usage: npm run sync [-- --ref REV]');
+  const source = argument ?? process.env.PLUMB_REF ?? versions.main;
+  versions.main = git('rev-parse', '--verify', '--end-of-options', `${source}^{commit}`).trim();
+  const published = `v${versions.release}`;
+  git('rev-parse', '--verify', `${published}^{commit}`);
+  for (const [id, ref] of [['latest', published], ['main', versions.main]]) {
+    execFileSync(process.execPath, [script, '--edition', id, ref], { stdio: 'inherit' });
+  }
+  fs.writeFileSync(versionsFile, JSON.stringify(versions, null, 2) + '\n');
+  process.exit(0);
+}
 
+const DOC_VERSION = argument;
+const GIT_REF = process.argv[4];
+if (!['latest', 'main'].includes(DOC_VERSION) || !GIT_REF) throw new Error('Unknown guide edition');
+const main = DOC_VERSION === 'main';
+const docsPath = main ? '/docs/main' : '/docs';
+const assetBase = main ? docsPath : '';
+const editionName = main ? `source build ${GIT_REF}` : `release ${versions.release}`;
+const pinned = (text) => text.replace(
+  /(https:\/\/github\.com\/plumblang\/plumb\/(?:tree|blob)\/)main\//g, `$1${GIT_REF}/`,
+);
 const SITE_URL = 'https://plumb-lang.sh';
 const REPO_URL = 'https://github.com/plumblang/plumb';
 
@@ -31,6 +55,8 @@ if (!fs.existsSync(path.join(PLUMB_ROOT, 'guide'))) {
 }
 
 const publicDir = path.join(SITE_ROOT, 'public');
+const editionDir = path.join(publicDir, assetBase);
+ensureDir(editionDir);
 const brandDir = path.join(publicDir, 'brand');
 const brandIcon = path.join(brandDir, 'plumb-icon.svg');
 const brandFavicon = path.join(brandDir, 'favicon.ico');
@@ -43,37 +69,12 @@ for (const asset of [brandIcon, brandFavicon]) {
 }
 
 function readPlumbFile(relPath) {
-  if (GIT_REF) {
-    return execFileSync('git', ['-C', PLUMB_ROOT, 'show', `${GIT_REF}:${relPath}`], {
-      encoding: 'utf8',
-    });
-  }
-  return fs.readFileSync(path.join(PLUMB_ROOT, relPath), 'utf8');
+  return git('show', `${GIT_REF}:${relPath}`);
 }
 
 function listPlumbStdFiles() {
-  if (GIT_REF) {
-    return execFileSync(
-      'git',
-      ['-C', PLUMB_ROOT, 'ls-tree', '-r', '--name-only', GIT_REF, '--', 'std/'],
-      { encoding: 'utf8' },
-    )
-      .split(/\r?\n/)
-      .filter((p) => p.endsWith('.plumb'))
-      .sort();
-  }
-  const results = [];
-  const walk = (dir) => {
-    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      const full = path.join(dir, entry.name);
-      if (entry.isDirectory()) walk(full);
-      else if (entry.name.endsWith('.plumb')) {
-        results.push(path.relative(PLUMB_ROOT, full).replace(/\\/g, '/'));
-      }
-    }
-  };
-  walk(path.join(PLUMB_ROOT, 'std'));
-  return results.sort();
+  return git('ls-tree', '-r', '--name-only', GIT_REF, '--', 'std/')
+    .split(/\r?\n/).filter((p) => p.endsWith('.plumb')).sort();
 }
 
 function ensureDir(dir) {
@@ -126,6 +127,47 @@ const rawGuide = Object.fromEntries(
   GUIDE_FILES.map((file) => [file, readPlumbFile(`guide/${file}`)]),
 );
 const rawEditors = readPlumbFile('editors/README.md');
+
+if (main) {
+  rawGuide['02-quickstart.md'] += `
+## Prepare the examples for offline use
+
+The speed check uses only the numbers in \`demo.plumb\`. When you import a
+standard observation, Plumb can fetch its data on first use and check each
+file against the standard-library lock. To try the [solar neutrino and
+expansion examples](/docs/std-reference) without a connection, run this
+once while online.
+
+\`\`\`sh
+plumb data fetch std.astroparticle.solar_neutrinos std.cosmology.expansion
+\`\`\`
+
+Then use \`plumb check --offline sno_salt.plumb\` with the solar neutrino
+example. For other modules, pass their names to \`plumb data fetch\`.
+
+## Updating an existing study
+
+Keep the original sources, lockfile, receipts and executable together. Work on
+a copy. The two guides use the same speed measurement, so you can check the
+migration against the scores above.
+
+1. Change \`v: km/s\` to \`param v: km/s\` inside the theory. Keep the units and range.
+2. Change \`StatisticalModel\` to \`statistical\` after the assumption name. Check
+   the [six assumption kinds](/docs/declarations#assumption--typed-epistemic-premises)
+   before updating other premises.
+3. Use [\`benchmark\`](/docs/declarations#measurement-inference-and-benchmark) for
+   a reference formerly declared with \`prediction\`. A theory still uses \`predict\`.
+4. Write a variant as \`theory Child extends Parent\`. Mark replacements with
+   \`override\` and move withdrawals into the child with \`relax\`. Review
+   [the inherited predictions](/docs/composition-and-ladders#how-changes-to-a-theory-affect-inherited-predictions)
+   and the premises that still apply.
+
+Update imported modules together. Run \`plumb lock .\`, review the changed pins
+and run \`plumb validate .\`. Check the units, premises and verdict of each
+changed result. For scripts that read receipts, see
+[numerical results in JSON](/docs/verdicts-and-receipts#reading-numerical-results-in-json).
+`;
+}
 
 // Build structured std/ catalog directly from plumb/std/*.plumb + 08-std-reference.md descriptions
 const STD_DOMAINS = [
@@ -424,7 +466,7 @@ const fitsAndSolversRaw = sliceBetween(
 );
 
 const checkersBody =
-  `${claimCheckersIntro}\n\nSee [Lean 4 Integration](/docs/lean) for external proofs, counterproofs, and Mathlib/Physlib reuse.\n\n${compareAndDiag}\n\n${CHECKER_EXAMPLES}`;
+  `${claimCheckersIntro}\n\nSee [Lean 4 Integration](/docs/lean) for external proofs, counterproofs, and Mathlib/Physlib reuse.\n\n${compareAndDiag}\n\n${checkerExamples(readPlumbFile)}`;
 
 const leanBody =
   leanRaw
@@ -436,9 +478,9 @@ const leanBody =
     .replace(
       /^Plumb tries the project's declared Lean 4 toolchain/m,
       "## Toolchains, kernel replay & verdicts\n\nPlumb tries the project's declared Lean 4 toolchain",
-    ) + `\n\n${LEAN_EXAMPLES}`;
+    ) + `\n\n${leanExamples(readPlumbFile)}`;
 
-const fitsAndSolversBody = `${fitsAndSolversRaw}\n\n${FITS_AND_SOLVERS_EXAMPLES}`;
+const fitsAndSolversBody = `${fitsAndSolversRaw}\n\n${fitsAndSolversExamples(readPlumbFile, main)}`;
 
 // For std-reference.md, keep the worked examples cleanly (the interactive domain browser
 // on /docs/std-reference replaces the giant raw 199-row table).
@@ -457,10 +499,12 @@ const stdWorkedAfterIndex = sliceBetween(
 );
 const stdBody = `${stdWorkedBeforeIndex}\n\n${stdWorkedAfterIndex}`;
 
-const editorsBody = stripLeadingH1(rawEditors).replace(
-  /\]\(vscode\/\)/g,
-  `](${REPO_URL}/tree/main/editors/vscode)`,
-);
+const editorSetup = main
+  ? `For the Study view and the syntax in this guide, build the extension from [the same checkout](${REPO_URL}/tree/${GIT_REF}/editors/vscode). In \`editors/vscode\` run \`npm ci\` and \`npm run package\`. In VS Code, choose **Extensions: Install from VSIX** and select the generated file. Set \`plumb.path\` to the absolute path of the [source build](02-quickstart.md#install).\n\n`
+  : '';
+const editorsBody = editorSetup + stripLeadingH1(rawEditors)
+  .replace(/\]\(vscode\/README\.md\)/g, `](${REPO_URL}/blob/main/editors/vscode/README.md)`)
+  .replace(/\]\(vscode\/\)/g, `](${REPO_URL}/tree/main/editors/vscode)`);
 
 const PAGES = [
   {
@@ -631,6 +675,8 @@ const FILE_TO_SLUG = new Map([
 ]);
 
 const ANCHOR_REDIRECTS = new Map([
+  ['03-language.md#record-an-external-reduction', 'data-artifacts#record-an-external-reduction'],
+  ['03-language.md#run-a-named-experiment', 'declarations#run-a-named-experiment'],
   ['03-language.md#strict-json-schemas-for-data-artifacts', 'data-artifacts#strict-json-schemas-for-data-artifacts'],
   ['03-language.md#scopes-and-audit-policies', 'declarations#scopes-and-audit-policies'],
   ['07-checkers-and-diagnostics.md#check-a-proof-with-lean-4', 'lean'],
@@ -638,12 +684,14 @@ const ANCHOR_REDIRECTS = new Map([
 ]);
 
 function docWebPath(slug) {
-  const prefix = DOC_VERSION === 'latest' ? '/docs' : `/docs/${DOC_VERSION}`;
-  return slug === 'quickstart' ? prefix : `${prefix}/${slug}`;
+  return slug === 'quickstart' ? docsPath : `${docsPath}/${slug}`;
 }
 
 function rewriteGuideLinks(md) {
-  return md
+  return pinned(md)
+    .replace(/\]\(#expressions-built-in-functions--control-forms\)/g, '](/docs/language#expressions-built-in-functions--control-forms)')
+    .replace(/\]\(#a-long-lived-checker-for-agents-plumb-serve\)/g, '](/docs/verdicts-and-receipts#a-long-lived-checker-for-agents-plumb-serve)')
+    .replace(/\]\(\/docs\//g, `](${docsPath}/`)
     .replace(/\]\((?:\.\/|guide\/)?(0[1-8]-[a-z0-9-]+\.md)(#[^)]+)?\)/g, (_, file, hash = '') => {
       const redirected = ANCHOR_REDIRECTS.get(`${file}${hash}`);
       if (redirected) {
@@ -655,9 +703,9 @@ function rewriteGuideLinks(md) {
     })
     .replace(/\]\((?:\.\/|guide\/)?SUMMARY\.md\)/g, `](${docWebPath('quickstart')})`)
     .replace(/\]\(\.\.\/editors\/README\.md\)/g, `](${docWebPath('editors')})`)
-    .replace(/\]\(\.\.\/examples\/([^)]+)\)/g, `](${REPO_URL}/blob/main/examples/$1)`)
-    .replace(/\]\(\.\.\/schemas\/([^)]+)\)/g, `](${REPO_URL}/tree/main/schemas/$1)`)
-    .replace(/\]\(\.\.\/llms\.txt\)/g, '](/llms.txt)')
+    .replace(/\]\(\.\.\/examples\/([^)]+)\)/g, `](${REPO_URL}/blob/${GIT_REF}/examples/$1)`)
+    .replace(/\]\(\.\.\/schemas\/([^)]+)\)/g, `](${REPO_URL}/tree/${GIT_REF}/schemas/$1)`)
+    .replace(/\]\(\.\.\/llms\.txt\)/g, `](${assetBase}/llms.txt)`)
     .replace(/\]\(\.\.\/README\.md\)/g, '](/)');
 }
 
@@ -685,7 +733,7 @@ function stripMarkdownForSearch(md) {
 const syntaxDir = path.join(SITE_ROOT, 'src', 'syntax');
 ensureDir(syntaxDir);
 fs.writeFileSync(
-  path.join(syntaxDir, 'plumb.tmLanguage.json'),
+  path.join(syntaxDir, main ? 'main.tmLanguage.json' : 'plumb.tmLanguage.json'),
   readPlumbFile('editors/vscode/syntaxes/plumb.tmLanguage.json'),
   'utf8',
 );
@@ -695,11 +743,11 @@ fs.copyFileSync(brandIcon, path.join(publicDir, 'favicon.svg'));
 fs.copyFileSync(brandFavicon, path.join(publicDir, 'favicon.ico'));
 
 // 3. Write structured std catalog JSON (used by the interactive /docs/std-reference browser)
-if (DOC_VERSION === 'latest') {
+{
   const dataDir = path.join(SITE_ROOT, 'src', 'data');
   ensureDir(dataDir);
   fs.writeFileSync(
-    path.join(dataDir, 'std-catalog.json'),
+    path.join(dataDir, main ? 'std-main.json' : 'std-catalog.json'),
     JSON.stringify(stdCatalog, null, 2) + '\n',
     'utf8',
   );
@@ -738,7 +786,6 @@ for (const page of PAGES) {
 
   fs.writeFileSync(path.join(docsOutDir, `${page.slug}.md`), frontmatter + rewritten, 'utf8');
 
-  if (DOC_VERSION !== 'latest') continue;
 
   const pageHref = docWebPath(page.slug);
   searchEntries.push({
@@ -755,7 +802,7 @@ for (const page of PAGES) {
     const match = allHeadings[i];
     const depth = match[1].length;
     const plain = headingPlainText(match[2]);
-    const id = slugger.slug(plain);
+    const id = slugger.slug(plain).replace(/-+$/, '');
     if (depth !== 2 && depth !== 3) continue;
     const start = match.index + match[0].length;
     const nextPeer = allHeadings.slice(i + 1).find((m) => m[1].length <= depth);
@@ -772,13 +819,13 @@ for (const page of PAGES) {
 }
 
 // Index every std/ domain and module in global docs search so `/` jumps straight to any module
-if (DOC_VERSION === 'latest') {
+{
   for (const domain of stdCatalog.domains) {
     searchEntries.push({
       title: domain.name,
       chapter: 'Standard Library',
       section: 'Standard Library',
-      href: `/docs/std/${domain.id}`,
+      href: `${docsPath}/std/${domain.id}`,
       snippet: `${domain.namespace} ${domain.blurb}`.slice(0, 400),
     });
     for (const mod of domain.modules) {
@@ -787,16 +834,16 @@ if (DOC_VERSION === 'latest') {
         title: mod.module,
         chapter: domain.shortName,
         section: `Standard Library · ${domain.shortName}`,
-        href: `/docs/std/${domain.id}#${modAnchor}`,
+        href: `${docsPath}/std/${domain.id}#${modAnchor}`,
         snippet: `${mod.subgroup} ${mod.description} ${mod.scopes.join(' ')}`.slice(0, 400),
       });
     }
   }
 }
 
-// 5. Sync llms.txt & generate llms-full.txt + search index (latest only)
-if (DOC_VERSION === 'latest') {
-  const exampleDir = path.join(publicDir, 'examples');
+// 5. Sync examples and the two agent entry points for this edition.
+{
+  const exampleDir = path.join(editionDir, 'examples');
   ensureDir(exampleDir);
   for (const source of [
     'examples/cosmology/hubble_tension.plumb',
@@ -807,40 +854,50 @@ if (DOC_VERSION === 'latest') {
     fs.writeFileSync(path.join(exampleDir, path.basename(source)), readPlumbFile(source));
   }
 
-  const rawLlms = readPlumbFile('llms.txt');
+  const rawLlms = pinned(readPlumbFile('llms.txt'));
   const webLlmsBody = rawLlms
     .replace(/\]\((?:\.\/|guide\/)?(0[1-8]-[a-z0-9-]+\.md)(#[^)]+)?\)/g, (_, file, hash = '') => {
       const redirected = ANCHOR_REDIRECTS.get(`${file}${hash}`);
       if (redirected) {
         const [targetSlug, targetHash] = redirected.split('#');
-        return `](${SITE_URL}/docs/${targetSlug}.md${targetHash ? `#${targetHash}` : ''})`;
+        return `](${SITE_URL}${docsPath}/${targetSlug}.md${targetHash ? `#${targetHash}` : ''})`;
       }
       const slug = FILE_TO_SLUG.get(file);
-      return slug ? `](${SITE_URL}/docs/${slug}.md${hash})` : `](${file}${hash})`;
+      return slug ? `](${SITE_URL}${docsPath}/${slug}.md${hash})` : `](${file}${hash})`;
     })
-    .replace(/\]\((?:\.\/|guide\/)?SUMMARY\.md\)/g, `](${SITE_URL}/docs)`)
-    .replace(/\]\(editors\/README\.md\)/g, `](${SITE_URL}/docs/editors.md)`)
-    .replace(/\]\(schemas\/([^)]+)\)/g, `](${REPO_URL}/tree/main/schemas/$1)`)
-    .replace(/\]\(\.\.\/llms\.txt\)/g, `](${SITE_URL}/llms.txt)`)
+    .replace(/\]\((?:\.\/|guide\/)?SUMMARY\.md\)/g, `](${SITE_URL}${docsPath})`)
+    .replace(/\]\(editors\/README\.md\)/g, `](${SITE_URL}${docsPath}/editors.md)`)
+    .replace(/\]\(schemas\/([^)]+)\)/g, `](${REPO_URL}/tree/${GIT_REF}/schemas/$1)`)
+    .replace(/\]\(\.\.\/llms\.txt\)/g, `](${SITE_URL}${assetBase}/llms.txt)`)
     .replace(/\]\(\.\.\/README\.md\)/g, `](${SITE_URL}/)`)
-    .replace(/^## Guide$/m, '## Guide (Raw Markdown at `/docs/<slug>.md`)');
+    .replace(/^## Guide$/m, `## Guide (Raw Markdown at \`${docsPath}/<slug>.md\`)`);
 
   const extraPages = [
-    `- [Declarations](${SITE_URL}/docs/declarations.md) — Conventions, assumptions, roles, measurements, theories, rules, claims, comparisons, and scopes.`,
-    `- [Data artifacts](${SITE_URL}/docs/data-artifacts.md) — CSV, JSON, and FITS data files, finite folds, and inline tables.`,
-    `- [Lean 4 integration](${SITE_URL}/docs/lean.md) — Proofs, counterproofs, lowering targets, and Lake/Mathlib reuse.`,
-    `- [Linear fits and solvers](${SITE_URL}/docs/fits-and-solvers.md) — Projected GLS fits, emitted factors, CLASS, CAMB, and Python parity examples.`,
-    `- [CLI reference](${SITE_URL}/docs/cli.md) — Full command table and exit codes.`,
-    `- [Editor and LSP setup](${SITE_URL}/docs/editors.md) — VS Code, Neovim, Helix, and Zed configuration.`,
+    `- [Declarations](${SITE_URL}${docsPath}/declarations.md) — Conventions, assumptions, roles, measurements, theories, rules, claims, comparisons, and scopes.`,
+    `- [Data artifacts](${SITE_URL}${docsPath}/data-artifacts.md) — CSV, JSON, and FITS data files, finite folds, and inline tables.`,
+    `- [Lean 4 integration](${SITE_URL}${docsPath}/lean.md) — Proofs, counterproofs, lowering targets, and Lake/Mathlib reuse.`,
+    `- [Linear fits and solvers](${SITE_URL}${docsPath}/fits-and-solvers.md) — Projected GLS fits, emitted factors, CLASS, CAMB, and Python parity examples.`,
+    `- [CLI reference](${SITE_URL}${docsPath}/cli.md) — Full command table and exit codes.`,
+    `- [Editor and LSP setup](${SITE_URL}${docsPath}/editors.md) — VS Code, Neovim, Helix, and Zed configuration.`,
   ].join('\n');
 
+  const install = main ? [
+    `- Install a separate copy with \`cargo install --locked --git ${REPO_URL}.git --rev ${GIT_REF} --root "$HOME/.plumb-main" plumb\`. Use the resulting \`.plumb-main/bin/plumb\` for every command below.`,
+    `- Using a release installer? See ${SITE_URL}/llms.txt and run \`plumb doc quickstart\`.`,
+  ] : [
+    `- For the main branch and its new syntax see ${SITE_URL}/docs/main/llms.txt.`,
+  ];
   const agentMeta = [
     '',
+    `- This guide matches Plumb ${editionName}.`,
+    ...install,
     `- Website: ${SITE_URL}`,
-    `- Full single-file guide: ${SITE_URL}/llms-full.txt`,
-    `- Install (macOS / Linux): \`curl -LsSf ${SITE_URL}/install.sh | sh\` or \`brew install plumblang/tap/plumb\``,
-    `- Install (Windows): \`irm ${SITE_URL}/install.ps1 | iex\` or \`scoop bucket add plumblang https://github.com/plumblang/scoop-bucket && scoop install plumblang/plumb\``,
-    `- Install (npm): \`npm install -g plumb-lang\` (\`npx plumb-lang\`)`,
+    `- Full single-file guide: ${SITE_URL}${assetBase}/llms-full.txt`,
+    ...(!main ? [
+      `- Install (macOS / Linux): \`curl -LsSf ${SITE_URL}/install.sh | sh\` or \`brew install plumblang/tap/plumb\``,
+      `- Install (Windows): \`irm ${SITE_URL}/install.ps1 | iex\` or \`scoop bucket add plumblang https://github.com/plumblang/scoop-bucket && scoop install plumblang/plumb\``,
+      `- Install (npm): \`npm install -g plumb-lang\` (\`npx plumb-lang\`)`,
+    ] : []),
     `- Repository & Releases: ${REPO_URL}`,
   ].join('\n');
 
@@ -849,18 +906,19 @@ if (DOC_VERSION === 'latest') {
     `\n\n### Additional Reference Pages\n\n${extraPages}\n`;
 
   const llmsFullChunks = [
-    ...GUIDE_FILES.map((file) => rawGuide[file].trim()),
-    rawEditors.trim(),
+    `# Plumb ${editionName}\n\n${SITE_URL}${assetBase}/llms.txt`,
+    ...GUIDE_FILES.map((file) => rewriteGuideLinks(rawGuide[file]).trim()),
+    rewriteGuideLinks(editorsBody).trim(),
   ];
 
-  fs.writeFileSync(path.join(publicDir, 'llms.txt'), webLlms, 'utf8');
+  fs.writeFileSync(path.join(editionDir, 'llms.txt'), webLlms, 'utf8');
   fs.writeFileSync(
-    path.join(publicDir, 'llms-full.txt'),
-    llmsFullChunks.join('\n\n---\n\n') + '\n',
+    path.join(editionDir, 'llms-full.txt'),
+    llmsFullChunks.join('\n\n---\n\n').replaceAll('](/', `](${SITE_URL}/`) + '\n',
     'utf8',
   );
   fs.writeFileSync(
-    path.join(publicDir, 'docs-search.json'),
+    path.join(editionDir, 'docs-search.json'),
     JSON.stringify(searchEntries, null, 2),
     'utf8',
   );

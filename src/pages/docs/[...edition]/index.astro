@@ -1,0 +1,86 @@
+---
+import { render } from 'astro:content';
+import { docSlug, guides } from '../../../config/docs';
+import DocsLayout from '../../../layouts/DocsLayout.astro';
+import QuickInstall from '../../../components/QuickInstall.astro';
+import Arrow from '../../../components/Arrow.astro';
+
+import CodeFrame from '../../../components/CodeFrame.astro';
+import { SITE } from '../../../config/site';
+
+export async function getStaticPaths() {
+  return (await guides()).map(({ params, version, docs }) => ({
+    params, props: { version, docs },
+  }));
+}
+
+const { docs, version } = Astro.props;
+const main = version === 'main';
+const entry = docs.find((d) => docSlug(d.id) === 'quickstart')!;
+const build = `git clone ${SITE.project.githubUrl}.git
+cd plumb
+git checkout --detach ${SITE.sourceCommit}
+cargo install --locked --path . --root "$HOME/.plumb-main"`;
+const next = docs[1];
+const { Content, headings } = await render(entry);
+const allHeadings = [{ depth: 2, slug: 'install', text: 'Install' }, ...headings];
+---
+
+<DocsLayout
+  title="Quickstart"
+  description={entry.data.description}
+  section={entry.data.section}
+  currentSlug={docSlug(entry.id)}
+  version={version}
+  docs={docs}
+  headings={allHeadings}
+  next={next}
+>
+  <h2 id="install">Install</h2>
+  {main ? (
+    <>
+      <p>
+        This guide uses the <a href={`${SITE.project.githubUrl}/tree/${SITE.sourceCommit}`}>
+          source build at <code>{SITE.sourceCommit.slice(0, 8)}</code></a>.
+        The release installers follow the <a href="/docs">{SITE.version} guide</a>.
+        With Git and a <a href="https://rustup.rs">Rust toolchain</a>, build a separate copy.
+      </p>
+      <CodeFrame code={build} lang="sh" />
+      <p>
+        In a fresh terminal session, put this copy first on your path. On macOS or Linux, run
+        <code>export PATH="$HOME/.plumb-main/bin:$PATH"</code>.
+        In PowerShell, use <code>$env:Path = "$HOME/.plumb-main/bin;$env:Path"</code>.
+      </p>
+      <p>
+        Both builds report <code>{SITE.version}</code>. Run <code>plumb doc quickstart</code> and check
+        for <code>param v</code> in the speed example. Start a new study outside the checkout
+        or follow the steps for <a href="#updating-an-existing-study">updating an existing study</a>.
+      </p>
+    </>
+  ) : (
+    <div class="qs-install">
+      <QuickInstall />
+      <a class="text-link qs-more" href="/download">All install options <Arrow /></a>
+      <p class="qs-branch">
+        Building from source? The <a href="/docs/main">main guide</a> covers explicit parameters,
+        theory overrides and offline receipt replay.
+      </p>
+    </div>
+  )}
+  <Content />
+</DocsLayout>
+
+<style>
+  .qs-install {
+    margin: 0 0 28px;
+  }
+
+  .qs-branch {
+    font-size: 15px;
+  }
+
+  .qs-more {
+    margin-top: 12px;
+    font-size: 14px;
+  }
+</style>

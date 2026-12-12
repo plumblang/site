@@ -8,7 +8,9 @@ interface Props {
 }
 
 const { active = 'home', frame } = Astro.props;
-const library = Astro.url.pathname.startsWith('/docs/std');
+const source = /^\/docs\/main(?:\/|$)/.test(Astro.url.pathname);
+const docs = source ? '/docs/main' : '/docs';
+const library = Astro.url.pathname.startsWith(`${docs}/std`);
 ---
 
 <header class="site-header">
@@ -17,12 +19,14 @@ const library = Astro.url.pathname.startsWith('/docs/std');
       <img src="/brand/plumb-wordmark-light.svg" alt="Plumb" class="wordmark logo-light" width="105" height="28" />
       <img src="/brand/plumb-wordmark-dark.svg" alt="Plumb" class="wordmark logo-dark" width="105" height="28" />
     </a>
-    <a class="release" href={SITE.project.latestReleaseUrl} aria-label={`Plumb ${SITE.releaseTag} release notes`}>{SITE.releaseTag}</a>
+    {source
+      ? <a class="release" href={`${SITE.project.githubUrl}/tree/${SITE.sourceCommit}`} aria-label="View this source build on GitHub">main</a>
+      : <a class="release" href={SITE.project.latestReleaseUrl} aria-label={`Plumb ${SITE.releaseTag} release notes`}>{SITE.releaseTag}</a>}
 
     <nav id="primary" aria-label="Primary">
-      <a href="/docs" aria-current={active === 'docs' && !library ? 'page' : undefined}>Docs</a>
+      <a href={docs} aria-current={active === 'docs' && !library ? 'page' : undefined}>Docs</a>
       <a href="/#examples">Examples</a>
-      <a href="/docs/std-reference" aria-current={library ? 'page' : undefined}>Standard library</a>
+      <a href={`${docs}/std-reference`} aria-current={library ? 'page' : undefined}>Standard library</a>
       <a href="/download" aria-current={active === 'download' ? 'page' : undefined}>Download</a>
       <a class="github" href={SITE.project.githubUrl} target="_blank" rel="noopener noreferrer">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">

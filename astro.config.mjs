@@ -1,8 +1,19 @@
 import { defineConfig, passthroughImageService } from 'astro/config';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
-import { plumbLanguage } from './src/syntax/plumb-lang.ts';
+import { plumbLanguage, plumbMainLanguage } from './src/syntax/plumb-lang.ts';
 import { plumbInkDark, plumbInkLight } from './src/syntax/shiki-themes.ts';
+
+function remarkGuideGrammar() {
+  return (tree, file) => {
+    if (file.data.astro?.frontmatter?.version !== 'main') return;
+    const visit = (node) => {
+      if (node.type === 'code' && node.lang === 'plumb') node.lang = 'plumb-main';
+      for (const child of node.children ?? []) visit(child);
+    };
+    visit(tree);
+  };
+}
 
 function remarkPlainHeadings() {
   const strip = (node) => {
@@ -40,10 +51,10 @@ export default defineConfig({
     service: passthroughImageService(),
   },
   markdown: {
-    remarkPlugins: [remarkMath, remarkPlainHeadings],
+    remarkPlugins: [remarkMath, remarkPlainHeadings, remarkGuideGrammar],
     rehypePlugins: [rehypeKatex, rehypeShortCodeNoWrap],
     shikiConfig: {
-      langs: [plumbLanguage, 'sh', 'bash', 'json', 'toml', 'markdown', 'plaintext', 'lean', 'csv', 'lua', 'python'],
+      langs: [plumbLanguage, plumbMainLanguage, 'sh', 'bash', 'json', 'toml', 'markdown', 'plaintext', 'lean', 'csv', 'lua', 'python'],
       themes: {
         light: plumbInkLight,
         dark: plumbInkDark,

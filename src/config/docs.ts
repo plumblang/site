@@ -1,13 +1,11 @@
+import { getCollection } from 'astro:content';
+import { SITE } from './site';
+import releaseCatalog from '../data/std-catalog.json';
+import sourceCatalog from '../data/std-main.json';
+
 export interface DocSection {
   key: string;
   label: string;
-}
-
-export interface DocVersion {
-  id: string;
-  label: string;
-  prefix: string;
-  latest?: boolean;
 }
 
 export const DOC_SECTIONS: readonly DocSection[] = [
@@ -18,26 +16,44 @@ export const DOC_SECTIONS: readonly DocSection[] = [
   { key: 'Standard Library', label: 'Standard Library' },
 ] as const;
 
-// Version registry for future frozen releases (e.g. 0.1, 0.2).
-// Keep `archived` empty until 0.1 ships so there is no version-switcher chrome for a single version.
-export const DOCS_VERSIONS: {
-  current: DocVersion;
-  archived: readonly DocVersion[];
-} = {
-  current: {
-    id: 'latest',
-    label: 'Latest',
+export const editions = {
+  latest: {
+    label: SITE.version,
     prefix: '/docs',
-    latest: true,
+    ref: SITE.releaseTag,
+    catalog: releaseCatalog,
+    assets: '',
   },
-  archived: [],
-};
+  main: {
+    label: 'main',
+    prefix: '/docs/main',
+    ref: SITE.sourceCommit,
+    catalog: sourceCatalog,
+    assets: '/docs/main',
+  },
+} as const;
 
-export function docHref(slug: string, version: string = 'latest'): string {
-  const cleanSlug = slug.replace(/^[^/]+\//, '');
-  const base =
-    version === 'latest'
-      ? DOCS_VERSIONS.current.prefix
-      : DOCS_VERSIONS.archived.find((v) => v.id === version)?.prefix ?? `/docs/${version}`;
-  return cleanSlug === 'quickstart' ? base : `${base}/${cleanSlug}`;
+export type Edition = keyof typeof editions;
+export const editionIds = Object.keys(editions) as Edition[];
+
+export function docSlug(id: string) {
+  return id.replace(/^main\//, '');
+}
+
+export function docHref(id: string, version: Edition) {
+  const slug = docSlug(id);
+  const base = editions[version].prefix;
+  return slug === 'quickstart' ? base : `${base}/${slug}`;
+}
+
+export async function guides() {
+  const all = await getCollection('docs');
+  return editionIds.map((version) => {
+    const docs = all.filter((d) => d.data.version === version)
+      .sort((a, b) => a.data.order - b.data.order);
+    return {
+      version, docs, ...editions[version],
+      params: { edition: version === 'main' ? 'main' : undefined },
+    };
+  });
 }

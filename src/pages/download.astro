@@ -103,6 +103,7 @@ const PLATFORMS: PlatformConfig[] = [
 
 const BUILD = `git clone ${SITE.project.githubUrl}
 cd plumb
+git checkout --detach ${tag}
 cargo install --locked --path .`;
 ---
 
@@ -214,6 +215,9 @@ cargo install --locked --path .`;
             Requires a <a href="https://rustup.rs" target="_blank" rel="noopener noreferrer">Rust toolchain</a>.
           </p>
           <CodeFrame code={BUILD} lang="sh" />
+          <p class="note">
+            For the new syntax and tools, follow the <a href="/docs/main#install">main build instructions</a>.
+          </p>
         </div>
       </div>
     ))}

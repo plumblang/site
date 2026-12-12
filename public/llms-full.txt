@@ -1,3 +1,9 @@
+# Plumb release 0.3.0
+
+https://plumb-lang.sh/llms.txt
+
+---
+
 # 1. What Plumb Checks
 
 Plumb checks whether a theory's predictions agree with measurements under stated
@@ -40,7 +46,7 @@ external fitter, then `plumb audit --witness` to check a proposed point.
 Ordinary checks read your current files. Use `plumb.lock` with `--locked`
 to pin a study for archival or CI. A workspace scope used as an audit
 referee must already be locked, including when the audit runs inside
-`plumb check`. See the [quickstart](02-quickstart.md) for examples.
+`plumb check`. See the [quickstart](https://plumb-lang.sh/docs) for examples.
 
 ## Read the guide offline
 
@@ -160,7 +166,7 @@ plumb check analysis.plumb
 Plumb reports `compared` with $\chi^2 = 0.5$. The Axes file lists the rows in
 CSV order and gives each a role, unit and trial number. For your own data,
 match the row IDs and declare the uncertainty. Use a covariance matrix for
-correlated errors. [Data artifact formats](03-language.md#strict-json-schemas-for-data-artifacts)
+correlated errors. [Data artifact formats](https://plumb-lang.sh/docs/data-artifacts#strict-json-schemas-for-data-artifacts)
 
 ## Plug in your existing Lean 4 proof in 60 seconds
 
@@ -225,7 +231,7 @@ fall back to another installed Lean 4 toolchain. A verified proof gives
 `conditional_result`. Add `--out runs/balance` to save the actual
 `toolchain`, the `declared_toolchain` and `lake_packages` when available,
 and the proof inputs and axioms. Run `plumb doctor --lean` to check setup.
-See [Lean proof checks](07-checkers-and-diagnostics.md#check-a-proof-with-lean-4)
+See [Lean proof checks](https://plumb-lang.sh/docs/lean)
 for supported statements and results.
 
 ## Everyday workflow
@@ -409,15 +415,15 @@ assumptions StatisticalModel {
 
 Use `assumptions <Kind> { ... }` to group assumptions of one kind. Each entry keeps its full name and can carry a short description.
 
-A `MathematicalPremise` or `NumericalApproximation` can state the proposition it assumes with `states <proposition>`. A passing claim of the same proposition discharges it: write `discharges <premise>` on the claim, in the premise's module or in a module that imports it (see [Build a derivation tower across files](05-composition-and-ladders.md#build-a-derivation-tower-across-files)). A claim that discharges one premise can leave out its proposition, `claim <name> discharges <premise>`, and then proves exactly what the premise states. Write `claim <name>: <proposition> discharges <premise>, ...` to discharge several premises with one proof or to keep the proposition next to the proof. The `discharges` clause can stand anywhere among the claim's other clauses before `by`. Each premise has one discharging claim. Until the claim passes, the premise stays an open assumption.
+A `MathematicalPremise` or `NumericalApproximation` can state the proposition it assumes with `states <proposition>`. A passing claim of the same proposition discharges it: write `discharges <premise>` on the claim, in the premise's module or in a module that imports it (see [Build a derivation tower across files](https://plumb-lang.sh/docs/composition-and-ladders#build-a-derivation-tower-across-files)). A claim that discharges one premise can leave out its proposition, `claim <name> discharges <premise>`, and then proves exactly what the premise states. Write `claim <name>: <proposition> discharges <premise>, ...` to discharge several premises with one proof or to keep the proposition next to the proof. The `discharges` clause can stand anywhere among the claim's other clauses before `by`. Each premise has one discharging claim. Until the claim passes, the premise stays an open assumption.
 
-Use `NumericalApproximation` for the error of a numerical method and `RegimeApproximation` for the physical limit a calculation assumes. Both behave the same in checks and audits. `plumb axioms` lists them separately from postulates and the empirical floor so you can see which approximations remain to be proved (see [What a result rests on](06-verdicts-and-receipts.md#what-a-result-rests-on-plumb-axioms)).
+Use `NumericalApproximation` for the error of a numerical method and `RegimeApproximation` for the physical limit a calculation assumes. Both behave the same in checks and audits. `plumb axioms` lists them separately from postulates and the empirical floor so you can see which approximations remain to be proved (see [What a result rests on](https://plumb-lang.sh/docs/verdicts-and-receipts#what-a-result-rests-on-plumb-axioms)).
 
 ### `artifact` — External Raw Data Files
 
 Give each external file a path relative to the project folder. Use `Axes` to
 name the rows, `CSV` or `Table` for values, and `CSV` or `Matrix` for
-covariance. Start with the [three-file CSV example](02-quickstart.md#check-your-first-dataset-in-60-seconds).
+covariance. Start with the [three-file CSV example](https://plumb-lang.sh/docs#check-your-first-dataset-in-60-seconds).
 
 ```plumb
 artifact my_axes  : Axes   from "data/my.axes.json"   rows 3
@@ -680,7 +686,7 @@ Key stage notes:
   - `select model coordinate curve["rest_energy"] == wimp.rest_energy` selects the tabulated row at the compared theory's predicted rest energy.
   - `select truncate observed <pred>` — non-ignorable outcome selection (e.g., `select truncate observed x < 24.5 mag`, where `x` is the implicit variable denoting the current observed value at that stage, or a table column like `my_table["m_B"] < 24.5 mag`).
 - **Stage order:** `transform`, `bounded`, and `select` are applied in declared order (for example, placing `transform x => x - 0.012 mag` before vs after `select truncate observed x < 24.5 mag` changes which rows survive, and a `transform` after a `bounded` stage scales that systematic!). `noise` and `shared` Gaussian nuisances commute in the pooled covariance.
-- `supersedes <observation> when not <assumptions>` marks a deeper-tier `measurement` or `inference` that replaces a compressed summary when an audited candidate does not satisfy one of the listed assumptions. Each listed assumption must appear in the summary's `conditioned on ... requires` clause, and neither side may be a `prediction` (`P0323`). On a scope block, `when <routed observations> accept chi2 <= <number>` sets the cut for the complete replacement group. For tier routing under audit, see [Verdicts & Receipts](06-verdicts-and-receipts.md).
+- `supersedes <observation> when not <assumptions>` marks a deeper-tier `measurement` or `inference` that replaces a compressed summary when an audited candidate does not satisfy one of the listed assumptions. Each listed assumption must appear in the summary's `conditioned on ... requires` clause, and neither side may be a `prediction` (`P0323`). On a scope block, `when <routed observations> accept chi2 <= <number>` sets the cut for the complete replacement group. For tier routing under audit, see [Verdicts & Receipts](https://plumb-lang.sh/docs/verdicts-and-receipts).
 - `derived from benchmark.common` names an opaque data source. Reusing the same tag across observations blocks an independence assumption. Reusing it across a model and its observation blocks circular calibration.
 - Use `CSV layout table` with a header and one axis. The optional `labels "id"` and `objects "object_id"` pins check row identities against the manifest. Use comma (default) or space as the delimiter. Fields may be double-quoted. Inside quotes, delimiters are literal and `""` represents one quote. Each record occupies one line. `layout matrix` reads numeric rows, and `layout count_prefixed` reads the dimension followed by its square in entries. Declare matrix axes in order. A square CSV covariance can name its common axis once. Nonzero decimal covariance entries must fit the normal binary64 range.
 - A `FITS` artifact reads a finite binary32 or binary64 primary image, a fixed-width `BINTABLE`, or a losslessly tiled image. Use `hdu 2` for the first extension or `hdu "EXTNAME"` to select by extension name. The default is the primary image if populated, or the sole extension if the primary is empty. A binary table has one axis, scalar numeric columns (`B`, `I`, `J`, `K`, `E`, or `D`) and fixed-width ASCII columns. Use `labels` and `objects` to verify identities. To fold over a FITS or CSV table, declare one unit per numeric data column in header order, omitting columns pinned as labels or objects, as in `FITS[mag, Dimensionless]`. Use `axes A` for an image vector and `axes A, A` for a square covariance. Tiled images support `NOCOMPRESS`, `GZIP_1`, `GZIP_2`, and integer `RICE_1`. FITS image axes follow row-major data order.
@@ -767,7 +773,7 @@ claim negative_multipole: window_sum(triangular, -1, 1) == 0
 Supported expression forms:
 - Arithmetic: `+`, `-`, `*`, `/`, `^`, unary `-`
 - Comparisons & logic: `==`, `!=`, `<`, `<=`, `>`, `>=`, `and`, `or`, `not`
-- Built-in constants & math: `pi`, `inf`, `ones` and the functions in [Expressions, Built-In Functions & Control Forms](#expressions-built-in-functions--control-forms)
+- Built-in constants & math: `pi`, `inf`, `ones` and the functions in [Expressions, Built-In Functions & Control Forms](https://plumb-lang.sh/docs/language#expressions-built-in-functions--control-forms)
 - Indexing: `my_table["col_name"]`
 - Binders & aggregations: `integral(u in range(a, b), body)`, `sum(row in my_table, body)`, `prod(...)`, `let x = e1 in e2`, `if cond then e1 else e2`
 
@@ -1009,7 +1015,7 @@ claim rvm_expansion_positive: forall z in [0, 2], forall om in [0.2, 0.4], foral
 
 Claims can also test theory-condition correspondence (`T supports cond(...)` / `T conflicts cond(...)`), supply explicit `witness x = ...`, and declare `assuming ...`.
 
-An `ode` proposition states that closed-form surrogates track the solution of an initial value problem within a residual and an error bound. Check it `by ode_residual` (see [Certify an ODE surrogate](07-checkers-and-diagnostics.md#certify-an-ode-surrogate)):
+An `ode` proposition states that closed-form surrogates track the solution of an initial value problem within a residual and an error bound. Check it `by ode_residual` (see [Certify an ODE surrogate](https://plumb-lang.sh/docs/checkers-and-diagnostics#certify-an-ode-surrogate)):
 
 ```plumb
 -- Taylor polynomials of sin t and cos t for x' = v, v' = -x.
@@ -1792,7 +1798,7 @@ An audit tests the candidate's predictions over its declared parameter
 ranges against a scope's observations and budgets. Use `accept chi2 <= alpha`
 to derive a block's χ² cutoff from the scope's significance level and the
 number of selected Gaussian rows. A numeric cut sets a fixed budget.
-See [Scopes and audit policies](03-language.md#scopes-and-audit-policies).
+See [Scopes and audit policies](https://plumb-lang.sh/docs/declarations#scopes-and-audit-policies).
 To use a conditioned observation, the comparison must establish its
 required premises. These can come from the trusted theory, an explicitly
 allowed candidate premise, a verified library claim, or a prediction or rule
@@ -2055,8 +2061,8 @@ Use `--json` for machine-readable CLI output. On `plumb check --json`, `plumb au
 | `plumb cache clean [--all]` | Clear cached certificates, scope packs, checked module results, and audit results (add `--all` to also clear cached Lean proof builds). |
 | `plumb doctor [--lean]` | Show Plumb’s version. Use `--lean` for backend and cache diagnostics. The JSON report includes those diagnostics with either spelling. |
 | `plumb doc [topic \| module \| --all \| --search <q> \| --llms]` | Read or search the guide and print standard library modules. `plumb doc units` lists every unit with its std.core scale and authority. |
-| `plumb lsp` | Start the editor language server over standard input and output. See the [editor setup](../editors/README.md). |
-| `plumb serve` | Answer `check`, `audit`, `goals`, `axioms` and `show` requests as JSON lines over standard input and output, keeping checked modules warm between requests. See [above](#a-long-lived-checker-for-agents-plumb-serve). |
+| `plumb lsp` | Start the editor language server over standard input and output. See the [editor setup](https://plumb-lang.sh/docs/editors). |
+| `plumb serve` | Answer `check`, `audit`, `goals`, `axioms` and `show` requests as JSON lines over standard input and output, keeping checked modules warm between requests. See [above](https://plumb-lang.sh/docs/verdicts-and-receipts#a-long-lived-checker-for-agents-plumb-serve). |
 
 Use `plumb show <scope>` for a scope's observations and budgets.
 `plumb doc <name>` prints the module when that name also identifies a module.
@@ -2121,9 +2127,9 @@ With a positive defect, the factor's mean describes the affine approximation.
 
 In a quantified `interval_enclosure` or `certified_quadrature` claim, Plumb splits the parameter box into cells and each cell must satisfy the comparison. A certified violation on a cell gives a conflict. If the search reaches its limit of 1,024 cells, or 16,384 quadrature panels, before Plumb decides the whole box, the claim returns `unresolved work_limit`. A cell that remains undecided after 40 bisections returns `unresolved bound_too_loose`. Use an explicit error inequality to check the accuracy of a quadrature result over a box.
 
-With `interval_enclosure`, an outer `forall` over a table can give each row its own interval bounds. The row boxes share the cell budget. A conflict names the failing case in enumeration order, starting at one. The [CPL distance example](../examples/cosmology/cpl_gl8_bernstein.plumb) uses this form to tile a Bernstein ellipse and bound the error of the eight-point Gauss–Legendre rule.
+With `interval_enclosure`, an outer `forall` over a table can give each row its own interval bounds. The row boxes share the cell budget. A conflict names the failing case in enumeration order, starting at one. The [CPL distance example](https://github.com/plumblang/plumb/blob/v0.3.0/examples/cosmology/cpl_gl8_bernstein.plumb) uses this form to tile a Bernstein ellipse and bound the error of the eight-point Gauss–Legendre rule.
 
-The [CPL age example](../examples/cosmology/cpl_gl8_age.plumb) bounds the same rule with quadratic-weighted Chebyshev moments and a cutoff-tail estimate. The [CPL early-distance example](../examples/cosmology/cpl_gl8_early_distance.plumb) checks the branch of the massive-neutrino square root on both integration panels. Both examples check the ellipse contour and use the argument principle to extend the bound through the interior.
+The [CPL age example](https://github.com/plumblang/plumb/blob/v0.3.0/examples/cosmology/cpl_gl8_age.plumb) bounds the same rule with quadratic-weighted Chebyshev moments and a cutoff-tail estimate. The [CPL early-distance example](https://github.com/plumblang/plumb/blob/v0.3.0/examples/cosmology/cpl_gl8_early_distance.plumb) checks the branch of the massive-neutrino square root on both integration panels. Both examples check the ellipse contour and use the argument principle to extend the bound through the interior.
 
 ### Certify an ODE surrogate
 
@@ -2208,7 +2214,7 @@ A stiff solver, an emulator or an AI agent can propose a surrogate, but Plumb ne
 - Claim a residual with a safety margin over the measured one (twice is typical). Estimate `error` from the same chained bound with a padded logarithmic norm.
 - Carry the certified error to observables with a `surrogate_certificate` claim, or with `forall` offsets bounded by `error` around the surrogate when an expression must cancel them by hand. Then declare the result as a `bounded` systematic and attach it to the theory's prediction with `shared <bounded> along 1`, not to the observation and not as variance. Declare one systematic per separately certified error: two predictions that share a systematic are assumed to shift together.
 
-[`examples/cosmology/ode_surrogate/`](../examples/cosmology/ode_surrogate/quintessence.plumb) certifies a thawing-quintessence trajectory from a SciPy-fitted Chebyshev surrogate, bounds `w_phi` today and compares the resulting `Omega_phi` with a reading, with the propagated surrogate error carried by the prediction. Its producer script pins its Python, NumPy and SciPy versions and reproduces the committed data exactly. [`bounded_projection.plumb`](../examples/cosmology/ode_surrogate/bounded_projection.plumb) checks the same `Omega_phi` error under `consistency_graph` across two blocks that share `lam`: the error widens what one block allows by its half-width, cancels against a reading that carries it, and blocks a rule that reads the shifted prediction. [`peebles.plumb`](../examples/cosmology/ode_surrogate/peebles.plumb) certifies a two-piece Chebyshev surrogate for Peebles hydrogen recombination across the visibility maximum from a stated Saha-start premise and encloses the acoustic angle with `certified_quadrature`.
+[`examples/cosmology/ode_surrogate/`](https://github.com/plumblang/plumb/blob/v0.3.0/examples/cosmology/ode_surrogate/quintessence.plumb) certifies a thawing-quintessence trajectory from a SciPy-fitted Chebyshev surrogate, bounds `w_phi` today and compares the resulting `Omega_phi` with a reading, with the propagated surrogate error carried by the prediction. Its producer script pins its Python, NumPy and SciPy versions and reproduces the committed data exactly. [`bounded_projection.plumb`](https://github.com/plumblang/plumb/blob/v0.3.0/examples/cosmology/ode_surrogate/bounded_projection.plumb) checks the same `Omega_phi` error under `consistency_graph` across two blocks that share `lam`: the error widens what one block allows by its half-width, cancels against a reading that carries it, and blocks a rule that reads the shifted prediction. [`peebles.plumb`](https://github.com/plumblang/plumb/blob/v0.3.0/examples/cosmology/ode_surrogate/peebles.plumb) certifies a two-piece Chebyshev surrogate for Peebles hydrogen recombination across the visibility maximum from a stated Saha-start premise and encloses the acoustic angle with `certified_quadrature`.
 
 ### Check a proof with Lean 4
 
@@ -2235,8 +2241,8 @@ write `by lean theorem Model.balance from lake "formal" module Model`. Add
 `refute` after `by lean` (`by lean refute "proofs/counter.lean"` or
 `by lean refute theorem Mod.disproof from lake "formal" module Mod`) to verify
 the negation and report `conflict` (`exact_witness`). See the
-[worked examples](02-quickstart.md#plug-in-your-existing-lean-4-proof-in-60-seconds)
-and [the Etherington distance-duality audit](../examples/cosmology/etherington_duality_lean.plumb).
+[worked examples](https://plumb-lang.sh/docs#plug-in-your-existing-lean-4-proof-in-60-seconds)
+and [the Etherington distance-duality audit](https://github.com/plumblang/plumb/blob/v0.3.0/examples/cosmology/etherington_duality_lean.plumb).
 
 Plumb tries the project's declared Lean 4 toolchain and falls back to an
 available installed toolchain if needed. For a Lake proof, it reuses local
@@ -3048,8 +3054,6 @@ compare custom_h0_box_check: planck_2018_h0, shoes_2022_h0 ~ common_h0
 
 ---
 
-# Editing Plumb
-
 Tree-sitter highlights `.plumb` files using the grammar from a local checkout.
 For language-server features, install a Plumb build that includes `plumb lsp`
 and put it on your editor's PATH.
@@ -3062,7 +3066,7 @@ Install the **Plumb** extension (`sprajs.plumb`) from the
 (Cursor, Windsurf, VSCodium) for syntax highlighting, snippets, and `plumb lsp`
 integration. You can also download the signed `.vsix` from
 [GitHub Releases](https://github.com/plumblang/plumb/releases/latest) or build
-locally with `npm ci && npm run package` in [editors/vscode/](vscode/).
+locally with `npm ci && npm run package` in [editors/vscode/](https://github.com/plumblang/plumb/tree/v0.3.0/editors/vscode).
 
 ## Neovim
 

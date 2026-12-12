@@ -1,19 +1,15 @@
 import type { APIRoute } from 'astro';
-import { getCollection } from 'astro:content';
+import { docHref, guides } from '../config/docs';
 import { SITE } from '../config/site';
-import stdCatalog from '../data/std-catalog.json';
 
 export const GET: APIRoute = async () => {
-  const docs = (await getCollection('docs'))
-    .filter((d) => (d.data.version ?? 'latest') === 'latest' && d.id !== 'quickstart')
-    .sort((a, b) => a.data.order - b.data.order);
-
   const paths = [
     '/',
     '/download',
-    '/docs',
-    ...docs.map((doc) => `/docs/${doc.id}`),
-    ...stdCatalog.domains.map((domain) => `/docs/std/${domain.id}`),
+    ...(await guides()).flatMap(({ docs, catalog, prefix, version }) => [
+      ...docs.map((doc) => docHref(doc.id, version)),
+      ...catalog.domains.map((domain) => `${prefix}/std/${domain.id}`),
+    ]),
   ];
   const urls = paths
     .map((p) => `  <url>\n    <loc>${new URL(p, SITE.url).href}</loc>\n  </url>`)

@@ -1,0 +1,2112 @@
+{
+  "totalModules": 277,
+  "totalScopes": 43,
+  "domains": [
+    {
+      "id": "cosmology",
+      "name": "Cosmology",
+      "shortName": "Cosmology",
+      "namespace": "std.cosmology",
+      "blurb": "CMB, BBN, expansion history, BAO, large-scale structure, time delays, and recombination.",
+      "moduleCount": 75,
+      "scopeCount": 21,
+      "modules": [
+        {
+          "module": "std.cosmology",
+          "path": "std/cosmology.plumb",
+          "subgroup": "General",
+          "description": "Eight expansion blocks, DES Y6 shear and the B1608+656 time-delay distance, evaluated at one shared point.",
+          "scopes": [
+            "std.cosmology"
+          ]
+        },
+        {
+          "module": "std.cosmology.age",
+          "path": "std/cosmology/age.plumb",
+          "subgroup": "Cosmology",
+          "description": "Globular-cluster age constraints.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.bbn",
+          "path": "std/cosmology/bbn.plumb",
+          "subgroup": "Cosmology",
+          "description": "Cooke primordial deuterium and Aver helium.",
+          "scopes": [
+            "std.cosmology.bbn",
+            "std.cosmology.bbn.pisanti_pivot"
+          ]
+        },
+        {
+          "module": "std.cosmology.bbn.absorbers",
+          "path": "std/cosmology/bbn/absorbers.plumb",
+          "subgroup": "Big Bang Nucleosynthesis",
+          "description": "Cooke’s seven absorber fits, their inverse-variance mean in log₁₀(D/H) and their internal scatter, plus the separate J1332+0052 profile fit at z = 3.42. The linear and logarithmic summaries share one sample.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.bbn.deuterium",
+          "path": "std/cosmology/bbn/deuterium.plumb",
+          "subgroup": "Big Bang Nucleosynthesis",
+          "description": "Primordial deuterium from metal-poor absorbers, CMB-calibrated BBN predictions and baryon-density comparisons. The std.cosmology.bbn.baryon_density scope switches to cooke_2018_dh_for_bbn when the Mossa rates or baryon-to-photon conservation premise is missing. The routed block checks bbn.deuterium_ratio directly and leaves cosmo.omega_b untested.",
+          "scopes": [
+            "std.cosmology.bbn.baryon_density"
+          ]
+        },
+        {
+          "module": "std.cosmology.bbn.helium",
+          "path": "std/cosmology/bbn/helium.plumb",
+          "subgroup": "Big Bang Nucleosynthesis",
+          "description": "Local primordial helium response to neutron lifetime at fixed baryon density and nuclear rates.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.bbn.interacting_endpoints",
+          "path": "std/cosmology/bbn/interacting_endpoints.plumb",
+          "subgroup": "Big Bang Nucleosynthesis",
+          "description": "Standard library module std.cosmology.bbn.interacting_endpoints.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.bbn.interacting_neutrinos",
+          "path": "std/cosmology/bbn/interacting_neutrinos.plumb",
+          "subgroup": "Big Bang Nucleosynthesis",
+          "description": "Escudero et al. , JHEP 03 (2019) 071, Eqs.",
+          "scopes": [
+            "std.cosmology.bbn.interacting_neutrinos.bbn_only",
+            "std.cosmology.bbn.interacting_neutrinos.joint"
+          ]
+        },
+        {
+          "module": "std.cosmology.bbn.lithium",
+          "path": "std/cosmology/bbn/lithium.plumb",
+          "subgroup": "Big Bang Nucleosynthesis",
+          "description": "Sbordone halo-dwarf lithium plateau and PRIMAT Li-7/H predictions at fixed, CMB-calibrated and deuterium-calibrated baryon density. Comparing the plateau with a primordial prediction needs an explicit stellar retention factor.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.bbn.pisanti",
+          "path": "std/cosmology/bbn/pisanti.plumb",
+          "subgroup": "Big Bang Nucleosynthesis",
+          "description": "Helium and deuterium from the PArthENoPE expansion-rate fits, with standard weak rates, fixed nuclear inputs and separate numerical error bounds.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.bbn.planck_free_helium",
+          "path": "std/cosmology/bbn/planck_free_helium.plumb",
+          "subgroup": "Big Bang Nucleosynthesis",
+          "description": "Standard library module std.cosmology.bbn.planck_free_helium.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.bbn.primordial",
+          "path": "std/cosmology/bbn/primordial.plumb",
+          "subgroup": "Big Bang Nucleosynthesis",
+          "description": "Cooke deuterium and Aver helium, excess-radiation rules and central-rate abundance responses.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.chronometers",
+          "path": "std/cosmology/chronometers.plumb",
+          "subgroup": "Cosmology",
+          "description": "Correlated cosmic chronometer rates.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.cmb.act_dr6_spectra",
+          "path": "std/cosmology/cmb/act_dr6_spectra.plumb",
+          "subgroup": "Cosmic Microwave Background",
+          "description": "ACT DR6 foreground-marginalized TT, TE and EE bandpowers over ℓ = 576–6325 with their covariance, top-hat windows, calibration prior and polarization-efficiency range. The std.cosmology.cmb.act_dr6_floor scope switches from the PR4 CamSpec compression to these bandpowers and the calibration prior when the early-ΛCDM compression or standard recombination premise is missing. The routed block needs lensed spectra at every multipole in the windows and does not cover the first acoustic peak, low-ℓ polarization or the optical depth. Bandpowers can be supplied directly or built from a camb.lensed_* range binding tt as act_dr6_camb_power(act_dr6_band_mean(tt, b)), which averages tt(l) over the window of row b of act_dr6_cmbonly_bandpowers and converts it to K². TT, TE and EE share the 45 windows of rows 0 to 44.",
+          "scopes": [
+            "std.cosmology.cmb.act_dr6_floor"
+          ]
+        },
+        {
+          "module": "std.cosmology.cmb.aps_lensing",
+          "path": "std/cosmology/cmb/aps_lensing.plumb",
+          "subgroup": "Cosmic Microwave Background",
+          "description": "Qu et al. , arXiv:2504.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.cmb.early_lcdm",
+          "path": "std/cosmology/cmb/early_lcdm.plumb",
+          "subgroup": "Cosmic Microwave Background",
+          "description": "Early-CMB compression using PR4 CamSpec spectra, PR4 lensing and the PR3 SimAll low-E likelihood. The std.cosmology.cmb.drag_ruler scope switches from the Planck drag horizon to the compressed CMB vector when the flat ΛCDM background premise is missing. The routed block checks (theta_star, omega_b, omega_bc) and leaves cosmo.drag_horizon untested.",
+          "scopes": [
+            "std.cosmology.cmb.drag_ruler"
+          ]
+        },
+        {
+          "module": "std.cosmology.cmb.firas",
+          "path": "std/cosmology/cmb/firas.plumb",
+          "subgroup": "Cosmic Microwave Background",
+          "description": "The 43-channel COBE/FIRAS monopole table and reproduction of its peak-normalized post-fit residual RMS.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.cmb.firas_distortions",
+          "path": "std/cosmology/cmb/firas_distortions.plumb",
+          "subgroup": "Cosmic Microwave Background",
+          "description": "Fixsen et al. , ApJ 473, 576 (1996), doi:10.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.cmb.firas_fit_rank",
+          "path": "std/cosmology/cmb/firas_fit_rank.plumb",
+          "subgroup": "Cosmic Microwave Background",
+          "description": "Local design-rank checks for the FIRAS temperature and Galactic foreground fit at zero distortion.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.cmb.firas_residual_metric",
+          "path": "std/cosmology/cmb/firas_residual_metric.plumb",
+          "subgroup": "Cosmic Microwave Background",
+          "description": "The covariance-weighted quadratic of the 43 released FIRAS residuals at the published fit.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.cmb.hurier_2014",
+          "path": "std/cosmology/cmb/hurier_2014.plumb",
+          "subgroup": "Cosmic Microwave Background",
+          "description": "Hurier et al. , A&A 561, A143 (2014), doi:10.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.cmb.kotani_2025",
+          "path": "std/cosmology/cmb/kotani_2025.plumb",
+          "subgroup": "Cosmic Microwave Background",
+          "description": "Kotani et al. , ApJ 993, 134 (2025), doi:10.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.cmb.muller_2013",
+          "path": "std/cosmology/cmb/muller_2013.plumb",
+          "subgroup": "Cosmic Microwave Background",
+          "description": "Molecular excitation thermometry in the PKS 1830−211 southwest absorber at redshift 0.88582.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.cmb.noterdaeme_2011",
+          "path": "std/cosmology/cmb/noterdaeme_2011.plumb",
+          "subgroup": "Cosmic Microwave Background",
+          "description": "Noterdaeme et al. , A&A 526, L7 (2011), doi:10.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.cmb.planck_2018",
+          "path": "std/cosmology/cmb/planck_2018.plumb",
+          "subgroup": "Cosmic Microwave Background",
+          "description": "Planck 2018 marginals and shared likelihood lineage.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.cmb.planck_pr4_lensing",
+          "path": "std/cosmology/cmb/planck_pr4_lensing.plumb",
+          "subgroup": "Cosmic Microwave Background",
+          "description": "Carron, Mirmelstein & Lewis, JCAP 09 (2022) 039, arXiv:2206. 07773, Sec.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.cmb.plik_lite",
+          "path": "std/cosmology/cmb/plik_lite.plumb",
+          "subgroup": "Cosmic Microwave Background",
+          "description": "Planck 2018 Plik-lite foreground-marginalized TT, TE and EE bandpowers over ℓ = 30–2508 (TE and EE to 1996) in μK², with their covariance, per-multipole band weights and the A_planck calibration prior. The std.cosmology.cmb.plik_lite_floor scope switches from the PR4 CamSpec compression to these bandpowers and the calibration prior when the early-ΛCDM compression or standard recombination premise is missing. The bandpowers read the same Planck HFI sky as the PR4 compression and the ACT DR6 calibration, so a joint comparison with either is refused. The routed block does not cover low-ℓ TT or EE, CMB lensing or the optical depth, and it does not test the foreground model it marginalizes. Bandpowers can be supplied directly or built from a camb.lensed_* range binding tt as plik_lite_response(plik_lite_camb_power(plik_lite_band_sum(tt, b)), A_planck): plik_lite_band_sum weights tt(l) over the multipoles of band b of plik_lite_bandpowers, shared by TT, TE and EE band b, plik_lite_camb_power converts it to μK² and plik_lite_response divides by A_planck².",
+          "scopes": [
+            "std.cosmology.cmb.plik_lite_floor"
+          ]
+        },
+        {
+          "module": "std.cosmology.cmb.spt_d1_ee_tail",
+          "path": "std/cosmology/cmb/spt_d1_ee_tail.plumb",
+          "subgroup": "Cosmic Microwave Background",
+          "description": "Camphuis et al. , arXiv:2506.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.cmb.temperature_scaling",
+          "path": "std/cosmology/cmb/temperature_scaling.plumb",
+          "subgroup": "Cosmic Microwave Background",
+          "description": "CMB temperature as a function of redshift under adiabatic expansion.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.cpl",
+          "path": "std/cosmology/cpl.plumb",
+          "subgroup": "Cosmology",
+          "description": "Time-varying equation-of-state background functions.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.duality",
+          "path": "std/cosmology/duality.plumb",
+          "subgroup": "Cosmology",
+          "description": "flat_lcdm_duality | Zero distance-duality tilt for transparent propagation",
+          "scopes": [
+            "std.cosmology.duality"
+          ]
+        },
+        {
+          "module": "std.cosmology.expansion",
+          "path": "std/cosmology/expansion.plumb",
+          "subgroup": "Cosmology",
+          "description": "SH0ES, Pantheon+, BAO, early CMB, deuterium, helium, chronometers and cluster age.",
+          "scopes": [
+            "std.cosmology.expansion"
+          ]
+        },
+        {
+          "module": "std.cosmology.expansion.dovekie",
+          "path": "std/cosmology/expansion/dovekie.plumb",
+          "subgroup": "Expansion History",
+          "description": "flat_lcdm_dovekie | One magnitude offset shared across both supernova samples",
+          "scopes": [
+            "std.cosmology.expansion.dovekie"
+          ]
+        },
+        {
+          "module": "std.cosmology.expansion.h0dn",
+          "path": "std/cosmology/expansion/h0dn.plumb",
+          "subgroup": "Expansion History",
+          "description": "flat_lcdm_h0dn | One expansion history for the joint H0DN magnitude and Hubble rate, early CMB and DESI BAO",
+          "scopes": [
+            "std.cosmology.expansion.h0dn"
+          ]
+        },
+        {
+          "module": "std.cosmology.flrw",
+          "path": "std/cosmology/flrw.plumb",
+          "subgroup": "Cosmology",
+          "description": "Flat-background functions E_flat(z, Omega_m) and I_flat(z, Omega_m), with roles for the Hubble constant, drag horizon, matter density and BAO ratios.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.growth",
+          "path": "std/cosmology/growth.plumb",
+          "subgroup": "Cosmology",
+          "description": "DESI DR1 LRG2 growth and DES Y6 shear.",
+          "scopes": [
+            "std.cosmology.growth"
+          ]
+        },
+        {
+          "module": "std.cosmology.growth.pre_desi",
+          "path": "std/cosmology/growth/pre_desi.plumb",
+          "subgroup": "Structure Growth",
+          "description": "6dFGS BAO at redshift 0.106 and the correlated eBOSS DR16 LRG distance–growth vector at 0.698.",
+          "scopes": [
+            "std.cosmology.growth.pre_desi"
+          ]
+        },
+        {
+          "module": "std.cosmology.lcdm",
+          "path": "std/cosmology/lcdm.plumb",
+          "subgroup": "Cosmology",
+          "description": "Reference theories flat_lcdm_background and flat_lcdm_growth.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.lss.boss_dr12",
+          "path": "std/cosmology/lss/boss_dr12.plumb",
+          "subgroup": "Large-Scale Structure",
+          "description": "Alam et al. , MNRAS 470, 2617 (2017), doi:10.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.lss.cluster_selection",
+          "path": "std/cosmology/lss/cluster_selection.plumb",
+          "subgroup": "Large-Scale Structure",
+          "description": "Poisson deviance relative to a saturated count model. Supply the expected number after folding the abundance through the catalogue selection.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.lss.clusters",
+          "path": "std/cosmology/lss/clusters.plumb",
+          "subgroup": "Large-Scale Structure",
+          "description": "SPT-SZ cluster abundance in its native density-amplitude coordinate under the published halo, mass-calibration and prior choices.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.lss.des_3x2pt",
+          "path": "std/cosmology/lss/des_3x2pt.plumb",
+          "subgroup": "Large-Scale Structure",
+          "description": "DES Collaboration, PRD 105, 023520 (2022), arXiv:2105. 13549; DES Y6, arXiv:2601.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.lss.desi_dr1_full_shape",
+          "path": "std/cosmology/lss/desi_dr1_full_shape.plumb",
+          "subgroup": "Large-Scale Structure",
+          "description": "Adame et al. , JCAP 09 (2025) 008, corrected arXiv:2411.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.lss.desi_dr1_lrg2_multipoles",
+          "path": "std/cosmology/lss/desi_dr1_lrg2_multipoles.plumb",
+          "subgroup": "Large-Scale Structure",
+          "description": "Standard library module std.cosmology.lss.desi_dr1_lrg2_multipoles.",
+          "scopes": [
+            "std.cosmology.lss.desi_dr1_lrg2_growth_floor",
+            "std.cosmology.lss.desi_dr1_lrg2_shape_floor"
+          ]
+        },
+        {
+          "module": "std.cosmology.lss.desi_dr1_peculiar_velocities",
+          "path": "std/cosmology/lss/desi_dr1_peculiar_velocities.plumb",
+          "subgroup": "Large-Scale Structure",
+          "description": "Turner et al. , arXiv:2512.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.lss.desi_dr2_bao",
+          "path": "std/cosmology/lss/desi_dr2_bao.plumb",
+          "subgroup": "Large-Scale Structure",
+          "description": "DESI DR2 compressed BAO, covariance and the free-ruler scaling claim.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.lss.eboss_dr16_elg",
+          "path": "std/cosmology/lss/eboss_dr16_elg.plumb",
+          "subgroup": "Large-Scale Structure",
+          "description": "Alam et al. , Phys.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.lss.eboss_dr16_lya",
+          "path": "std/cosmology/lss/eboss_dr16_lya.plumb",
+          "subgroup": "Large-Scale Structure",
+          "description": "du Mas des Bourboux et al. , ApJ 901, 153 (2020), arXiv:2007.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.lss.eboss_dr16_qso",
+          "path": "std/cosmology/lss/eboss_dr16_qso.plumb",
+          "subgroup": "Large-Scale Structure",
+          "description": "Alam et al. , Phys.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.lss.erass1_clusters",
+          "path": "std/cosmology/lss/erass1_clusters.plumb",
+          "subgroup": "Large-Scale Structure",
+          "description": "Ghirardini et al. , A&A 689, A298 (2024), doi:10.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.lss.growth",
+          "path": "std/cosmology/lss/growth.plumb",
+          "subgroup": "Large-Scale Structure",
+          "description": "The eBOSS DR16 LRG consensus on transverse distance, radial distance and the growth rate, with their joint covariance.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.lss.hsc_y3",
+          "path": "std/cosmology/lss/hsc_y3.plumb",
+          "subgroup": "Large-Scale Structure",
+          "description": "Dalal et al. , PRD 108, 123519 (2023), arXiv:2304.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.lss.kids_1000",
+          "path": "std/cosmology/lss/kids_1000.plumb",
+          "subgroup": "Large-Scale Structure",
+          "description": "Asgari et al. , A&A 645, A104 (2021), doi:10.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.lss.lensing",
+          "path": "std/cosmology/lss/lensing.plumb",
+          "subgroup": "Large-Scale Structure",
+          "description": "ACT CMB lensing and DES cosmic shear amplitude summaries, with conditioning and BAO lineage.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.lss.mantz_fgas",
+          "path": "std/cosmology/lss/mantz_fgas.plumb",
+          "subgroup": "Large-Scale Structure",
+          "description": "Mantz et al. , MNRAS 510, 131 (2022), doi:10.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.lss.peculiar_velocities",
+          "path": "std/cosmology/lss/peculiar_velocities.plumb",
+          "subgroup": "Large-Scale Structure",
+          "description": "Said et al. , MNRAS 497, 1275 (2020), doi:10.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.lss.planck_sz_clusters",
+          "path": "std/cosmology/lss/planck_sz_clusters.plumb",
+          "subgroup": "Large-Scale Structure",
+          "description": "Planck Collaboration XXIV, A&A 594, A24 (2016), doi:10. 1051/0004-6361/201525833.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.lss.sdss_mgs",
+          "path": "std/cosmology/lss/sdss_mgs.plumb",
+          "subgroup": "Large-Scale Structure",
+          "description": "Ross et al. , MNRAS 449, 835 (2015), doi:10.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.lss.sixdf_2011_bao",
+          "path": "std/cosmology/lss/sixdf_2011_bao.plumb",
+          "subgroup": "Large-Scale Structure",
+          "description": "6dFGS isotropic BAO at redshift 0.106, with its Eisenstein–Hu ruler conversion and local likelihood range.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.lss.spt_clusters",
+          "path": "std/cosmology/lss/spt_clusters.plumb",
+          "subgroup": "Large-Scale Structure",
+          "description": "Bocquet et al. , ApJ 878, 55 (2019), doi:10.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.particle_cosmo",
+          "path": "std/cosmology/particle_cosmo.plumb",
+          "subgroup": "Cosmology",
+          "description": "Muon anomaly, helium, free radiation, ruler, deuterium and CCFR trident production.",
+          "scopes": [
+            "std.cosmology.particle_cosmo"
+          ]
+        },
+        {
+          "module": "std.cosmology.propagation",
+          "path": "std/cosmology/propagation.plumb",
+          "subgroup": "Cosmology",
+          "description": "Etherington distance duality and the measured tilt.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.recombination",
+          "path": "std/cosmology/recombination.plumb",
+          "subgroup": "Cosmology",
+          "description": "Baryon–photon ratio, plasma sound speed, and a certified integral for the drag horizon in scale factor.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.reionization.gunn_peterson",
+          "path": "std/cosmology/reionization/gunn_peterson.plumb",
+          "subgroup": "Reionization",
+          "description": "Mean Lyα forest transmission at redshifts 5.0–6.0 with shared sightlines, and transmission-spike IGM temperatures conditioned on their simulations. A neutral fraction alone needs a radiative-transfer prediction.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.reionization.hera_phase1",
+          "path": "std/cosmology/reionization/hera_phase1.plumb",
+          "subgroup": "Reionization",
+          "description": "HERA Phase I limits at redshifts 7.9 and 10.4 on window-projected 21 cm fluctuation power.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.reionization.hera_phase2",
+          "path": "std/cosmology/reionization/hera_phase2.plumb",
+          "subgroup": "Reionization",
+          "description": "HERA Phase II windowed Δ² bandpowers in eight spectral windows at redshifts 5.6–24.4, with native window functions and per-window thermal covariance. Predictions must include foreground residuals.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.reionization.lya_thermal_history",
+          "path": "std/cosmology/reionization/lya_thermal_history.plumb",
+          "subgroup": "Reionization",
+          "description": "IGM temperature at mean density and temperature–density slope from the Lyα forest at redshifts 2.0–3.8, as separate marginals with their error budgets.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.reionization.monopole_21cm",
+          "path": "std/cosmology/reionization/monopole_21cm.plumb",
+          "subgroup": "Reionization",
+          "description": "EDGES flattened-Gaussian absorption parameters and the SARAS 3 scale of the EDGES best-fit profile. A sky-averaged monopole does not predict spatial 21 cm power.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.reionization.optical_depth",
+          "path": "std/cosmology/reionization/optical_depth.plumb",
+          "subgroup": "Reionization",
+          "description": "Planck 2018 Thomson optical depth and an exact optical-depth integral for piecewise-linear hydrogen and helium ionization histories.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.same_host",
+          "path": "std/cosmology/same_host.plumb",
+          "subgroup": "Cosmology",
+          "description": "flat_lcdm_same_host | Zero differential Cepheid and red-giant-tip corrections relative to GR",
+          "scopes": [
+            "std.cosmology.same_host"
+          ]
+        },
+        {
+          "module": "std.cosmology.sirens",
+          "path": "std/cosmology/sirens.plumb",
+          "subgroup": "Cosmology",
+          "description": "GW170817 host recession and flow constraints on the product of distance and Hubble constant, with the strain likelihood open.",
+          "scopes": [
+            "std.cosmology.sirens"
+          ]
+        },
+        {
+          "module": "std.cosmology.time_delays",
+          "path": "std/cosmology/time_delays.plumb",
+          "subgroup": "Cosmology",
+          "description": "B1608+656 and HE0435−1223 lens distances with a shared expansion history and fixed calibration prescriptions.",
+          "scopes": [
+            "std.cosmology.time_delays"
+          ]
+        },
+        {
+          "module": "std.cosmology.time_delays.b1608_656",
+          "path": "std/cosmology/time_delays/b1608_656.plumb",
+          "subgroup": "Strong-Lensing Time Delays",
+          "description": "B1608+656 single-lens time-delay distance likelihood with its density prefactor and sightline calibration.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.time_delays.he0435_1223",
+          "path": "std/cosmology/time_delays/he0435_1223.plumb",
+          "subgroup": "Strong-Lensing Time Delays",
+          "description": "HE0435−1223 effective distance posterior used as a time-delay likelihood under its lens and background assumptions.",
+          "scopes": []
+        },
+        {
+          "module": "std.cosmology.time_delays.tdcosmo_2025",
+          "path": "std/cosmology/time_delays/tdcosmo_2025.plumb",
+          "subgroup": "Strong-Lensing Time Delays",
+          "description": "TDCOSMO Collaboration (2025), arXiv:2506. 03023v4, Eqs.",
+          "scopes": []
+        }
+      ]
+    },
+    {
+      "id": "astronomy",
+      "name": "Astronomy & Astrophysics",
+      "shortName": "Astronomy",
+      "namespace": "std.astronomy",
+      "blurb": "Distance ladder anchors, Cepheids, TRGB, Type Ia supernovae, standard sirens, stars, and photometry.",
+      "moduleCount": 47,
+      "scopeCount": 0,
+      "modules": [
+        {
+          "module": "std.astronomy.candles.frb_dm_z",
+          "path": "std/astronomy/candles/frb_dm_z.plumb",
+          "subgroup": "Candles",
+          "description": "Macquart localized and James CRAFT/ICS fast-radio-burst dispersion measures with separate Milky Way, host and cosmic electron columns, the Ω_b H0 f_d mean degeneracy and the conditioned James H0 interval.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.candles.grb_amati",
+          "path": "std/astronomy/candles/grb_amati.plumb",
+          "subgroup": "Candles",
+          "description": "Platinum gamma-ray-burst plateau plane and A118 Amati peak-energy relation with their 17 shared bursts declared as common lineage.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.candles.quasar_uv_xray",
+          "path": "std/astronomy/candles/quasar_uv_xray.plumb",
+          "subgroup": "Candles",
+          "description": "Lusso quasar rest-frame UV and X-ray fluxes with explicit intrinsic scatter, flux-limit selection, intercept calibration and redshift evolution.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.galaxies.cosmic_sfh",
+          "path": "std/astronomy/galaxies/cosmic_sfh.plumb",
+          "subgroup": "Galaxies",
+          "description": "Madau–Dickinson, Madau–Fragos and Driver cosmic star-formation and stellar-mass histories with IMF conversion factors and a separate bounded AGN uncertainty.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.galaxies.highz_smf",
+          "path": "std/astronomy/galaxies/highz_smf.plumb",
+          "subgroup": "Galaxies",
+          "description": "ZFOURGE total-population stellar mass functions across seven shells from z = 0.50 to 3.00 with Galacticus HOD covariances and cross-shell survey lineage.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.galaxies.jwst_highz_counts",
+          "path": "std/astronomy/galaxies/jwst_highz_counts.plumb",
+          "subgroup": "Galaxies",
+          "description": "Donnan JWST high-redshift UV luminosity counts and Labbé/Boylan-Kolchin cumulative stellar-mass densities against the cosmic baryon budget.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.galaxies.rotation",
+          "path": "std/astronomy/galaxies/rotation.plumb",
+          "subgroup": "Galaxies",
+          "description": "Line-of-sight and in-plane speeds, disk projection, radius rescaling and baryonic force contributions.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.galaxies.shmr",
+          "path": "std/astronomy/galaxies/shmr.plumb",
+          "subgroup": "Galaxies",
+          "description": "UniverseMachine DR1 empirical stellar-to-halo mass relation at z = 0.1 with explicit Tomczak/ZFOURGE calibration lineage.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.galaxies.sparc",
+          "path": "std/astronomy/galaxies/sparc.plumb",
+          "subgroup": "Galaxies",
+          "description": "SPARC rotation curves for UGC 6930 and UGC 7577 and the published flat-speed selection.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.galaxies.stellar_mass_function",
+          "path": "std/astronomy/galaxies/stellar_mass_function.plumb",
+          "subgroup": "Galaxies",
+          "description": "Stellar mass-function density per natural logarithm and per decade of mass.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.galaxies.zfourge_2014",
+          "path": "std/astronomy/galaxies/zfourge_2014.plumb",
+          "subgroup": "Galaxies",
+          "description": "Fourteen total-population stellar mass bins at 0.20 < z < 0.50 with a fixed Galacticus halo-occupation covariance.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.ladder.cepheids",
+          "path": "std/astronomy/ladder/cepheids.plumb",
+          "subgroup": "Distance Ladder",
+          "description": "Near-infrared Wesenheit period–luminosity–metallicity relation and conditioned Magellanic Cloud period and iron-abundance slopes.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.ladder.h0dn",
+          "path": "std/astronomy/ladder/h0dn.plumb",
+          "subgroup": "Distance Ladder",
+          "description": "H0DN V00 projected local distance scale.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.ladder.megamaser_2020",
+          "path": "std/astronomy/ladder/megamaser_2020.plumb",
+          "subgroup": "Distance Ladder",
+          "description": "Pesce et al. (2020), ApJL 891 L1, doi:10.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.ladder.mw_parallax",
+          "path": "std/astronomy/ladder/mw_parallax.plumb",
+          "subgroup": "Distance Ladder",
+          "description": "Milky Way Cepheid parallaxes and photometry, a residual Gaia zero-point model and shared fit lineage.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.ladder.overlap",
+          "path": "std/astronomy/ladder/overlap.plumb",
+          "subgroup": "Distance Ladder",
+          "description": "TRGB-based supernova calibrations from Anand et al., host-covariance sensitivity and shared SH0ES events.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.ladder.parallax",
+          "path": "std/astronomy/ladder/parallax.plumb",
+          "subgroup": "Distance Ladder",
+          "description": "NGC 4258 and LMC geometric anchors with shared systematic uncertainty scales, plus angular parallax and distance modulus functions.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.ladder.same_host",
+          "path": "std/astronomy/ladder/same_host.plumb",
+          "subgroup": "Distance Ladder",
+          "description": "Matched stellar-indicator host distances.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.ladder.trgb",
+          "path": "std/astronomy/ladder/trgb.plumb",
+          "subgroup": "Distance Ladder",
+          "description": "NGC 4258 outer-halo blue TRGB calibration and uncertainty propagation from the maser distance.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.photometry",
+          "path": "std/astronomy/photometry.plumb",
+          "subgroup": "Astronomy",
+          "description": "Rest-frame B-band peak magnitude, photon-counting flux conversions and ST, AB and Vega magnitudes.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.photometry.bolometry",
+          "path": "std/astronomy/photometry/bolometry.plumb",
+          "subgroup": "Photometry",
+          "description": "IAU bolometric magnitude zero points and conversions from luminosity and irradiance.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.photometry.differential",
+          "path": "std/astronomy/photometry/differential.plumb",
+          "subgroup": "Photometry",
+          "description": "Same-exposure magnitude differences and cancellation of an additive photometric zero point.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.photometry.ogle_q2237",
+          "path": "std/astronomy/photometry/ogle_q2237.plumb",
+          "subgroup": "Photometry",
+          "description": "Six OGLE Huchra’s Lens observations and the contrast between two image light curves.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.photometry.wfc3_f814w",
+          "path": "std/astronomy/photometry/wfc3_f814w.plumb",
+          "subgroup": "Photometry",
+          "description": "HST WFC3/UVIS F814W inverse sensitivities and transfer between detector chip calibrations.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.sirens.dark_sirens",
+          "path": "std/astronomy/sirens/dark_sirens.plumb",
+          "subgroup": "Standard Sirens",
+          "description": "LVK GWTC-5. 0 cosmology, LIGO-P2600018-v14, Eqs.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.sirens.gw170817",
+          "path": "std/astronomy/sirens/gw170817.plumb",
+          "subgroup": "Standard Sirens",
+          "description": "GW170817 host velocities, fixed-sky distance and prior-conditioned Hubble constant and inclination summaries.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.sirens.gw170817_fig4_knots",
+          "path": "std/astronomy/sirens/gw170817_fig4_knots.plumb",
+          "subgroup": "Standard Sirens",
+          "description": "Native Figure 4 knots from LIGO-P1800061-v11 (distance-major order). Generated by examples/astronomy/extract_gw170817_fig4.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.sirens.gw170817_joint",
+          "path": "std/astronomy/sirens/gw170817_joint.plumb",
+          "subgroup": "Standard Sirens",
+          "description": "Abbott et al. , Phys.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.stars.helioseismology",
+          "path": "std/astronomy/stars/helioseismology.plumb",
+          "subgroup": "Stars & Clusters",
+          "description": "BiSON p-mode spacing curvature from activity-corrected and solar-minimum frequency summaries.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.stars.ngc6397",
+          "path": "std/astronomy/stars/ngc6397.plumb",
+          "subgroup": "Stars & Clusters",
+          "description": "NGC 6397 white-dwarf cooling-sequence age, progenitor lifetime and time elapsed since cluster formation.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.stars.solar_cno",
+          "path": "std/astronomy/stars/solar_cno.plumb",
+          "subgroup": "Stars & Clusters",
+          "description": "Borexino CNO rate profile and model-conditioned photospheric carbon-plus-nitrogen abundance.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.stars.stellar_population_ages",
+          "path": "std/astronomy/stars/stellar_population_ages.plumb",
+          "subgroup": "Stars & Clusters",
+          "description": "Glazebrook et al. (2024), Nature 628, 277–281, https://arxiv.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.stars.subgiant_isochrones",
+          "path": "std/astronomy/stars/subgiant_isochrones.plumb",
+          "subgroup": "Stars & Clusters",
+          "description": "Bond et al. (2013), ApJL 765 L12, https://arxiv.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.stars.wd_cooling_47tuc",
+          "path": "std/astronomy/stars/wd_cooling_47tuc.plumb",
+          "subgroup": "Stars & Clusters",
+          "description": "Salaris et al. (2025), https://arxiv.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.supernovae",
+          "path": "std/astronomy/supernovae.plumb",
+          "subgroup": "Astronomy",
+          "description": "Type Ia magnitude, luminosity distance and intercept functions.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.supernovae.des_dovekie",
+          "path": "std/astronomy/supernovae/des_dovekie.plumb",
+          "subgroup": "Supernovae",
+          "description": "DES-Dovekie survey-separated magnitude compression.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.supernovae.drift_and_scaling",
+          "path": "std/astronomy/supernovae/drift_and_scaling.plumb",
+          "subgroup": "Supernovae",
+          "description": "Standard library module std.astronomy.supernovae.drift_and_scaling.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.supernovae.host_environment",
+          "path": "std/astronomy/supernovae/host_environment.plumb",
+          "subgroup": "Supernovae",
+          "description": "Rigault et al. (2020), A&A 644, A176, doi:10.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.supernovae.ia_rates_dtd",
+          "path": "std/astronomy/supernovae/ia_rates_dtd.plumb",
+          "subgroup": "Supernovae",
+          "description": "Standard library module std.astronomy.supernovae.ia_rates_dtd.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.supernovae.jla",
+          "path": "std/astronomy/supernovae/jla.plumb",
+          "subgroup": "Supernovae",
+          "description": "JLA high-minus-low host-mass step with explicit standardization and shared supernovae across compilations.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.supernovae.pantheon_plus",
+          "path": "std/astronomy/supernovae/pantheon_plus.plumb",
+          "subgroup": "Supernovae",
+          "description": "Cepheid-calibrated absolute magnitude and retained 20-bin Pantheon+ diagram with their cross-covariance.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.supernovae.ptf_rates",
+          "path": "std/astronomy/supernovae/ptf_rates.plumb",
+          "subgroup": "Supernovae",
+          "description": "PTF volumetric core-collapse and hydrogen-poor superluminous supernova rates, shared survey efficiency and distance-scale convention.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.supernovae.shoes_2022",
+          "path": "std/astronomy/supernovae/shoes_2022.plumb",
+          "subgroup": "Supernovae",
+          "description": "SH0ES 2022 calibrator magnitude, Hubble-flow intercept and local Hubble constant with shared fit lineage.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.supernovae.slsn_magnetar",
+          "path": "std/astronomy/supernovae/slsn_magnetar.plumb",
+          "subgroup": "Supernovae",
+          "description": "Magnetar-powered SLSN-I 400 nm peak and 30-day decline from vacuum-dipole spin-down and one-zone diffusion, with a certified peak phase.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.supernovae.slsne",
+          "path": "std/astronomy/supernovae/slsne.plumb",
+          "subgroup": "Supernovae",
+          "description": "SLSN-I rest-frame 400 nm photometry roles, the Inserra Table 2 per-event photometry and the peak–decline fit with separate coefficient intervals and photometry requirements.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.supernovae.tripp_standardization",
+          "path": "std/astronomy/supernovae/tripp_standardization.plumb",
+          "subgroup": "Supernovae",
+          "description": "Phillips (1993), ApJ 413, L105; Tripp (1998), A&A 331, 815, §2. The SALT stretch coordinate replaces the historical B-band decline rate.",
+          "scopes": []
+        },
+        {
+          "module": "std.astronomy.supernovae.type_ii",
+          "path": "std/astronomy/supernovae/type_ii.plumb",
+          "subgroup": "Supernovae",
+          "description": "Hamuy–Pinto Type II plateau supernovae with separate expanding-photosphere and standardized-candle distance bridges.",
+          "scopes": []
+        }
+      ]
+    },
+    {
+      "id": "gravity",
+      "name": "Gravity, Orbits & Geophysics",
+      "shortName": "Gravity & Orbits",
+      "namespace": "std.gravity · std.orbital",
+      "blurb": "Strong- and weak-field gravity, pulsar timing, screened fifth forces, binary orbits, and Earth models.",
+      "moduleCount": 25,
+      "scopeCount": 7,
+      "modules": [
+        {
+          "module": "std.geophysics.clock_levelling",
+          "path": "std/geophysics/clock_levelling.plumb",
+          "subgroup": "Geophysics",
+          "description": "Skytree height and gravity survey, terrestrial geopotential redshift and strontium clock comparisons.",
+          "scopes": []
+        },
+        {
+          "module": "std.geophysics.earth_energy_budget",
+          "path": "std/geophysics/earth_energy_budget.plumb",
+          "subgroup": "Geophysics",
+          "description": "Earth-system heat uptake and matched CERES radiation and ocean heat-content trends.",
+          "scopes": []
+        },
+        {
+          "module": "std.geophysics.earth_inertia",
+          "path": "std/geophysics/earth_inertia.plumb",
+          "subgroup": "Geophysics",
+          "description": "PREM density integrals for Earth’s mass and inertia, with geodetic and orbital reference summaries.",
+          "scopes": []
+        },
+        {
+          "module": "std.geophysics.geoneutrinos",
+          "path": "std/geophysics/geoneutrinos.plumb",
+          "subgroup": "Geophysics",
+          "description": "KamLAND prompt-energy data, KamLAND and Borexino fit summaries, and radiogenic heat under a mantle model.",
+          "scopes": []
+        },
+        {
+          "module": "std.geophysics.normal_gravity",
+          "path": "std/geophysics/normal_gravity.plumb",
+          "subgroup": "Geophysics",
+          "description": "WGS 84 normal gravity on the rotating reference ellipsoid.",
+          "scopes": []
+        },
+        {
+          "module": "std.geophysics.seismic_elasticity",
+          "path": "std/geophysics/seismic_elasticity.plumb",
+          "subgroup": "Geophysics",
+          "description": "PREM middle lower-mantle profiles and isotropic elastic wave-speed relations.",
+          "scopes": []
+        },
+        {
+          "module": "std.gravity",
+          "path": "std/gravity.plumb",
+          "subgroup": "General",
+          "description": "Cassini and MESSENGER PPN inferences, Brans–Dicke rules, and scopes std.gravity.cassini and std.gravity.solar_and_cosmo.",
+          "scopes": [
+            "std.gravity.solar_and_cosmo",
+            "std.gravity.cassini"
+          ]
+        },
+        {
+          "module": "std.gravity.antimatter",
+          "path": "std/gravity/antimatter.plumb",
+          "subgroup": "Gravity",
+          "description": "BASE antiproton charge-to-mass and solar clock constraints, alongside the ALPHA-g antihydrogen acceleration summary.",
+          "scopes": []
+        },
+        {
+          "module": "std.gravity.gw_propagation",
+          "path": "std/gravity/gw_propagation.plumb",
+          "subgroup": "Gravity",
+          "description": "GW170817 and GRB 170817A. Abbott et al.",
+          "scopes": [
+            "std.gravity.gw_propagation"
+          ]
+        },
+        {
+          "module": "std.gravity.gw_speed",
+          "path": "std/gravity/gw_speed.plumb",
+          "subgroup": "Gravity",
+          "description": "Bellini & Sawicki (2014), JCAP 07 050, arXiv:1404. 3713, Eq.",
+          "scopes": []
+        },
+        {
+          "module": "std.gravity.gw_strong_field",
+          "path": "std/gravity/gw_strong_field.plumb",
+          "subgroup": "Gravity",
+          "description": "Standard library module std.gravity.gw_strong_field.",
+          "scopes": [
+            "std.gravity.gw_strong_field"
+          ]
+        },
+        {
+          "module": "std.gravity.horizon_scale",
+          "path": "std/gravity/horizon_scale.plumb",
+          "subgroup": "Gravity",
+          "description": "Sagittarius A* emission ring and shadow summaries with VLTI and Keck orbital conditioning.",
+          "scopes": []
+        },
+        {
+          "module": "std.gravity.llr",
+          "path": "std/gravity/llr.plumb",
+          "subgroup": "Gravity",
+          "description": "Biskupek, Müller & Torre, Universe 7, 34 (2021), doi:10. 3390/universe7020034.",
+          "scopes": []
+        },
+        {
+          "module": "std.gravity.lunar_ranging",
+          "path": "std/gravity/lunar_ranging.plumb",
+          "subgroup": "Gravity",
+          "description": "Standard library module std.gravity.lunar_ranging.",
+          "scopes": [
+            "std.gravity.lunar_ranging"
+          ]
+        },
+        {
+          "module": "std.gravity.mass_sheet",
+          "path": "std/gravity/mass_sheet.plumb",
+          "subgroup": "Gravity",
+          "description": "Single-plane lensing and the mass-sheet transformation of image shapes and magnifications.",
+          "scopes": []
+        },
+        {
+          "module": "std.gravity.microscope",
+          "path": "std/gravity/microscope.plumb",
+          "subgroup": "Gravity",
+          "description": "Final MICROSCOPE Ti/Pt Eötvös ratio with its statistical error and an explicit residual systematic envelope.",
+          "scopes": []
+        },
+        {
+          "module": "std.gravity.pulsar_dipole_drift",
+          "path": "std/gravity/pulsar_dipole_drift.plumb",
+          "subgroup": "Gravity",
+          "description": "Zhu et al. , MNRAS 482, 3249 (2019), doi:10.",
+          "scopes": [
+            "std.gravity.pulsar_dipole_drift"
+          ]
+        },
+        {
+          "module": "std.gravity.roles",
+          "path": "std/gravity/roles.plumb",
+          "subgroup": "Gravity",
+          "description": "gravity.ppn_gamma_minus_one and gravity.yukawa_range_limit_unit_strength: um.",
+          "scopes": []
+        },
+        {
+          "module": "std.gravity.screened_fifth_force",
+          "path": "std/gravity/screened_fifth_force.plumb",
+          "subgroup": "Gravity",
+          "description": "Standard library module std.gravity.screened_fifth_force.",
+          "scopes": [
+            "std.gravity.screened_fifth_force"
+          ]
+        },
+        {
+          "module": "std.gravity.weak_field",
+          "path": "std/gravity/weak_field.plumb",
+          "subgroup": "Gravity",
+          "description": "Weak-field clock redshift and the combined Galileo hydrogen-maser fit.",
+          "scopes": []
+        },
+        {
+          "module": "std.orbital",
+          "path": "std/orbital.plumb",
+          "subgroup": "General",
+          "description": "Keplerian sidereal-year check, Mercury perihelion advance and PSR B1913+16 orbital decay with a bounded Galactic correction.",
+          "scopes": []
+        },
+        {
+          "module": "std.orbital.binary_motion",
+          "path": "std/orbital/binary_motion.plumb",
+          "subgroup": "Orbital",
+          "description": "Mass ratio from the two velocity semi-amplitudes of a double-lined spectroscopic binary.",
+          "scopes": []
+        },
+        {
+          "module": "std.orbital.pulsar_j0737_3039",
+          "path": "std/orbital/pulsar_j0737_3039.plumb",
+          "subgroup": "Orbital",
+          "description": "Double Pulsar orbital decay, external acceleration corrections and intrinsic timing inference.",
+          "scopes": []
+        },
+        {
+          "module": "std.orbital.pulsar_timing",
+          "path": "std/orbital/pulsar_timing.plumb",
+          "subgroup": "Orbital",
+          "description": "Secular binary-pulsar timing, apparent proper-motion decay and Galactic acceleration corrections.",
+          "scopes": []
+        },
+        {
+          "module": "std.relativity",
+          "path": "std/relativity.plumb",
+          "subgroup": "General",
+          "description": "grb.lag_high_minus_low: s, the high-minus-low photon arrival lag role, plus a photon–GW propagation rule and the GW170817 / GRB 170817A geocentric timing record.",
+          "scopes": []
+        }
+      ]
+    },
+    {
+      "id": "particle",
+      "name": "Particle, Nuclear & Astroparticle",
+      "shortName": "Particle & Nuclear",
+      "namespace": "std.particle · std.nuclear",
+      "blurb": "Electroweak, leptons, dark matter, reactor & solar neutrinos, nuclear rates, and collider bounds.",
+      "moduleCount": 59,
+      "scopeCount": 11,
+      "modules": [
+        {
+          "module": "std.astroparticle.cosmic_electrons.calet_2018",
+          "path": "std/astroparticle/cosmic_electrons/calet_2018.plumb",
+          "subgroup": "Cosmic Electrons",
+          "description": "CALET electron-plus-positron flux near 1.4 TeV in bins matched to DAMPE.",
+          "scopes": []
+        },
+        {
+          "module": "std.astroparticle.cosmic_electrons.dampe_2017",
+          "path": "std/astroparticle/cosmic_electrons/dampe_2017.plumb",
+          "subgroup": "Cosmic Electrons",
+          "description": "The 38-bin DAMPE electron-plus-positron spectrum with separate statistical and systematic uncertainties.",
+          "scopes": []
+        },
+        {
+          "module": "std.astroparticle.cosmic_electrons.dampe_shape",
+          "path": "std/astroparticle/cosmic_electrons/dampe_shape.plumb",
+          "subgroup": "Cosmic Electrons",
+          "description": "Tests of unbroken power laws under pointwise DAMPE flux excursions.",
+          "scopes": []
+        },
+        {
+          "module": "std.astroparticle.dark_matter_recoil",
+          "path": "std/astroparticle/dark_matter_recoil.plumb",
+          "subgroup": "Astroparticle",
+          "description": "LZ and XENONnT spin-independent WIMP scattering upper limits with their halo and interaction assumptions.",
+          "scopes": []
+        },
+        {
+          "module": "std.astroparticle.dm.dwarf_dynamics",
+          "path": "std/astroparticle/dm/dwarf_dynamics.plumb",
+          "subgroup": "Dark Matter",
+          "description": "Oh et al. , AJ 149, 180 (2015), doi:10.",
+          "scopes": []
+        },
+        {
+          "module": "std.astroparticle.dm.electron_absorption",
+          "path": "std/astroparticle/dm/electron_absorption.plumb",
+          "subgroup": "Dark Matter",
+          "description": "LZ, PRL 137, 101803 (2026), doi:10. 1103/wnxl-yf95, Fig.",
+          "scopes": [
+            "std.astroparticle.dm.electron_absorption.hidden_photon_precision"
+          ]
+        },
+        {
+          "module": "std.astroparticle.dm.indirect",
+          "path": "std/astroparticle/dm/indirect.plumb",
+          "subgroup": "Dark Matter",
+          "description": "Fermi-LAT six-year combined 95% upper limits on dark matter annihilation into bottom-quark pairs in 15 dwarf galaxies, at 11 fixed particle masses.",
+          "scopes": []
+        },
+        {
+          "module": "std.astroparticle.dm.lya_forest",
+          "path": "std/astroparticle/dm/lya_forest.plumb",
+          "subgroup": "Dark Matter",
+          "description": "Iršič et al. , Phys.",
+          "scopes": [
+            "std.astroparticle.dm.lya_forest.thermal_structure"
+          ]
+        },
+        {
+          "module": "std.astroparticle.dm.thermal_links",
+          "path": "std/astroparticle/dm/thermal_links.plumb",
+          "subgroup": "Dark Matter",
+          "description": "Standard library module std.astroparticle.dm.thermal_links.",
+          "scopes": []
+        },
+        {
+          "module": "std.astroparticle.heavy_ion_flow",
+          "path": "std/astroparticle/heavy_ion_flow.plumb",
+          "subgroup": "Astroparticle",
+          "description": "ALICE Xe–Xe and Pb–Pb elliptic-flow summaries and the sign of the four-particle cumulant.",
+          "scopes": []
+        },
+        {
+          "module": "std.astroparticle.heavy_ion_flow.ratio",
+          "path": "std/astroparticle/heavy_ion_flow/ratio.plumb",
+          "subgroup": "Heavy Ion Flow",
+          "description": "Published Xe–Xe/Pb–Pb four-particle elliptic-flow ratios by matched centrality.",
+          "scopes": []
+        },
+        {
+          "module": "std.astroparticle.high_energy_photons.hess_crab_2024",
+          "path": "std/astroparticle/high_energy_photons/hess_crab_2024.plumb",
+          "subgroup": "High Energy Photons",
+          "description": "The H.E.S.S. CT5 mono Crab Nebula spectrum with its statistical errors.",
+          "scopes": []
+        },
+        {
+          "module": "std.astroparticle.neutron_star_matter",
+          "path": "std/astroparticle/neutron_star_matter.plumb",
+          "subgroup": "Astroparticle",
+          "description": "J0740+6620 timing and X-ray radius summaries and mass–radius sequences for rotating dense matter.",
+          "scopes": []
+        },
+        {
+          "module": "std.astroparticle.sno_three_phase",
+          "path": "std/astroparticle/sno_three_phase.plumb",
+          "subgroup": "Astroparticle",
+          "description": "Statistical summary of the combined SNO survival and day–night fit, which reuses the salt-phase events.",
+          "scopes": []
+        },
+        {
+          "module": "std.astroparticle.solar_neutrinos",
+          "path": "std/astroparticle/solar_neutrinos.plumb",
+          "subgroup": "Astroparticle",
+          "description": "SNO salt-phase CC, NC and ES fluxes with statistical covariance and boron-8 flavour response rules.",
+          "scopes": []
+        },
+        {
+          "module": "std.astroparticle.thermal_relics",
+          "path": "std/astroparticle/thermal_relics.plumb",
+          "subgroup": "Astroparticle",
+          "description": "Thermal relic contribution to effective radiation density and the std.astroparticle.light_relics scope for LEP and Planck summaries.",
+          "scopes": [
+            "std.astroparticle.light_relics"
+          ]
+        },
+        {
+          "module": "std.astroparticle.ultrahigh_energy_neutrinos",
+          "path": "std/astroparticle/ultrahigh_energy_neutrinos.plumb",
+          "subgroup": "Astroparticle",
+          "description": "KM3NeT, IceCube and Auger selected counts and detector exposures for a diffuse spectrum.",
+          "scopes": []
+        },
+        {
+          "module": "std.gauge",
+          "path": "std/gauge.plumb",
+          "subgroup": "General",
+          "description": "Standard Model Weyl charges, anomaly checks and the CDF, ATLAS and CMS W-mass comparison.",
+          "scopes": []
+        },
+        {
+          "module": "std.leptons",
+          "path": "std/leptons.plumb",
+          "subgroup": "General",
+          "description": "Muon g-2 world average, WP20 and WP25 Standard Model predictions and residuals, pure vector one-loop function delta_a_mu_vector(g, m_med) and std.leptons.wp20.",
+          "scopes": [
+            "std.leptons.wp20"
+          ]
+        },
+        {
+          "module": "std.neutrino.extended_cosmology",
+          "path": "std/neutrino/extended_cosmology.plumb",
+          "subgroup": "Neutrino",
+          "description": "Standard library module std.neutrino.extended_cosmology.",
+          "scopes": [
+            "std.neutrino.extended_cosmology.normal",
+            "std.neutrino.extended_cosmology.inverted"
+          ]
+        },
+        {
+          "module": "std.neutrino.majorana_mass",
+          "path": "std/neutrino/majorana_mass.plumb",
+          "subgroup": "Neutrino",
+          "description": "Effective Majorana mass, KamLAND-Zen and GERDA half-life limits, and paired nuclear matrix elements.",
+          "scopes": []
+        },
+        {
+          "module": "std.neutrino.mass_ordering",
+          "path": "std/neutrino/mass_ordering.plumb",
+          "subgroup": "Neutrino",
+          "description": "NuFIT mass splittings and DESI mass-sum limits, with mass relations for oscillations, beta decay and cosmology.",
+          "scopes": []
+        },
+        {
+          "module": "std.neutrino.oscillations",
+          "path": "std/neutrino/oscillations.plumb",
+          "subgroup": "Neutrino",
+          "description": "JUNO Collaboration, arXiv:2511. 14593v1 (CC BY 4.",
+          "scopes": []
+        },
+        {
+          "module": "std.nuclear.capture_combination",
+          "path": "std/nuclear/capture_combination.plumb",
+          "subgroup": "Nuclear",
+          "description": "Daya Bay neutron-capture combination using the shared covariance of the hydrogen and gadolinium results.",
+          "scopes": []
+        },
+        {
+          "module": "std.nuclear.coherent_limit",
+          "path": "std/nuclear/coherent_limit.plumb",
+          "subgroup": "Nuclear",
+          "description": "CONUS Runs 1–2 coherent-scattering count limit and rate normalization.",
+          "scopes": []
+        },
+        {
+          "module": "std.nuclear.coherent_signal",
+          "path": "std/nuclear/coherent_signal.plumb",
+          "subgroup": "Nuclear",
+          "description": "CONUS+ Run 1 detector exposures and the reported joint coherent-scattering yield and uncertainty.",
+          "scopes": []
+        },
+        {
+          "module": "std.nuclear.daya_bay",
+          "path": "std/nuclear/daya_bay.plumb",
+          "subgroup": "Nuclear",
+          "description": "First six-detector Daya Bay reactor sample and its far-to-near rate comparison.",
+          "scopes": []
+        },
+        {
+          "module": "std.nuclear.dosimetry",
+          "path": "std/nuclear/dosimetry.plumb",
+          "subgroup": "Nuclear",
+          "description": "BIPM comparison of the NPL and BIPM absorbed-dose-to-water standards for their 10 MV photon beams.",
+          "scopes": []
+        },
+        {
+          "module": "std.nuclear.gamma_calibration",
+          "path": "std/nuclear/gamma_calibration.plumb",
+          "subgroup": "Nuclear",
+          "description": "Potassium-40 photon emission probability from the normalized decay branches.",
+          "scopes": []
+        },
+        {
+          "module": "std.nuclear.gamma_energy",
+          "path": "std/nuclear/gamma_energy.plumb",
+          "subgroup": "Nuclear",
+          "description": "HPGe reference peaks and channel-to-energy calibration.",
+          "scopes": []
+        },
+        {
+          "module": "std.nuclear.insulation_reference",
+          "path": "std/nuclear/insulation_reference.plumb",
+          "subgroup": "Nuclear",
+          "description": "NIST SRM 1450e fibrous glass thermal conductivity from guarded-hot-plate data and the certificate fit.",
+          "scopes": []
+        },
+        {
+          "module": "std.nuclear.lifetime",
+          "path": "std/nuclear/lifetime.plumb",
+          "subgroup": "Nuclear",
+          "description": "Radioactive survival and activity relations, with two fluorine-18 half-life determinations.",
+          "scopes": []
+        },
+        {
+          "module": "std.nuclear.oklo_sm149",
+          "path": "std/nuclear/oklo_sm149.plumb",
+          "subgroup": "Nuclear",
+          "description": "Standard library module std.nuclear.oklo_sm149.",
+          "scopes": [
+            "std.nuclear.oklo_sm149"
+          ]
+        },
+        {
+          "module": "std.nuclear.reactor_off",
+          "path": "std/nuclear/reactor_off.plumb",
+          "subgroup": "Nuclear",
+          "description": "Double Chooz both-reactors-off candidate count and background summary.",
+          "scopes": []
+        },
+        {
+          "module": "std.nuclear.reno",
+          "path": "std/nuclear/reno.plumb",
+          "subgroup": "Nuclear",
+          "description": "RENO 3800-day near and far candidate rates, backgrounds and rate-ratio summary.",
+          "scopes": []
+        },
+        {
+          "module": "std.nuclear.residential_radon",
+          "path": "std/nuclear/residential_radon.plumb",
+          "subgroup": "Nuclear",
+          "description": "Health Canada home radon survey counts and exceedance summaries.",
+          "scopes": []
+        },
+        {
+          "module": "std.nuclear.water_calorimetry",
+          "path": "std/nuclear/water_calorimetry.plumb",
+          "subgroup": "Nuclear",
+          "description": "Saturated-water enthalpy rise and midpoint heat capacity reconstructed from 31 calorimeter runs.",
+          "scopes": []
+        },
+        {
+          "module": "std.nuclear.water_density",
+          "path": "std/nuclear/water_density.plumb",
+          "subgroup": "Nuclear",
+          "description": "Hydrostatic-weighing density data for liquid water, with relative dilatation and a shared absolute density scale.",
+          "scopes": []
+        },
+        {
+          "module": "std.particle.beta_endpoint",
+          "path": "std/particle/beta_endpoint.plumb",
+          "subgroup": "Particle",
+          "description": "Three-active-neutrino endpoint mass relation and the published KATRIN KNM1–5 confidence set.",
+          "scopes": []
+        },
+        {
+          "module": "std.particle.charm_cp",
+          "path": "std/particle/charm_cp.plumb",
+          "subgroup": "Particle",
+          "description": "Correlated direct CP asymmetry summaries for neutral charm decays to charged kaon and pion pairs.",
+          "scopes": []
+        },
+        {
+          "module": "std.particle.higgs_rates",
+          "path": "std/particle/higgs_rates.plumb",
+          "subgroup": "Particle",
+          "description": "CMS Run 2 diphoton likelihood profile and signal strengths for effective Higgs loop couplings.",
+          "scopes": []
+        },
+        {
+          "module": "std.particle.hvp_running",
+          "path": "std/particle/hvp_running.plumb",
+          "subgroup": "Particle",
+          "description": "Correlated projections of the same BESIII two-pion spectrum into muon g-2 and the running electromagnetic coupling.",
+          "scopes": [
+            "std.particle.hvp_running.checks"
+          ]
+        },
+        {
+          "module": "std.particle.invisible_width",
+          "path": "std/particle/invisible_width.plumb",
+          "subgroup": "Particle",
+          "description": "Updated LEP invisible-width inference with lineage shared by the original line-shape analysis.",
+          "scopes": []
+        },
+        {
+          "module": "std.particle.kaon_leptonic",
+          "path": "std/particle/kaon_leptonic.plumb",
+          "subgroup": "Particle",
+          "description": "Charged-kaon leptonic width ratio and the NA62 inferences in the stated radiative convention.",
+          "scopes": []
+        },
+        {
+          "module": "std.particle.kloe_two_pion",
+          "path": "std/particle/kloe_two_pion.plumb",
+          "subgroup": "Particle",
+          "description": "The matched energy window of the combined KLOE two-pion spectrum and covariance for both dispersion integrals.",
+          "scopes": [
+            "std.particle.kloe_two_pion.checks"
+          ]
+        },
+        {
+          "module": "std.particle.lepton_universality",
+          "path": "std/particle/lepton_universality.plumb",
+          "subgroup": "Particle",
+          "description": "Tree-level W branching ratio into tau and muon flavours, with conditioned ATLAS and CMS summaries.",
+          "scopes": []
+        },
+        {
+          "module": "std.particle.muon_decay",
+          "path": "std/particle/muon_decay.plumb",
+          "subgroup": "Particle",
+          "description": "Michel spectrum shape, local vector-interaction predictions and TWIST results.",
+          "scopes": []
+        },
+        {
+          "module": "std.particle.na64_mu",
+          "path": "std/particle/na64_mu.plumb",
+          "subgroup": "Particle",
+          "description": "Standard library module std.particle.na64_mu.",
+          "scopes": [
+            "std.particle.na64_mu.wp25",
+            "std.particle.na64_mu.wp20"
+          ]
+        },
+        {
+          "module": "std.particle.neutral_b_phase",
+          "path": "std/particle/neutral_b_phase.plumb",
+          "subgroup": "Particle",
+          "description": "CMS and LHCb $B_s$ mixing–decay interference summaries with their published correlations.",
+          "scopes": []
+        },
+        {
+          "module": "std.particle.neutrino_trident",
+          "path": "std/particle/neutrino_trident.plumb",
+          "subgroup": "Particle",
+          "description": "CCFR muonic trident cross section and a heavy-mediator contact prediction.",
+          "scopes": []
+        },
+        {
+          "module": "std.particle.proton_weak_charge",
+          "path": "std/particle/proton_weak_charge.plumb",
+          "subgroup": "Particle",
+          "description": "Qweak elastic asymmetry and proton weak charge, plus the cesium sensitivity region for common quark couplings.",
+          "scopes": []
+        },
+        {
+          "module": "std.particle.qcd_colour_factors",
+          "path": "std/particle/qcd_colour_factors.plumb",
+          "subgroup": "Particle",
+          "description": "Correlated OPAL colour-factor estimates and their SU(N) prediction.",
+          "scopes": []
+        },
+        {
+          "module": "std.particle.top_helicity",
+          "path": "std/particle/top_helicity.plumb",
+          "subgroup": "Particle",
+          "description": "Joint W helicity fractions from top-quark decays and the leading-order prediction.",
+          "scopes": []
+        },
+        {
+          "module": "std.particle.two_pion_spectrum",
+          "path": "std/particle/two_pion_spectrum.plumb",
+          "subgroup": "Particle",
+          "description": "BESIII bare two-pion spectrum, statistical covariance and projection to the leading-order hadronic vacuum-polarization term in muon g-2.",
+          "scopes": []
+        },
+        {
+          "module": "std.particle.z_pole",
+          "path": "std/particle/z_pole.plumb",
+          "subgroup": "Particle",
+          "description": "Correlated LEP-I line-shape summary and light-neutrino invisible-width prediction.",
+          "scopes": []
+        },
+        {
+          "module": "std.weak.ckm_row",
+          "path": "std/weak/ckm_row.plumb",
+          "subgroup": "Weak",
+          "description": "First-row CKM unitarity using kaon decay summaries, lattice inputs and superallowed beta decay.",
+          "scopes": []
+        },
+        {
+          "module": "std.weak.neutron_beta",
+          "path": "std/weak/neutron_beta.plumb",
+          "subgroup": "Weak",
+          "description": "PERKEO III asymmetry and axial-vector ratio, plus the proton-tagged neutron continuum lifetime.",
+          "scopes": []
+        },
+        {
+          "module": "std.weak.nuclear_form_factors",
+          "path": "std/weak/nuclear_form_factors.plumb",
+          "subgroup": "Weak",
+          "description": "PREX-II and CREX helicity asymmetries and weak form-factor summaries for lead-208 and calcium-48.",
+          "scopes": []
+        },
+        {
+          "module": "std.weak.semileptonic",
+          "path": "std/weak/semileptonic.plumb",
+          "subgroup": "Weak",
+          "description": "Superallowed Fermi normalization and the relation between neutron beta lifetime, axial coupling and the vector-current strength.",
+          "scopes": []
+        }
+      ]
+    },
+    {
+      "id": "atomic",
+      "name": "Atomic, Molecular & Quantum",
+      "shortName": "Atomic & Quantum",
+      "namespace": "std.atomic · std.quantum",
+      "blurb": "Spectroscopy, clocks, hydrogenic shifts, Bell tests, optics, and precision molecular measurements.",
+      "moduleCount": 20,
+      "scopeCount": 4,
+      "modules": [
+        {
+          "module": "std.atomic",
+          "path": "std/atomic.plumb",
+          "subgroup": "General",
+          "description": "Hydrogen Lamb interval role; fine-structure constant records, their consistency checks and the std.atomic.alpha_variation scope.",
+          "scopes": [
+            "std.atomic.alpha_variation"
+          ]
+        },
+        {
+          "module": "std.atomic.absorbers",
+          "path": "std/atomic/absorbers.plumb",
+          "subgroup": "Atomic",
+          "description": "Fractional change in the proton-to-electron mass ratio between one absorber and today's laboratory.",
+          "scopes": []
+        },
+        {
+          "module": "std.atomic.clock_drifts",
+          "path": "std/atomic/clock_drifts.plumb",
+          "subgroup": "Atomic",
+          "description": "Lange et al. , Phys.",
+          "scopes": []
+        },
+        {
+          "module": "std.atomic.electron_moment",
+          "path": "std/atomic/electron_moment.plumb",
+          "subgroup": "Atomic",
+          "description": "Measured electron anomaly, QED predictions from caesium and rubidium recoil, and shared lineage with the electron-anomaly inference of $\\alpha$.",
+          "scopes": []
+        },
+        {
+          "module": "std.atomic.hydrogen_radius_network",
+          "path": "std/atomic/hydrogen_radius_network.plumb",
+          "subgroup": "Atomic",
+          "description": "Electronic hydrogen frequency and radius summaries, with a common radius and Rydberg-constant model.",
+          "scopes": []
+        },
+        {
+          "module": "std.atomic.hydrogenic_scalar",
+          "path": "std/atomic/hydrogenic_scalar.plumb",
+          "subgroup": "Atomic",
+          "description": "Standard library module std.atomic.hydrogenic_scalar.",
+          "scopes": [
+            "std.atomic.hydrogenic_scalar.transitions",
+            "std.atomic.hydrogenic_scalar.rydberg_free_transitions"
+          ]
+        },
+        {
+          "module": "std.atomic.mu_variation",
+          "path": "std/atomic/mu_variation.plumb",
+          "subgroup": "Atomic",
+          "description": "The absorber shift and the laboratory slope probe different epochs in a proposed mass history.",
+          "scopes": [
+            "std.atomic.mu_variation"
+          ]
+        },
+        {
+          "module": "std.atomic.muonic_hydrogen",
+          "path": "std/atomic/muonic_hydrogen.plumb",
+          "subgroup": "Atomic",
+          "description": "Muonic hydrogen singlet and triplet lines, Lamb and hyperfine intervals, and conditioned proton radii.",
+          "scopes": []
+        },
+        {
+          "module": "std.atomic.optical_clocks",
+          "path": "std/atomic/optical_clocks.plumb",
+          "subgroup": "Atomic",
+          "description": "The 2025 BACON Al⁺, Yb and Sr frequency-ratio summary, joint covariance and ratio closure rule.",
+          "scopes": []
+        },
+        {
+          "module": "std.atomic.positronium",
+          "path": "std/atomic/positronium.plumb",
+          "subgroup": "Atomic",
+          "description": "Triplet positronium optical and microwave intervals and bound-state QED predictions.",
+          "scopes": []
+        },
+        {
+          "module": "std.atomic.proton_radius",
+          "path": "std/atomic/proton_radius.plumb",
+          "subgroup": "Atomic",
+          "description": "The 2010 muonic hydrogen transition and proton radius, plus the PRad electron-scattering radius.",
+          "scopes": []
+        },
+        {
+          "module": "std.atomic.spectroscopy",
+          "path": "std/atomic/spectroscopy.plumb",
+          "subgroup": "Atomic",
+          "description": "Hydrogen 4P fine and hyperfine splitting, with a comparison to the resolved F=1 interval.",
+          "scopes": []
+        },
+        {
+          "module": "std.molecular.co_rotation",
+          "path": "std/molecular/co_rotation.plumb",
+          "subgroup": "Molecular",
+          "description": "Six carbon monoxide rotational frequencies, with rigid-rotor and centrifugal-distortion predictions.",
+          "scopes": []
+        },
+        {
+          "module": "std.molecular.electron_dipole",
+          "path": "std/molecular/electron_dipole.plumb",
+          "subgroup": "Molecular",
+          "description": "ThO and HfF⁺ reversal channels and their electron dipole and scalar-coupling responses.",
+          "scopes": []
+        },
+        {
+          "module": "std.optics.fresnel",
+          "path": "std/optics/fresnel.plumb",
+          "subgroup": "Optics",
+          "description": "S- and P-polarized first-surface reflectance at a lossless dielectric interface.",
+          "scopes": []
+        },
+        {
+          "module": "std.optics.fused_silica",
+          "path": "std/optics/fused_silica.plumb",
+          "subgroup": "Optics",
+          "description": "Bulk fused-silica phase and group indices and standard-air wavelength conversion.",
+          "scopes": []
+        },
+        {
+          "module": "std.quantum",
+          "path": "std/quantum.plumb",
+          "subgroup": "General",
+          "description": "CHSH local and quantum bounds, chsh_within(S, B), and the Storz 2023 loophole-free record and checks.",
+          "scopes": []
+        },
+        {
+          "module": "std.quantum.bell_trials",
+          "path": "std/quantum/bell_trials.plumb",
+          "subgroup": "Quantum",
+          "description": "Finite-sample CHSH win probabilities for event-ready trials with bounded setting bias.",
+          "scopes": []
+        },
+        {
+          "module": "std.quantum.heralded_anticorrelation",
+          "path": "std/quantum/heralded_anticorrelation.plumb",
+          "subgroup": "Quantum",
+          "description": "Herald-conditioned click statistics and bounds on coincidence deficits.",
+          "scopes": []
+        },
+        {
+          "module": "std.quantum.neutron_gravity",
+          "path": "std/quantum/neutron_gravity.plumb",
+          "subgroup": "Quantum",
+          "description": "Neutron transition frequencies and predictions for gravitational levels above a reflecting plane.",
+          "scopes": []
+        }
+      ]
+    },
+    {
+      "id": "condensed",
+      "name": "Condensed Matter, Materials & Metrology",
+      "shortName": "Condensed Matter",
+      "namespace": "std.condensed · std.materials",
+      "blurb": "Transport, superconductivity, thermoelasticity, electrical standards, and precision metrology.",
+      "moduleCount": 22,
+      "scopeCount": 0,
+      "modules": [
+        {
+          "module": "std.condensed.cubic_diffraction",
+          "path": "std/condensed/cubic_diffraction.plumb",
+          "subgroup": "Condensed",
+          "description": "First-order Bragg angles and interplanar spacings for indexed cubic reflections.",
+          "scopes": []
+        },
+        {
+          "module": "std.condensed.elastic_sto",
+          "path": "std/condensed/elastic_sto.plumb",
+          "subgroup": "Condensed",
+          "description": "Room-temperature SrTiO₃ echo times and cubic elastic predictions for two specimen directions.",
+          "scopes": []
+        },
+        {
+          "module": "std.condensed.flux_quantization",
+          "path": "std/condensed/flux_quantization.plumb",
+          "subgroup": "Condensed",
+          "description": "Fluxoid winding step and the Deaver–Fairbank tin first trapped-flux plateau.",
+          "scopes": []
+        },
+        {
+          "module": "std.condensed.graphene_transport",
+          "path": "std/condensed/graphene_transport.plumb",
+          "subgroup": "Condensed",
+          "description": "Graphene sheet transport from Johnson-noise thermometry and the elastic Wiedemann–Franz reference.",
+          "scopes": []
+        },
+        {
+          "module": "std.condensed.hall_fractional",
+          "path": "std/condensed/hall_fractional.plumb",
+          "subgroup": "Condensed",
+          "description": "Six finite-current Hall bridge readings, leakage and rectification bounds, and the zero-dissipation fit interval.",
+          "scopes": []
+        },
+        {
+          "module": "std.condensed.little_parks",
+          "path": "std/condensed/little_parks.plumb",
+          "subgroup": "Condensed",
+          "description": "Fluxoid field-period prediction and calorimetric period for aluminium rings.",
+          "scopes": []
+        },
+        {
+          "module": "std.condensed.low_dimensional_graphene",
+          "path": "std/condensed/low_dimensional_graphene.plumb",
+          "subgroup": "Condensed",
+          "description": "Suspended monolayer graphene transmittance and its Dirac-sheet optical prediction.",
+          "scopes": []
+        },
+        {
+          "module": "std.condensed.magnetic_criticality",
+          "path": "std/condensed/magnetic_criticality.plumb",
+          "subgroup": "Condensed",
+          "description": "Ultrathin Fe/W(110) susceptibility exponent and Ising and Curie–Weiss predictions.",
+          "scopes": []
+        },
+        {
+          "module": "std.condensed.neutron_bragg_edge",
+          "path": "std/condensed/neutron_bragg_edge.plumb",
+          "subgroup": "Condensed",
+          "description": "Paired nickel diffraction spacings and transmission edges with a common cubic lattice parameter.",
+          "scopes": []
+        },
+        {
+          "module": "std.condensed.oxygen_host_shift",
+          "path": "std/condensed/oxygen_host_shift.plumb",
+          "subgroup": "Condensed",
+          "description": "Infrared oxygen line shift between two silicon isotope hosts and a volume-shift estimate.",
+          "scopes": []
+        },
+        {
+          "module": "std.condensed.semiconductor_bandgap",
+          "path": "std/condensed/semiconductor_bandgap.plumb",
+          "subgroup": "Condensed",
+          "description": "Silicon absorption edges over 11 temperatures and a Varshni temperature-dependence model.",
+          "scopes": []
+        },
+        {
+          "module": "std.condensed.silicon_640g",
+          "path": "std/condensed/silicon_640g.plumb",
+          "subgroup": "Condensed",
+          "description": "NIST SRM 640g silicon lattice-parameter table, Type A uncertainty and Bragg line positions.",
+          "scopes": []
+        },
+        {
+          "module": "std.condensed.silicon_640g_bottles",
+          "path": "std/condensed/silicon_640g_bottles.plumb",
+          "subgroup": "Condensed",
+          "description": "One-way ANOVA reconstruction for the NIST silicon bottle preparations.",
+          "scopes": []
+        },
+        {
+          "module": "std.condensed.superfluid_helium",
+          "path": "std/condensed/superfluid_helium.plumb",
+          "subgroup": "Condensed",
+          "description": "Helium-4 heat capacity and second-sound summaries near the lambda transition, with Josephson hyperscaling checks.",
+          "scopes": []
+        },
+        {
+          "module": "std.condensed.thermal_conductance_quantum",
+          "path": "std/condensed/thermal_conductance_quantum.plumb",
+          "subgroup": "Condensed",
+          "description": "Single-mode ballistic heat current at finite bias and the differential thermal conductance quantum.",
+          "scopes": []
+        },
+        {
+          "module": "std.materials",
+          "path": "std/materials.plumb",
+          "subgroup": "General",
+          "description": "Exact R_K: Ohm and K_J: Hz/V, quantum Hall universality, superconducting gap ratios and diamond heat capacity.",
+          "scopes": []
+        },
+        {
+          "module": "std.materials.polymer_rheology",
+          "path": "std/materials/polymer_rheology.plumb",
+          "subgroup": "Materials",
+          "description": "NIST SRM 2490 steady-shear viscosity and coverage intervals across shear rates.",
+          "scopes": []
+        },
+        {
+          "module": "std.materials.thermal_response",
+          "path": "std/materials/thermal_response.plumb",
+          "subgroup": "Materials",
+          "description": "Free thermal expansion and the 62.5–350 K strain spline for the NIST SRM 736 copper reference.",
+          "scopes": []
+        },
+        {
+          "module": "std.materials.thermoelasticity",
+          "path": "std/materials/thermoelasticity.plumb",
+          "subgroup": "Materials",
+          "description": "Same-state relations among expansion, compressibility and heat capacities.",
+          "scopes": []
+        },
+        {
+          "module": "std.metrology.electrical",
+          "path": "std/metrology/electrical.plumb",
+          "subgroup": "Metrology",
+          "description": "Josephson voltage, integer quantum Hall resistance and current transfer using the SI defining constants.",
+          "scopes": []
+        },
+        {
+          "module": "std.metrology.gravitational_constant",
+          "path": "std/metrology/gravitational_constant.plumb",
+          "subgroup": "Metrology",
+          "description": "The correlated CODATA 2022 adjustment of Newton’s constant and its common uncertainty expansion.",
+          "scopes": []
+        },
+        {
+          "module": "std.metrology.planck_determinations",
+          "path": "std/metrology/planck_determinations.plumb",
+          "subgroup": "Metrology",
+          "description": "Pre-2019 determinations of the Planck constant using silicon spheres and Kibble balances, with adjustment lineage.",
+          "scopes": []
+        }
+      ]
+    },
+    {
+      "id": "thermo",
+      "name": "Thermodynamics, Fluids & Plasma",
+      "shortName": "Thermo & Fluids",
+      "namespace": "std.thermo · std.fluids",
+      "blurb": "Blackbody radiation, statistical physics, fluids, soft matter, acoustics, and space plasmas.",
+      "moduleCount": 17,
+      "scopeCount": 0,
+      "modules": [
+        {
+          "module": "std.acoustics.gas_thermometry",
+          "path": "std/acoustics/gas_thermometry.plumb",
+          "subgroup": "Acoustics",
+          "description": "Acoustic gas constant from the zero-density, zero-frequency sound-speed intercept.",
+          "scopes": []
+        },
+        {
+          "module": "std.fluids.hfe7300",
+          "path": "std/fluids/hfe7300.plumb",
+          "subgroup": "Fluids",
+          "description": "HFE-7300 density, calorimetry and compressibility relations for acoustic closure.",
+          "scopes": []
+        },
+        {
+          "module": "std.fluids.oscillatory_rheology",
+          "path": "std/fluids/oscillatory_rheology.plumb",
+          "subgroup": "Fluids",
+          "description": "NIST SRM 2490 complex viscosity and comparison with steady viscosity at matched rates.",
+          "scopes": []
+        },
+        {
+          "module": "std.fluids.superpipe",
+          "path": "std/fluids/superpipe.plumb",
+          "subgroup": "Fluids",
+          "description": "Smooth-pipe friction observations, Darcy and Fanning conversions, and friction correlations.",
+          "scopes": []
+        },
+        {
+          "module": "std.fluids.wave_dispersion",
+          "path": "std/fluids/wave_dispersion.plumb",
+          "subgroup": "Fluids",
+          "description": "Deep-water capillary–gravity dispersion, surface-tension inputs and optical reductions.",
+          "scopes": []
+        },
+        {
+          "module": "std.plasma.qtn_density",
+          "path": "std/plasma/qtn_density.plumb",
+          "subgroup": "Plasma",
+          "description": "Parker Solar Probe electron densities from quasi-thermal noise and time-matched proton densities.",
+          "scopes": []
+        },
+        {
+          "module": "std.plasma.solar_wind",
+          "path": "std/plasma/solar_wind.plumb",
+          "subgroup": "Plasma",
+          "description": "Parker Solar Probe co-sampled field and proton window means and tests of the isotropic Walén relation.",
+          "scopes": []
+        },
+        {
+          "module": "std.soft_matter.brownian_diffusion",
+          "path": "std/soft_matter/brownian_diffusion.plumb",
+          "subgroup": "Soft Matter",
+          "description": "Stokes–Einstein diffusion and tracking corrections for exposure and localization variance.",
+          "scopes": []
+        },
+        {
+          "module": "std.soft_matter.capillarity",
+          "path": "std/soft_matter/capillarity.plumb",
+          "subgroup": "Soft Matter",
+          "description": "Static Young–Laplace pressure, Jurin rise and the projected surface tension.",
+          "scopes": []
+        },
+        {
+          "module": "std.statphys.fluctuation_work",
+          "path": "std/statphys/fluctuation_work.plumb",
+          "subgroup": "Statphys",
+          "description": "Jarzynski weights and Crooks ratios for published forward and reverse work in a driven harmonic trap.",
+          "scopes": []
+        },
+        {
+          "module": "std.statphys.gas_compression",
+          "path": "std/statphys/gas_compression.plumb",
+          "subgroup": "Statphys",
+          "description": "Boyle’s air compression table and pressure–volume ratios.",
+          "scopes": []
+        },
+        {
+          "module": "std.statphys.magnet_3c90",
+          "path": "std/statphys/magnet_3c90.plumb",
+          "subgroup": "Statphys",
+          "description": "Cycle-integrated magnetic loss for a published Princeton MagNet 3C90 recording.",
+          "scopes": []
+        },
+        {
+          "module": "std.statphys.magnetic_loss",
+          "path": "std/statphys/magnetic_loss.plumb",
+          "subgroup": "Statphys",
+          "description": "Signed work and power loss from a closed magnetic hysteresis loop.",
+          "scopes": []
+        },
+        {
+          "module": "std.statphys.unitary_fermi",
+          "path": "std/statphys/unitary_fermi.plumb",
+          "subgroup": "Statphys",
+          "description": "Spin-balanced lithium-6 equation-of-state and virial thermometry comparisons.",
+          "scopes": []
+        },
+        {
+          "module": "std.thermo",
+          "path": "std/thermo.plumb",
+          "subgroup": "General",
+          "description": "Stefan–Boltzmann and radiation constants, Carnot and Curzon–Ahlborn claims, and the CMB temperature to photon-density rule.",
+          "scopes": []
+        },
+        {
+          "module": "std.thermo.absolute_thermometry",
+          "path": "std/thermo/absolute_thermometry.plumb",
+          "subgroup": "Thermo",
+          "description": "Three historical FIRAS temperature determinations, shared calibrator lineage and the WMAP velocity-fit table.",
+          "scopes": []
+        },
+        {
+          "module": "std.thermo.firas_covariance",
+          "path": "std/thermo/firas_covariance.plumb",
+          "subgroup": "Thermo",
+          "description": "FIRAS frequency noise covariance reconstructed from the published lag correlations and channel uncertainties.",
+          "scopes": []
+        }
+      ]
+    },
+    {
+      "id": "core",
+      "name": "Core, Math & Detectors",
+      "shortName": "Core & Math",
+      "namespace": "std.core · std.math",
+      "blurb": "SI & CODATA constants, mathematical helpers, statistical utilities, detectors, and radiation metrology.",
+      "moduleCount": 12,
+      "scopeCount": 0,
+      "modules": [
+        {
+          "module": "std.core",
+          "path": "std/core.plumb",
+          "subgroup": "General",
+          "description": "SI and IAU constants including c, h, hbar, k_B, e_charge: C, N_A: 1/mol, R_gas: J/mol/K, AU, pc, and GM_sun: m^3/s^2. Supplies adopted m_e and G and the uncertainty-bearing CODATA 2022 records m_e_codata2022 and G_codata2022.",
+          "scopes": []
+        },
+        {
+          "module": "std.detectors.germanium_ionization",
+          "path": "std/detectors/germanium_ionization.plumb",
+          "subgroup": "Detectors",
+          "description": "Germanium nuclear-recoil quenching, the calibrated Lindhard response and lineage shared with the CONUS+ fit.",
+          "scopes": []
+        },
+        {
+          "module": "std.detectors.silicon_ionization",
+          "path": "std/detectors/silicon_ionization.plumb",
+          "subgroup": "Detectors",
+          "description": "Mean energy per collected electron–hole pair and full-energy manganese X-ray charge yields in silicon.",
+          "scopes": []
+        },
+        {
+          "module": "std.math.correlated_estimates",
+          "path": "std/math/correlated_estimates.plumb",
+          "subgroup": "Math",
+          "description": "Two-input best linear unbiased estimation (BLUE), its covariance conditions and variance identities.",
+          "scopes": []
+        },
+        {
+          "module": "std.math.quadrature",
+          "path": "std/math/quadrature.plumb",
+          "subgroup": "Math",
+          "description": "gauss_legendre_8, the eight-point Gauss–Legendre rule on [-1, 1] as a node, weight table, with its moments through degree 15 certified. A candidate that folds over it adds no numeric literals to its price. The weights sum to exactly 2, math.gauss_legendre_8_measure certifies the rule as a symmetric positive measure, and std.cosmology.lcdm and std.cosmology.cpl evaluate their distances and ages with it. gauss_legendre_8_moment_defect(k) gives the rule's Chebyshev moment defects, which the Bernstein error helpers sum before bounding the remaining Chebyshev tail.",
+          "scopes": []
+        },
+        {
+          "module": "std.math.rational",
+          "path": "std/math/rational.plumb",
+          "subgroup": "Math",
+          "description": "equal_half_weights, a Lean proof that two equal half-weights sum to one.",
+          "scopes": []
+        },
+        {
+          "module": "std.planetary.jupiter_gravity",
+          "path": "std/planetary/jupiter_gravity.plumb",
+          "subgroup": "Planetary",
+          "description": "Juno’s PJ3 and PJ6 joint gravity solution for Jupiter. Five odd zonal harmonics test equatorial symmetry separately using the published uncertainty scales.",
+          "scopes": []
+        },
+        {
+          "module": "std.radiation.detector_response",
+          "path": "std/radiation/detector_response.plumb",
+          "subgroup": "Radiation",
+          "description": "Fermi GBM NaI pulse-height widths and energy-dependent response models from ground calibration.",
+          "scopes": []
+        },
+        {
+          "module": "std.radiation.environmental_activity",
+          "path": "std/radiation/environmental_activity.plumb",
+          "subgroup": "Radiation",
+          "description": "IAEA radiocaesium comparisons on preserved Irish Sea water, with decay corrections and reported limits.",
+          "scopes": []
+        },
+        {
+          "module": "std.radiation.steel_toughness",
+          "path": "std/radiation/steel_toughness.plumb",
+          "subgroup": "Radiation",
+          "description": "Charpy impact energies from matched NIST reference lots and independent ATMS tests.",
+          "scopes": []
+        },
+        {
+          "module": "std.radiation.steel_toughness.ll198_production",
+          "path": "std/radiation/steel_toughness/ll198_production.plumb",
+          "subgroup": "Steel Toughness",
+          "description": "NIST reference lot LL-198 impact energies by production machine.",
+          "scopes": []
+        },
+        {
+          "module": "std.statistics",
+          "path": "std/statistics.plumb",
+          "subgroup": "General",
+          "description": "The dimensionless common-mean role, the Birge ratio and chi-square under a common uncertainty scale.",
+          "scopes": []
+        }
+      ]
+    }
+  ]
+}
