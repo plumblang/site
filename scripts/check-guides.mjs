@@ -91,7 +91,7 @@ function run(binary, examples) {
   const env = { ...process.env, PLUMB_OFFLINE: '1', PLUMB_RESULT_CACHE_DIR: path.join(cwd, 'cache') };
   delete env.PLUMB_STD_DATA_DIR;
   try {
-    for (const { code, file } of examples) {
+    for (const { code, file, expected } of examples) {
       fs.writeFileSync(path.join(cwd, 'example.plumb'), code);
       const run = spawnSync(binary, ['check', 'example.plumb', '--json'], {
         cwd, env, encoding: 'utf8',
@@ -106,9 +106,11 @@ function run(binary, examples) {
         assert.equal(result.findings.check_consistent.measures.chi2, '1/4');
         assert.equal(result.findings.check_conflict.measures.chi2, '25');
       }
-      if (file === 'SKILL.md') {
-        assert.equal(result.findings.test.measures.chi2, '9/4');
-        assert.equal(result.findings.test.disposition.outcome.outcome, 'compared');
+      if (expected) {
+        const [name, score] = expected;
+        assert.deepEqual(Object.keys(result.findings), [name], file);
+        assert.equal(result.findings[name].measures.chi2, score, file);
+        assert.equal(result.findings[name].disposition.outcome.outcome, 'compared', file);
       }
     }
   } finally {
@@ -139,9 +141,12 @@ for (const [name, prefix, binary] of [
   assert.match(skill, /^---\nname: plumb\ndescription: .+\n---\n/);
   assert(raw.includes(`(${root.origin}${skillPath})`), name);
   assert(read(`dist${folder}/quickstart.md`).includes(`(${root.origin}${skillPath})`), name);
-  const example = skill.match(/```plumb\n([\s\S]*?)\n```/);
-  assert(example, 'Missing skill example');
-  examples.push({ code: example[1] + '\n', file: 'SKILL.md' });
+  const snippets = [...skill.matchAll(/```plumb\n([\s\S]*?)\n```/g)];
+  const scores = [['test', '9/4'], ['joint', '2']];
+  assert.equal(snippets.length, scores.length, 'Check every skill example');
+  for (const [i, [, code]] of snippets.entries()) {
+    examples.push({ code: code + '\n', file: 'SKILL.md', expected: scores[i] });
+  }
   if (binary && !builds.skills?.[ref]) {
     const embedded = spawnSync(binary, ['doc', '--offline', '--skill'], { encoding: 'utf8' });
     assert.equal(embedded.status, 0, embedded.stderr);

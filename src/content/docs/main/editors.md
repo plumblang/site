@@ -7,7 +7,7 @@ section: "Getting Started"
 description: "Live diagnostics, go-to-definition, formatting, and syntax highlighting for VS Code, Neovim, Helix, and Zed."
 version: "main"
 ---
-For the Study view and the syntax in this guide, build the extension from [the same checkout](https://github.com/plumblang/plumb/tree/a15fa5891e6266c0496b419284a4712f4d4ec475/editors/vscode). In `editors/vscode` run `npm ci` and `npm run package`. In VS Code, choose **Extensions: Install from VSIX** and select the generated file. Set `plumb.path` to the absolute path of the [source build](/docs/main#install).
+For the Study view and the syntax in this guide, build the extension from [the same checkout](https://github.com/plumblang/plumb/tree/8003bd9a32e2114805130ee9f0bd8467b3aba04f/editors/vscode). In `editors/vscode` run `npm ci` and `npm run package`. In VS Code, choose **Extensions: Install from VSIX** and select the generated file. Set `plumb.path` to the absolute path of the [source build](/docs/main#install).
 
 Tree-sitter highlights `.plumb` files using the grammar from a local checkout.
 For language-server features, install a Plumb build that includes `plumb lsp`
@@ -21,11 +21,11 @@ Install the **Plumb** extension (`sprajs.plumb`) from the
 (Cursor, Windsurf, VSCodium) for syntax highlighting, snippets, and `plumb lsp`
 integration. You can also download the signed `.vsix` from
 [GitHub Releases](https://github.com/plumblang/plumb/releases/latest) or build
-locally with `npm ci && npm test && npm run package` in [editors/vscode/](https://github.com/plumblang/plumb/tree/a15fa5891e6266c0496b419284a4712f4d4ec475/editors/vscode).
+locally with `npm ci && npm test && npm run package` in [editors/vscode/](https://github.com/plumblang/plumb/tree/8003bd9a32e2114805130ee9f0bd8467b3aba04f/editors/vscode).
 
 Open a local `.plumb` file and choose **Plumb: Open Study View** to inspect
 live expression holes, select a named experiment, check saved obligations
-and follow their explanations. The [Study walkthrough](https://github.com/plumblang/plumb/blob/a15fa5891e6266c0496b419284a4712f4d4ec475/editors/vscode/README.md)
+and follow their explanations. The [Study walkthrough](https://github.com/plumblang/plumb/blob/8003bd9a32e2114805130ee9f0bd8467b3aba04f/editors/vscode/README.md)
 also covers dependency navigation, receipt changes and offline replay.
 
 ## Neovim
