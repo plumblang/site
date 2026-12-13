@@ -15,6 +15,13 @@ The installer guide at [`/docs`](https://plumb-lang.sh/docs) uses the release ta
 
 To rebuild the current guides, fetch the two Git objects in `../plumb` and run `npm run sync`. Set `PLUMB_REPO` to use a different local Plumb checkout. Sync reads committed files from each revision and leaves the compiler checkout untouched.
 
+Sync also publishes the agent skill at `/skills/plumb/SKILL.md` and
+`/docs/main/skills/plumb/SKILL.md`. The installer for 0.4.0 predates
+the bundled skill. Fetch the commit under `skills.v0.4.0` in
+`src/config/versions.json` for its tested copy. Remove that override
+when advancing to a release that includes the skill. Run `check:docs`
+with both binaries to exercise each example and compare bundled copies.
+
 To advance the source guide, use the following commands.
 
 ```sh

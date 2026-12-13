@@ -13,8 +13,32 @@ const pages = new Map();
 const errors = new Set();
 
 function walk(node, visit) {
-  if (node.tagName) visit(node.tagName, Object.fromEntries(node.attrs.map((a) => [a.name, a.value])));
+  if (node.tagName) visit(node.tagName, Object.fromEntries(node.attrs.map((a) => [a.name, a.value])), node);
   for (const child of node.childNodes ?? []) walk(child, visit);
+}
+
+function content(node) {
+  return node.nodeName === '#text' ? node.value : (node.childNodes ?? []).map(content).join('');
+}
+
+function checkHandoff(home) {
+  const messages = new Map();
+  const buttons = new Set();
+  let download, link;
+  walk(home, (tag, attrs, node) => {
+    if (tag === 'button' && attrs['data-message']) buttons.add(attrs['data-message']);
+    if (attrs.id?.endsWith('-message')) messages.set(attrs.id, content(node));
+    if (tag === 'a' && attrs.download === 'SKILL.md') download = attrs.href;
+    if (tag === 'a' && attrs.href === '#agents') link = content(node).trim();
+  });
+  assert.match(link, /Onboard your agent/);
+  assert.equal(download, '/skills/plumb/SKILL.md');
+  for (const id of ['skill-message', 'plain-message']) {
+    assert(buttons.has(id), 'Missing copy button for ' + id);
+    assert.match(messages.get(id), /plumb doc quickstart/);
+  }
+  assert(messages.get('skill-message').includes(root.origin + download));
+  assert.match(messages.get('plain-message'), /plumb check main\.plumb --out result/);
 }
 
 for (const filename of fs.readdirSync('dist', { recursive: true })) {
@@ -23,7 +47,9 @@ for (const filename of fs.readdirSync('dist', { recursive: true })) {
   const ids = new Set();
   const links = [];
   const main = url.startsWith('/docs/main');
-  walk(parse(read('dist/' + filename)), (tag, attrs) => {
+  const page = parse(read('dist/' + filename));
+  if (url === '/') checkHandoff(page);
+  walk(page, (tag, attrs) => {
     if (attrs.id) {
       if (ids.has(attrs.id)) errors.add(`${url}: duplicate ID ${attrs.id}`);
       ids.add(attrs.id);
@@ -80,6 +106,10 @@ function run(binary, examples) {
         assert.equal(result.findings.check_consistent.measures.chi2, '1/4');
         assert.equal(result.findings.check_conflict.measures.chi2, '25');
       }
+      if (file === 'SKILL.md') {
+        assert.equal(result.findings.test.measures.chi2, '9/4');
+        assert.equal(result.findings.test.disposition.outcome.outcome, 'compared');
+      }
     }
   } finally {
     fs.rmSync(cwd, { force: true, recursive: true });
@@ -104,6 +134,19 @@ for (const [name, prefix, binary] of [
     checkLink(name + ' index', href);
   }
   const examples = [];
+  const skillPath = `${prefix}/skills/plumb/SKILL.md`;
+  const skill = read('dist' + skillPath);
+  assert.match(skill, /^---\nname: plumb\ndescription: .+\n---\n/);
+  assert(raw.includes(`(${root.origin}${skillPath})`), name);
+  assert(read(`dist${folder}/quickstart.md`).includes(`(${root.origin}${skillPath})`), name);
+  const example = skill.match(/```plumb\n([\s\S]*?)\n```/);
+  assert(example, 'Missing skill example');
+  examples.push({ code: example[1] + '\n', file: 'SKILL.md' });
+  if (binary && !builds.skills?.[ref]) {
+    const embedded = spawnSync(binary, ['doc', '--offline', '--skill'], { encoding: 'utf8' });
+    assert.equal(embedded.status, 0, embedded.stderr);
+    assert.equal(embedded.stdout, skill, name + ' skill differs from the CLI');
+  }
   for (const file of fs.readdirSync('dist' + folder).filter((path) => path.endsWith('.md'))) {
     const text = read(`dist${folder}/${file}`);
     assert(text.includes(`[Plumb ${ref}]`), file);

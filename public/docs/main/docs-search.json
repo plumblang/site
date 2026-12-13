@@ -63,6 +63,13 @@
     "snippet": "Installing a library never authorizes a candidate grant or sets a budget. Libraries cannot contain scopes, audit directives or Lean sidecars. To use library observations in a referee, review the modules your scope reaches, including their imports, raw data, units and conditioning. Write the scope and its allowed premises in a separate local .plumb file. After review, run plumb lock --review-libraries. This updates the whole workspace lock. The same review is required to change pinned library contents. If you receive a complete study, review its local scopes and lock before trusting the results"
   },
   {
+    "title": "Use a coding agent",
+    "chapter": "Quickstart",
+    "section": "Getting Started · Quickstart",
+    "href": "/docs/main#use-a-coding-agent",
+    "snippet": "Give your agent the Plumb skill with your question and data. Ask it to run the check and return the source, evidence and any assumptions that limit the conclusion. If your agent cannot load a skill, have it read plumb doc quickstart from the installed CLI."
+  },
+  {
     "title": "Prepare the examples for offline use",
     "chapter": "Quickstart",
     "section": "Getting Started · Quickstart",
@@ -103,6 +110,13 @@
     "section": "Getting Started · What Plumb Checks",
     "href": "/docs/main/mental-model#read-the-guide-offline",
     "snippet": ""
+  },
+  {
+    "title": "Onboard your agent",
+    "chapter": "What Plumb Checks",
+    "section": "Getting Started · What Plumb Checks",
+    "href": "/docs/main/mental-model#onboard-your-agent",
+    "snippet": "Run plumb doc --skill to print the Plumb skill for this installation. Save the output as SKILL.md in a new plumb skill directory or share the text with your agent. Include the data, the prediction and the criterion for agreement. Ask for the runnable analysis, the receipt or diagnostic and an explanation of any assumption the result depends on."
   },
   {
     "title": "Editor & LSP Setup",

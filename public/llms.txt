@@ -5,6 +5,7 @@
 > measurements and definitions from `std`.
 
 - This guide matches Plumb release 0.4.0.
+- [Plumb agent skill](https://plumb-lang.sh/skills/plumb/SKILL.md)
 - For the pinned source build see https://plumb-lang.sh/docs/main/llms.txt.
 - Website: https://plumb-lang.sh
 - Full single-file guide: https://plumb-lang.sh/llms-full.txt

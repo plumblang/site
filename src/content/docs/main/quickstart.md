@@ -338,8 +338,8 @@ its allowed premises in a separate local `.plumb` file. After review, run
 The same review is required to change pinned library contents. If you receive
 a complete study, review its local scopes and lock before trusting the results.
 
-The [muon lifetime study](https://github.com/plumblang/plumb/blob/85cec04424108a5e1c891d398969447522a525a4/examples/particle/muon_decay/rates.plumb) uses
-a [local referee](https://github.com/plumblang/plumb/blob/85cec04424108a5e1c891d398969447522a525a4/examples/particle/muon_decay/referee.plumb) and two libraries.
+The [muon lifetime study](https://github.com/plumblang/plumb/blob/a15fa5891e6266c0496b419284a4712f4d4ec475/examples/particle/muon_decay/rates.plumb) uses
+a [local referee](https://github.com/plumblang/plumb/blob/a15fa5891e6266c0496b419284a4712f4d4ec475/examples/particle/muon_decay/referee.plumb) and two libraries.
 It tests illustrative fixed decay rates against [MuLan's combined lifetime,
 Eq. (22) and Table V](https://arxiv.org/pdf/1211.0960#page=28). From that
 study's folder, run the three audits.
@@ -359,6 +359,13 @@ same Plumb build. Library imports never download data. If a standard module
 needs additional data, fetch it explicitly with `plumb data fetch <module>` before
 going offline or bring a local mirror. Verify the study with
 `plumb --offline validate .` on the receiving machine.
+
+## Use a coding agent
+
+Give your agent the [Plumb skill](https://plumb-lang.sh/docs/main/skills/plumb/SKILL.md) with your question and data.
+Ask it to run the check and return the source, evidence and any assumptions
+that limit the conclusion. If your agent cannot load a skill, have it read
+`plumb doc quickstart` from the installed CLI.
 
 ## Prepare the examples for offline use
 

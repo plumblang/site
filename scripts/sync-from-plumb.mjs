@@ -127,8 +127,22 @@ const rawGuide = Object.fromEntries(
   GUIDE_FILES.map((file) => [file, readPlumbFile(`guide/${file}`)]),
 );
 const rawEditors = readPlumbFile('editors/README.md');
+const skillPath = 'skills/plumb/SKILL.md';
+// An installer published before the skill can use a separately tested revision.
+const skillRef = versions.skills?.[GIT_REF] ?? GIT_REF;
+const skill = git('show', `${skillRef}:${skillPath}`);
+const skillUrl = `${SITE_URL}${assetBase}/${skillPath}`;
+ensureDir(path.join(editionDir, path.dirname(skillPath)));
+fs.writeFileSync(path.join(editionDir, skillPath), skill, 'utf8');
 
 rawGuide['02-quickstart.md'] += `
+## Use a coding agent
+
+Give your agent the [Plumb skill](${skillUrl}) with your question and data.
+Ask it to run the check and return the source, evidence and any assumptions
+that limit the conclusion. If your agent cannot load a skill, have it read
+\`plumb doc quickstart\` from the installed CLI.
+
 ## Prepare the examples for offline use
 
 The speed check uses only the numbers in \`demo.plumb\`. When you import a
@@ -888,6 +902,7 @@ for (const page of PAGES) {
   const agentMeta = [
     '',
     `- This guide matches Plumb ${editionName}.`,
+    `- [Plumb agent skill](${skillUrl})`,
     ...install,
     `- Website: ${SITE_URL}`,
     `- Full single-file guide: ${SITE_URL}${assetBase}/llms-full.txt`,

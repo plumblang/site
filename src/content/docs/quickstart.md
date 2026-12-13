@@ -360,6 +360,13 @@ needs additional data, fetch it explicitly with `plumb data fetch <module>` befo
 going offline or bring a local mirror. Verify the study with
 `plumb --offline validate .` on the receiving machine.
 
+## Use a coding agent
+
+Give your agent the [Plumb skill](https://plumb-lang.sh/skills/plumb/SKILL.md) with your question and data.
+Ask it to run the check and return the source, evidence and any assumptions
+that limit the conclusion. If your agent cannot load a skill, have it read
+`plumb doc quickstart` from the installed CLI.
+
 ## Prepare the examples for offline use
 
 The speed check uses only the numbers in `demo.plumb`. When you import a
