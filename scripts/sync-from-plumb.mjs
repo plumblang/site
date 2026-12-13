@@ -127,18 +127,24 @@ const rawGuide = Object.fromEntries(
   GUIDE_FILES.map((file) => [file, readPlumbFile(`guide/${file}`)]),
 );
 const rawEditors = readPlumbFile('editors/README.md');
-const skillPath = 'skills/plumb/SKILL.md';
-// An installer published before the skill can use a separately tested revision.
+// An installer published before these skills can use a separately tested revision.
 const skillRef = versions.skills?.[GIT_REF] ?? GIT_REF;
-const skill = git('show', `${skillRef}:${skillPath}`);
-const skillUrl = `${SITE_URL}${assetBase}/${skillPath}`;
-ensureDir(path.join(editionDir, path.dirname(skillPath)));
-fs.writeFileSync(path.join(editionDir, skillPath), skill, 'utf8');
+function copySkill(name) {
+  const skillPath = `skills/${name}/SKILL.md`;
+  const skill = git('show', `${skillRef}:${skillPath}`);
+  ensureDir(path.join(editionDir, path.dirname(skillPath)));
+  fs.writeFileSync(path.join(editionDir, skillPath), skill, 'utf8');
+  return `${SITE_URL}${assetBase}/${skillPath}`;
+}
+const skillUrl = copySkill('plumb');
+const studyUrl = copySkill('plumb-study');
 
 rawGuide['02-quickstart.md'] += `
 ## Use a coding agent
 
 Give your agent the [Plumb skill](${skillUrl}) with your question and data.
+For an existing locked study, give it the [study skill](${studyUrl}), your
+project, the scope name and the prediction you want to test.
 Ask it to run the check and return the source, evidence and any assumptions
 that limit the conclusion. If your agent cannot load a skill, have it read
 \`plumb doc quickstart\` from the installed CLI.
@@ -903,6 +909,7 @@ for (const page of PAGES) {
     '',
     `- This guide matches Plumb ${editionName}.`,
     `- [Plumb agent skill](${skillUrl})`,
+    `- [Skill for a locked study](${studyUrl})`,
     ...install,
     `- Website: ${SITE_URL}`,
     `- Full single-file guide: ${SITE_URL}${assetBase}/llms-full.txt`,

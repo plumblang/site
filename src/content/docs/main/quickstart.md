@@ -11,6 +11,12 @@ In an empty directory, run `plumb init` and `plumb check main.plumb`.
 To start with a different example, pass `--template basic|data|audit|lean`
 and choose one of the four names.
 
+The basic example works offline. A standard observation may need a
+one-time data download. For `plumb init --template audit`, run
+`plumb data fetch std.gravity.cassini` while online. Then try
+`plumb --offline check main.plumb`. For another scope, substitute its
+name or use the fetch command in the missing-data diagnostic.
+
 ## Check your first theory in 60 seconds
 
 Save this as `demo.plumb`. It compares two predicted speeds with a measurement
@@ -220,7 +226,8 @@ For archival or CI, pin the inputs of a shared study from its project folder.
 
 ```sh
 plumb lock .
-plumb check analysis.plumb --locked
+plumb check analysis.plumb --locked --out runs/archived
+plumb replay runs/archived --target analysis.plumb
 plumb validate .
 ```
 
@@ -230,6 +237,11 @@ the pins and reruns the checks and expectations in the project. Keep the
 lockfile with the study and regenerate it after intentional changes. A
 subfolder with its own `plumb.lock` is a separate project: the outer `lock`
 and `validate` skip it, so slow checks can live there and run on their own.
+
+An ordinary `--out` run saves evidence you can inspect. Strict
+[`plumb replay`](/docs/main/verdicts-and-receipts#reproduce-a-locked-attempt-offline-plumb-replay)
+requires the original run to have verified the pins with `--locked`.
+Save the matching executable, inputs and lock alongside the receipt.
 
 A scope defined in your workspace and used as an audit referee must already
 be locked with its dependencies, even for a live audit or an inline
@@ -241,8 +253,12 @@ study and its lock untouched. Import the observation module by name
 theory in a new candidate file. For example, if the supplied scope is
 `weighing` and the theory is `proposal`, run
 `plumb audit candidate.plumb --scope weighing --theory proposal --out result`.
-An ordinary `check` can use a local observation that hides an imported name.
-An audit refuses to let the proposal supply its own observations or cuts.
+Omit `--locked` when the supplied lock predates your new candidate.
+The audit still checks the referee's pins. An ordinary `check` can use a
+local observation that hides an imported name. An audit refuses to let
+the proposal supply its own observations or cuts. To archive your new
+candidate for strict replay, make a separate copy of the complete study,
+verify the original pins and lock the copy with your candidate included.
 
 ## Share an independent library
 
@@ -347,8 +363,8 @@ its allowed premises in a separate local `.plumb` file. After review, run
 The same review is required to change pinned library contents. If you receive
 a complete study, review its local scopes and lock before trusting the results.
 
-The [muon lifetime study](https://github.com/plumblang/plumb/blob/bf05d3289ddd780e79a94ec6245ad52144c83f1a/examples/particle/muon_decay/rates.plumb) uses
-a [local referee](https://github.com/plumblang/plumb/blob/bf05d3289ddd780e79a94ec6245ad52144c83f1a/examples/particle/muon_decay/referee.plumb) and two libraries.
+The [muon lifetime study](https://github.com/plumblang/plumb/blob/242458854a7f9cfabcefff84fbbb3fa5f2358b8e/examples/particle/muon_decay/rates.plumb) uses
+a [local referee](https://github.com/plumblang/plumb/blob/242458854a7f9cfabcefff84fbbb3fa5f2358b8e/examples/particle/muon_decay/referee.plumb) and two libraries.
 It tests illustrative fixed decay rates against [MuLan's combined lifetime,
 Eq. (22) and Table V](https://arxiv.org/pdf/1211.0960#page=28). From that
 study's folder, run the three audits.
@@ -372,6 +388,8 @@ going offline or bring a local mirror. Verify the study with
 ## Use a coding agent
 
 Give your agent the [Plumb skill](https://plumb-lang.sh/docs/main/skills/plumb/SKILL.md) with your question and data.
+For an existing locked study, give it the [study skill](https://plumb-lang.sh/docs/main/skills/plumb-study/SKILL.md), your
+project, the scope name and the prediction you want to test.
 Ask it to run the check and return the source, evidence and any assumptions
 that limit the conclusion. If your agent cannot load a skill, have it read
 `plumb doc quickstart` from the installed CLI.

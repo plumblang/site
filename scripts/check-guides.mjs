@@ -24,20 +24,26 @@ function content(node) {
 function checkHandoff(home) {
   const messages = new Map();
   const buttons = new Set();
-  let download, link;
+  const downloads = new Set();
+  let link;
   walk(home, (tag, attrs, node) => {
     if (tag === 'button' && attrs['data-message']) buttons.add(attrs['data-message']);
     if (attrs.id?.endsWith('-message')) messages.set(attrs.id, content(node));
-    if (tag === 'a' && attrs.download === 'SKILL.md') download = attrs.href;
+    if (tag === 'a' && attrs.download === 'SKILL.md') downloads.add(attrs.href);
     if (tag === 'a' && attrs.href === '#agents') link = content(node).trim();
   });
   assert.match(link, /Onboard your agent/);
-  assert.equal(download, '/skills/plumb/SKILL.md');
+  assert.deepEqual(downloads, new Set(['/skills/plumb/SKILL.md', '/skills/plumb-study/SKILL.md']));
+  for (const [id, skill] of [['skill-message', 'plumb'], ['study-message', 'plumb-study']]) {
+    assert(buttons.has(id), 'Missing copy button for ' + id);
+    assert(messages.get(id).includes(`${root.origin}/skills/${skill}/SKILL.md`), id);
+  }
+  assert.match(messages.get('study-message'), /plumb audit/);
+  assert.match(messages.get('study-message'), /lock unchanged/);
   for (const id of ['skill-message', 'plain-message']) {
     assert(buttons.has(id), 'Missing copy button for ' + id);
     assert.match(messages.get(id), /plumb doc quickstart/);
   }
-  assert(messages.get('skill-message').includes(root.origin + download));
   assert.match(messages.get('plain-message'), /plumb check main\.plumb --out result/);
 }
 
@@ -91,7 +97,7 @@ function run(binary, examples) {
   const env = { ...process.env, PLUMB_OFFLINE: '1', PLUMB_RESULT_CACHE_DIR: path.join(cwd, 'cache') };
   delete env.PLUMB_STD_DATA_DIR;
   try {
-    for (const { code, file, expected, referee } of examples) {
+    for (const { code, file, expected, referee, scope } of examples) {
       if (referee) {
         const study = fs.mkdtempSync(path.join(cwd, 'study-'));
         const command = (...args) => {
@@ -103,10 +109,11 @@ function run(binary, examples) {
         command('lock', '.');
         const lock = read(path.join(study, 'plumb.lock'));
         fs.writeFileSync(path.join(study, 'candidate.plumb'), code);
-        command('audit', 'candidate.plumb', '--scope', 'weighing', '--theory', 'proposal', '--out', 'result');
+        command('audit', 'candidate.plumb', '--scope', scope, '--theory', 'proposal', '--out', 'result');
         const { body } = JSON.parse(read(path.join(study, 'result/receipt.json')));
-        assert.equal(body.audit_summary.status, 'consistent', file);
-        assert.equal(body.findings['weighing::joint'].measures.chi2, '2', file);
+        assert.equal(body.audit_summary.status, expected, file);
+        if (scope === 'weighing') assert.equal(body.findings['weighing::joint'].measures.chi2, '2', file);
+        assert.equal(read(path.join(study, 'observations.plumb')), referee, file);
         assert.equal(read(path.join(study, 'plumb.lock')), lock, file);
         continue;
       }
@@ -154,25 +161,51 @@ for (const [name, prefix, binary] of [
     checkLink(name + ' index', href);
   }
   const examples = [];
-  const skillPath = `${prefix}/skills/plumb/SKILL.md`;
-  const skill = read('dist' + skillPath);
-  assert.match(skill, /^---\nname: plumb\ndescription: .+\n---\n/);
-  assert(raw.includes(`(${root.origin}${skillPath})`), name);
-  assert(read(`dist${folder}/quickstart.md`).includes(`(${root.origin}${skillPath})`), name);
-  const snippets = [...skill.matchAll(/```plumb\n([\s\S]*?)\n```/g)];
+  function skillExamples(skillName, option) {
+    const skillPath = `${prefix}/skills/${skillName}/SKILL.md`;
+    const skill = read('dist' + skillPath);
+    assert(skill.startsWith(`---\nname: ${skillName}\n`));
+    assert.match(skill, /^---\nname: .+\ndescription: .+\n---\n/);
+    assert(raw.includes(`(${root.origin}${skillPath})`), name);
+    assert(read(`dist${folder}/quickstart.md`).includes(`(${root.origin}${skillPath})`), name);
+    if (binary && !builds.skills?.[ref]) {
+      const embedded = spawnSync(binary, ['doc', '--offline', '--skill', ...option], { encoding: 'utf8' });
+      assert.equal(embedded.status, 0, embedded.stderr);
+      assert.equal(embedded.stdout, skill, skillPath + ' differs from the CLI');
+    }
+    return [...skill.matchAll(/```plumb\n([\s\S]*?)\n```/g)];
+  }
+  const snippets = skillExamples('plumb', []);
   const scores = [['test', '9/4'], ['joint', '2']];
   assert.equal(snippets.length, scores.length + 1, 'Check every skill example');
   const [[, candidate], ...standalone] = snippets;
   const observations = standalone[1][1].split('theory scale')[0];
   const referee = observations + 'scope weighing {\n  check joint: fit_a, fit_b accept chi2 <= 6\n}\n';
-  examples.push({ code: candidate + '\n', file: 'SKILL.md', referee });
+  examples.push({ code: candidate + '\n', file: 'SKILL.md', referee, scope: 'weighing', expected: 'consistent' });
   for (const [i, [, code]] of standalone.entries()) {
     examples.push({ code: code + '\n', file: 'SKILL.md', expected: scores[i] });
   }
-  if (binary && !builds.skills?.[ref]) {
-    const embedded = spawnSync(binary, ['doc', '--offline', '--skill'], { encoding: 'utf8' });
-    assert.equal(embedded.status, 0, embedded.stderr);
-    assert.equal(embedded.stdout, skill, name + ' skill differs from the CLI');
+  const studies = skillExamples('plumb-study', ['study']);
+  assert.equal(studies.length, 2, 'Check every locked study example');
+  for (const [bright, dim, expected] of [
+    [18, 11, ['consistent', 'consistent']],
+    [22, 11, ['consistent', 'contradicted']],
+    [24, 10, ['contradicted', 'contradicted']],
+  ]) {
+    const lamps = `role lamp.bright: W
+role lamp.dim: W
+measurement a: lamp.bright = ${bright} +- 1 W
+measurement b: lamp.dim = ${dim} +- 1 W
+scope lights {
+  check light: a accept chi2 <= 4
+  check faint: b accept chi2 <= 4
+}
+`;
+    for (const [i, [, code]] of studies.entries()) {
+      examples.push({
+        code: code + '\n', file: 'plumb-study/SKILL.md', referee: lamps, scope: 'lights', expected: expected[i],
+      });
+    }
   }
   for (const file of fs.readdirSync('dist' + folder).filter((path) => path.endsWith('.md'))) {
     const text = read(`dist${folder}/${file}`);

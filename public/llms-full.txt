@@ -418,6 +418,8 @@ going offline or bring a local mirror. Verify the study with
 ## Use a coding agent
 
 Give your agent the [Plumb skill](https://plumb-lang.sh/skills/plumb/SKILL.md) with your question and data.
+For an existing locked study, give it the [study skill](https://plumb-lang.sh/skills/plumb-study/SKILL.md), your
+project, the scope name and the prediction you want to test.
 Ask it to run the check and return the source, evidence and any assumptions
 that limit the conclusion. If your agent cannot load a skill, have it read
 `plumb doc quickstart` from the installed CLI.

@@ -67,7 +67,7 @@
     "chapter": "Quickstart",
     "section": "Getting Started · Quickstart",
     "href": "/docs#use-a-coding-agent",
-    "snippet": "Give your agent the Plumb skill with your question and data. Ask it to run the check and return the source, evidence and any assumptions that limit the conclusion. If your agent cannot load a skill, have it read plumb doc quickstart from the installed CLI."
+    "snippet": "Give your agent the Plumb skill with your question and data. For an existing locked study, give it the study skill, your project, the scope name and the prediction you want to test. Ask it to run the check and return the source, evidence and any assumptions that limit the conclusion. If your agent cannot load a skill, have it read plumb doc quickstart from the installed CLI."
   },
   {
     "title": "Prepare the examples for offline use",

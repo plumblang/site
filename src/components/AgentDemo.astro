@@ -5,6 +5,8 @@ import { SITE } from '../config/site';
 
 const skillPath = '/skills/plumb/SKILL.md';
 const skillUrl = new URL(skillPath, SITE.url).href;
+const studyPath = '/skills/plumb-study/SKILL.md';
+const studyUrl = new URL(studyPath, SITE.url).href;
 ---
 
 <section id="agents" aria-labelledby="agents-title">
@@ -30,6 +32,18 @@ const skillUrl = new URL(skillPath, SITE.url).href;
     <div class="prompt">
       <p id="skill-message">Load the Plumb skill from <a href={skillPath}>{skillUrl}</a> or the attached <code>SKILL.md</code>. Run <code>plumb --version</code> and read the matching guide with <code>plumb doc quickstart</code>. Use the skill to answer my question below. Return the code, receipt and reproduction command. Explain the findings and any gaps.</p>
       <div role="status"></div>
+      <details>
+        <summary>Working with a locked study?</summary>
+        <p id="study-message">Load the Plumb study skill from <a href={studyPath}>{studyUrl}</a> or the attached <code>SKILL.md</code>. Run <code>plumb --version</code>. Read my locked study and write only the proposed theory in <code>candidate.plumb</code>. Keep the observations, scope, limits and lock unchanged. Run <code>plumb audit</code> with the supplied scope. Return the code and four short lines giving the decision, decisive scores and limits or missing information, exact command and receipt path. For a shared solution, check each limit at that same point.</p>
+        <div role="status"></div>
+        <div class="actions">
+          <button type="button" class="copy-btn" data-message="study-message" hidden>
+            <CopyIcon />
+            <span>Copy study instructions</span>
+          </button>
+          <a class="text-link" href={studyPath} download="SKILL.md">Download study skill</a>
+        </div>
+      </details>
       <details>
         <summary>Plain text for agents without skills</summary>
         <p id="plain-message">Use the installed Plumb CLI to answer the research question below. Start with <code>plumb doc quickstart</code>. Use the built-in reference and diagnostics as needed. Write a runnable <code>.plumb</code> analysis and run <code class="command">plumb check main.plumb --out result</code> in the workspace. Read the actual findings. A successful command can report a conflict or a blocked test. Preserve the supplied observations, assumptions and acceptance criteria. If the evidence is insufficient, identify the missing information. Return the code, receipt, reproduction command and a short explanation of what the result establishes and what remains open.</p>
@@ -294,7 +308,14 @@ const skillUrl = new URL(skillPath, SITE.url).href;
   }
 
   summary:hover { color: var(--accent); }
-  .prompt #plain-message { padding: 0; font-size: 17px; }
+  .prompt details p { padding: 0; font-size: 17px; }
+  details .actions { margin-top: 6px; row-gap: 0; }
+  .prompt details .text-link {
+    display: inline-flex;
+    align-items: center;
+    font: 500 13px var(--sans);
+    word-break: normal;
+  }
   details[open] { padding-bottom: 12px; }
   .manual:not(:empty) { padding: 0 24px 18px; font-size: 14px; color: var(--v-warn); }
   details .manual:not(:empty) { padding: 12px 0 0; }

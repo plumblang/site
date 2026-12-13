@@ -4,7 +4,7 @@
     "chapter": "Quickstart",
     "section": "Getting Started",
     "href": "/docs/main",
-    "snippet": "In an empty directory, run plumb init and plumb check main.plumb. To start with a different example, pass --template basic data audit lean and choose one of the four names. Check your first theory in 60 seconds Save this as demo.plumb. It compares two predicted speeds with a measurement of 300 km/s and a Gaussian standard deviation of 10 km/s. <!-- plumb:check -- Run plumb check to see both verdicts. Plumb reports compared for 305 km/s ( \\chi^2 = 0.25 ) and conflict declared budget exceeded for 350 km/s ( \\chi^2 = 25 ). Both checks complete successfully. The declared budget is 4. Check your first dataset in 60 seconds Create these three files in an empty folder. This example treats the two readings as independent, each with a Gaussian standard deviation of 10 km/s. obs.csv axes.json analys"
+    "snippet": "In an empty directory, run plumb init and plumb check main.plumb. To start with a different example, pass --template basic data audit lean and choose one of the four names. The basic example works offline. A standard observation may need a one-time data download. For plumb init --template audit, run plumb data fetch std.gravity.cassini while online. Then try plumb --offline check main.plumb. For another scope, substitute its name or use the fetch command in the missing-data diagnostic. Check your first theory in 60 seconds Save this as demo.plumb. It compares two predicted speeds with a measurement of 300 km/s and a Gaussian standard deviation of 10 km/s. <!-- plumb:check -- Run plumb check to see both verdicts. Plumb reports compared for 305 km/s ( \\chi^2 = 0.25 ) and conflict declared bu"
   },
   {
     "title": "Check your first theory in 60 seconds",
@@ -39,7 +39,7 @@
     "chapter": "Quickstart",
     "section": "Getting Started · Quickstart",
     "href": "/docs/main#pin-inputs-for-archival-or-ci",
-    "snippet": "For archival or CI, pin the inputs of a shared study from its project folder. lock records source and data files in plumb.lock. --locked verifies those pins for a single check, audit, or parity run. validate verifies the pins and reruns the checks and expectations in the project. Keep the lockfile with the study and regenerate it after intentional changes. A subfolder with its own plumb.lock is a separate project: the outer lock and validate skip it, so slow checks can live there and run on their own. A scope defined in your workspace and used as an audit referee must already be locked with it"
+    "snippet": "For archival or CI, pin the inputs of a shared study from its project folder. lock records source and data files in plumb.lock. --locked verifies those pins for a single check, audit, or parity run. validate verifies the pins and reruns the checks and expectations in the project. Keep the lockfile with the study and regenerate it after intentional changes. A subfolder with its own plumb.lock is a separate project: the outer lock and validate skip it, so slow checks can live there and run on their own. An ordinary --out run saves evidence you can inspect. Strict plumb replay requires the origin"
   },
   {
     "title": "Share an independent library",
@@ -67,7 +67,7 @@
     "chapter": "Quickstart",
     "section": "Getting Started · Quickstart",
     "href": "/docs/main#use-a-coding-agent",
-    "snippet": "Give your agent the Plumb skill with your question and data. Ask it to run the check and return the source, evidence and any assumptions that limit the conclusion. If your agent cannot load a skill, have it read plumb doc quickstart from the installed CLI."
+    "snippet": "Give your agent the Plumb skill with your question and data. For an existing locked study, give it the study skill, your project, the scope name and the prediction you want to test. Ask it to run the check and return the source, evidence and any assumptions that limit the conclusion. If your agent cannot load a skill, have it read plumb doc quickstart from the installed CLI."
   },
   {
     "title": "Prepare the examples for offline use",
@@ -116,7 +116,7 @@
     "chapter": "What Plumb Checks",
     "section": "Getting Started · What Plumb Checks",
     "href": "/docs/main/mental-model#onboard-your-agent",
-    "snippet": "Run plumb doc --skill to print the Plumb skill for this installation. Save the output as SKILL.md in a new plumb skill directory or share the text with your agent. Include the data, the prediction and the criterion for agreement. Ask for the runnable analysis, the receipt or diagnostic and an explanation of any assumption the result depends on."
+    "snippet": "Choose the instructions that match the work. - New analysis. Run plumb doc --skill and give the agent your data, prediction, uncertainty model and acceptance criteria. - Existing locked study. Run plumb doc --skill study. Supply the project, scope name and proposed predictions. Ask the agent to write only the candidate theory. Preserve the study's observations and limits. Share the printed text or save it as SKILL.md in a new plumb or plumb-study skill directory respectively. Ask for the source, exact command, receipt or diagnostic, and the decisive evidence. Check that the agent tested your p"
   },
   {
     "title": "Editor & LSP Setup",
