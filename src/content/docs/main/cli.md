@@ -16,7 +16,7 @@ Use `--json` for machine-readable CLI output. On `check`, `audit`, `requirements
 | `plumb init [dir] [--template basic \| data \| audit \| lean]` | Create a starter project. |
 | `plumb check <file.plumb> [--locked] [--out <dir>] [--force]` | Run a module's checks. Use `--locked` to verify pinned inputs and `--force` to replace an existing output attempt. |
 | `plumb audit <file.plumb> --scope <name> [--theory <name>] [--locked] [--out <dir>] [--force]` | Test a theory against a frozen scope and emit `audit_summary`. |
-| `plumb requirements [file.plumb] [--case <name> \| --theory <name> --scope <name>]` | Inspect a frozen scope with `--scope` alone or list a candidate's obligations, bridges and open goals. |
+| `plumb requirements [file.plumb] [--case <name> \| --theory <name> --scope <name>]` | Inspect a frozen scope with `--scope` alone or list a candidate's obligations, bridges and open goals. Add `--template` to `--scope` alone for an unfilled scalar candidate on stdout. |
 | `plumb why <receipt.json \| file.plumb> --obligation <id>` | Explain an exact finding and trace its blockers. A live run also accepts `--case` or `--theory` and `--scope`. |
 | `plumb goals <file.plumb> [--scope <name>] [--theory <name>] [--locked]` | List the open goals of a check or audit, grouped by kind. With `--json`, print `{"status": ..., "open_goals": [...]}`. |
 | `plumb parity <file.plumb> --theory <name> --scope <name> --points <file.json> [--locked] [--std <dir>]` | Export exact per-block $\chi^2$ and Gaussian log-likelihood at fixed parameter points for external MCMC/fitter parity checks. |

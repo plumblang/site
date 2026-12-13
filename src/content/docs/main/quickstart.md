@@ -363,8 +363,8 @@ its allowed premises in a separate local `.plumb` file. After review, run
 The same review is required to change pinned library contents. If you receive
 a complete study, review its local scopes and lock before trusting the results.
 
-The [muon lifetime study](https://github.com/plumblang/plumb/blob/242458854a7f9cfabcefff84fbbb3fa5f2358b8e/examples/particle/muon_decay/rates.plumb) uses
-a [local referee](https://github.com/plumblang/plumb/blob/242458854a7f9cfabcefff84fbbb3fa5f2358b8e/examples/particle/muon_decay/referee.plumb) and two libraries.
+The [muon lifetime study](https://github.com/plumblang/plumb/blob/3250b8895e1c4aad7f3160084b307617a3d526ac/examples/particle/muon_decay/rates.plumb) uses
+a [local referee](https://github.com/plumblang/plumb/blob/3250b8895e1c4aad7f3160084b307617a3d526ac/examples/particle/muon_decay/referee.plumb) and two libraries.
 It tests illustrative fixed decay rates against [MuLan's combined lifetime,
 Eq. (22) and Table V](https://arxiv.org/pdf/1211.0960#page=28). From that
 study's folder, run the three audits.

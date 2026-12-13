@@ -363,6 +363,20 @@ referee in your workspace. It lists linked scopes, obligations, prerequisites,
 observations, roles, units, axes and cuts. No candidate has run, so `status`,
 `coverage`, `axioms` and each `disposition` are null in JSON.
 
+For a direct scalar scope, run `plumb requirements --scope weighing --template`
+to print a starter candidate to stdout. Save it as a new `.plumb` file and
+replace every `?` expression hole with your model's prediction. The template
+imports the scope's module and lists each distinct required role, its unit,
+and the relevant scope cuts. Add parameters, assumptions and imports when
+your model calls for them. An unfilled hole is rejected by `plumb audit`.
+Templates refuse scopes whose requirements
+depend on coordinates, conditioning, routing, or other check kinds. Use the
+ordinary `requirements` report to inspect those cases. The template reads
+existing pinned data without fetching or writing cache files.
+
+After filling `candidate.plumb`, use the audit command in the template.
+Plumb picks another theory name if `proposal` is taken.
+
 Try the [named experiment](/docs/main/declarations#run-a-named-experiment) in
 `test.plumb`. Use `--case` for its fixed coordinates or select a theory and
 scope explicitly for a separate search.
@@ -825,8 +839,8 @@ With `--json`, both results contain `entry`, `theories` and `graph`.
 
 ## A long-lived checker for agents (`plumb serve`)
 
-In a notebook, use the [Python](https://github.com/plumblang/plumb/tree/242458854a7f9cfabcefff84fbbb3fa5f2358b8e/integrations/python)
-or [Julia](https://github.com/plumblang/plumb/tree/242458854a7f9cfabcefff84fbbb3fa5f2358b8e/integrations/julia)
+In a notebook, use the [Python](https://github.com/plumblang/plumb/tree/3250b8895e1c4aad7f3160084b307617a3d526ac/integrations/python)
+or [Julia](https://github.com/plumblang/plumb/tree/3250b8895e1c4aad7f3160084b307617a3d526ac/integrations/julia)
 client to check files, run named audits or reuse one offline checker across
 trials. Both return Plumb's JSON.
 

@@ -634,7 +634,7 @@
     "chapter": "Verdicts & Audits",
     "section": "Verification & Tooling · Verdicts & Audits",
     "href": "/docs/main/verdicts-and-receipts#inspect-requirements-and-explain-a-finding",
-    "snippet": "Start with plumb requirements --scope std.gravity.cassini. The referee asks for a dimensionless gravity.ppn gamma minus one prediction. The cassini gamma inference requires regime.ppn metric and assumes stat.ppn marginal. A scope's allow list gives permission to use a premise. It does not establish that premise. With just --scope, Plumb resolves the standard library or a pinned local referee in your workspace. It lists linked scopes, obligations, prerequisites, observations, roles, units, axes and cuts. No candidate has run, so status, coverage, axioms and each disposition are null in JSON. Tr"
+    "snippet": "Start with plumb requirements --scope std.gravity.cassini. The referee asks for a dimensionless gravity.ppn gamma minus one prediction. The cassini gamma inference requires regime.ppn metric and assumes stat.ppn marginal. A scope's allow list gives permission to use a premise. It does not establish that premise. With just --scope, Plumb resolves the standard library or a pinned local referee in your workspace. It lists linked scopes, obligations, prerequisites, observations, roles, units, axes and cuts. No candidate has run, so status, coverage, axioms and each disposition are null in JSON. Fo"
   },
   {
     "title": "Open goals",
