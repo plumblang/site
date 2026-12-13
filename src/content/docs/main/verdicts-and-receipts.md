@@ -200,6 +200,26 @@ for an inline audit. With `--out` or `--parent`, the JSON is a full receipt.
 These fields describe a search audit. Explicit external backend points and
 `plumb parity` have their own results.
 
+When a χ² score is too long for the terminal, `plumb audit` and `plumb show`
+print decimal bounds marked `outward`. A conflict core uses a lower bound
+(`Core chi2 >= ...`), a passing `chi2.hi` score uses an upper inequality, and
+an exact scalar or full minimum uses an enclosing interval. These bounds are
+rounded with exact integer arithmetic. A displayed endpoint need not equal
+the score. Use `--json` for exact rational values, or read the saved receipt.
+Short scores retain their exact display.
+
+During a native `plumb audit`, **Declared limit** shows a block's scope
+rule. Compare the whole block's score with that rule. A blocked block has
+no decision against its limit. When the evidence changes under a
+replacement rule, **Replacement history** traces the route and any
+replacement limits. A calibrated rule reports its significance level.
+Read `next` as a suggested follow-up. A conflict or a refusal can be the
+answer to the question you asked. Keep the submitted model and receipt.
+
+`plumb show` reads only a receipt. To inspect the original scope limits,
+run `plumb requirements` with the candidate and scope from the same
+workspace. The receipt alone does not include the source declarations.
+
 | Field in `audit_summary` | Question it answers |
 | --- | --- |
 | `empirical` | Did the candidate satisfy the observations and budgets in the tested domain? |
@@ -849,8 +869,8 @@ With `--json`, both results contain `entry`, `theories` and `graph`.
 
 ## A long-lived checker for agents (`plumb serve`)
 
-In a notebook, use the [Python](https://github.com/plumblang/plumb/tree/889bfd71a3d3ee8cb52894e93be7c763e7100e7f/integrations/python)
-or [Julia](https://github.com/plumblang/plumb/tree/889bfd71a3d3ee8cb52894e93be7c763e7100e7f/integrations/julia)
+In a notebook, use the [Python](https://github.com/plumblang/plumb/tree/40edd462a41e930abb853bb39d0058bad3f7c979/integrations/python)
+or [Julia](https://github.com/plumblang/plumb/tree/40edd462a41e930abb853bb39d0058bad3f7c979/integrations/julia)
 client to check files, run named audits or reuse one offline checker across
 trials. Both return Plumb's JSON.
 
