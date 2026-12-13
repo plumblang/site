@@ -4,10 +4,10 @@
 > Write the quantities, error models and checks in `.plumb`. Import published
 > measurements and definitions from `std`.
 
-- This guide matches Plumb source build 3250b8895e1c4aad7f3160084b307617a3d526ac.
+- This guide matches Plumb source build 889bfd71a3d3ee8cb52894e93be7c763e7100e7f.
 - [Plumb agent skill](https://plumb-lang.sh/docs/main/skills/plumb/SKILL.md)
 - [Skill for a locked study](https://plumb-lang.sh/docs/main/skills/plumb-study/SKILL.md)
-- Install a separate copy with `cargo install --locked --git https://github.com/plumblang/plumb.git --rev 3250b8895e1c4aad7f3160084b307617a3d526ac --root "$HOME/.plumb-main" plumb`. Use the resulting `.plumb-main/bin/plumb` for every command below.
+- Install a separate copy with `cargo install --locked --git https://github.com/plumblang/plumb.git --rev 889bfd71a3d3ee8cb52894e93be7c763e7100e7f --root "$HOME/.plumb-main" plumb`. Use the resulting `.plumb-main/bin/plumb` for every command below.
 - Using a release installer? See https://plumb-lang.sh/llms.txt and run `plumb doc quickstart`.
 - Website: https://plumb-lang.sh
 - Full single-file guide: https://plumb-lang.sh/docs/main/llms-full.txt
@@ -132,7 +132,7 @@ the exact physical quantity. Scaled units are refused elsewhere (`P0112`).
 An optional `"$schema"` string enables editor validation. In an `Axes` file,
 use the case-sensitive declared role name or its unique last segment, or omit
 `"role"` in a lookup-only table manifest. See the
-[artifact schemas](https://github.com/plumblang/plumb/tree/3250b8895e1c4aad7f3160084b307617a3d526ac/schemas/v1/) and [language reference](https://plumb-lang.sh/docs/main/language.md).
+[artifact schemas](https://github.com/plumblang/plumb/tree/889bfd71a3d3ee8cb52894e93be7c763e7100e7f/schemas/v1/) and [language reference](https://plumb-lang.sh/docs/main/language.md).
 
 Write vectors as `[2 m, 3 m]` and matrices as `[[2, 1], [0, 3]]`. Use one
 physical dimension for all elements and equal row lengths. Index vectors,
@@ -277,8 +277,8 @@ the observations of the deepest tier. Example: `examples/cosmology/derivation_to
 | `plumb lsp` | Start the editor language server for diagnostics, navigation and formatting. |
 | `plumb serve` | Send `check`, `audit`, `requirements`, `why`, `expand`, `impact`, `goals`, `axioms`, `show`, `compare`, `diff` or `replay` requests as JSON lines and get each command's `--json` output. |
 
-The [Python](https://github.com/plumblang/plumb/tree/3250b8895e1c4aad7f3160084b307617a3d526ac/integrations/python)
-and [Julia](https://github.com/plumblang/plumb/tree/3250b8895e1c4aad7f3160084b307617a3d526ac/integrations/julia)
+The [Python](https://github.com/plumblang/plumb/tree/889bfd71a3d3ee8cb52894e93be7c763e7100e7f/integrations/python)
+and [Julia](https://github.com/plumblang/plumb/tree/889bfd71a3d3ee8cb52894e93be7c763e7100e7f/integrations/julia)
 clients run the installed CLI offline and return its reports and diagnostics.
 
 For a tight edit-and-check loop, start `plumb serve` once and write one

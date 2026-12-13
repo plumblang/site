@@ -581,6 +581,13 @@
     "snippet": "Run plumb check target.plumb --out runs/attempt-1 to save report.md and the machine-readable receipt.json (plumb.receipt/v1). Ordinary checks record the digests of the files they actually read. Pass --force with --out to replace an existing attempt. - The envelope records the attempt ID, optional predecessor attempt id, time, Plumb version, target, execution state, and evidence digests. Passing --parent <receipt.json on plumb check or plumb audit verifies the parent receipt's digests, completed execution state, and matching scope before linking predecessor attempt id (exiting 2 if tampered, mi"
   },
   {
+    "title": "Reading audit scores in the terminal",
+    "chapter": "Verdicts & Audits",
+    "section": "Verification & Tooling · Verdicts & Audits",
+    "href": "/docs/main/verdicts-and-receipts#reading-audit-scores-in-the-terminal",
+    "snippet": "Short terminating scores appear with their exact fraction. For example, 6.25 (25/4) is one value. A line such as Core chi2 = 6.25 (25/4) gives a lower bound for the conflicting observations. Use Full check for the minimum over the whole check when Plumb can report it. An equals sign marks an exact value. Keep the inequality or interval when the output gives only a bound. At a shared witness, compare each block's score with the limit for that block."
+  },
+  {
     "title": "Reading numerical results in JSON",
     "chapter": "Verdicts & Audits",
     "section": "Verification & Tooling · Verdicts & Audits",
