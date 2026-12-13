@@ -25,18 +25,32 @@ function checkHandoff(home) {
   const messages = new Map();
   const buttons = new Set();
   const downloads = new Set();
+  const logos = new Set();
   let link;
+  let title;
   walk(home, (tag, attrs, node) => {
     if (tag === 'button' && attrs['data-message']) buttons.add(attrs['data-message']);
     if (attrs.id?.endsWith('-message')) messages.set(attrs.id, content(node));
     if (tag === 'a' && attrs.download === 'SKILL.md') downloads.add(attrs.href);
     if (tag === 'a' && attrs.href === '#agents') link = content(node).trim();
+    if (attrs.id === 'agents-title') title = content(node).trim();
+    if (tag === 'img' && attrs.src?.startsWith('/brand/agents/')) {
+      const name = content(node.parentNode).trim();
+      assert.equal(attrs.alt, '', 'The adjacent name already labels ' + name);
+      assert.equal(attrs.src, `/brand/agents/${name.toLowerCase()}.svg`);
+      assert.match(read('dist' + attrs.src), /<svg\b/);
+      logos.add(name);
+    }
   });
   assert.match(link, /Onboard your agent/);
+  assert.match(title, /Copy this into your own agent/);
+  for (const name of ['Antigravity', 'Codex', 'Claude']) assert(logos.has(name), name);
   assert.deepEqual(downloads, new Set(['/skills/plumb/SKILL.md', '/skills/plumb-study/SKILL.md']));
   for (const [id, skill] of [['skill-message', 'plumb'], ['study-message', 'plumb-study']]) {
     assert(buttons.has(id), 'Missing copy button for ' + id);
-    assert(messages.get(id).includes(`${root.origin}/skills/${skill}/SKILL.md`), id);
+    const label = skill === 'plumb' ? 'Plumb' : 'Plumb study';
+    assert(messages.get(id).startsWith(`Install the ${label} skill from ${root.origin}/skills/${skill}/SKILL.md`), id);
+    assert.match(messages.get(id), /plumb --version/);
   }
   assert.match(messages.get('study-message'), /plumb audit/);
   assert.match(messages.get('study-message'), /lock unchanged/);
