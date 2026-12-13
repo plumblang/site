@@ -648,7 +648,7 @@
     "chapter": "Verdicts & Audits",
     "section": "Verification & Tooling · Verdicts & Audits",
     "href": "/docs/main/verdicts-and-receipts#try-a-joint-fit-with-a-single-possible-answer",
-    "snippet": "Use an empty directory for this example. Put the reviewed measurements, reference theory and checks in referee.plumb. Each measurement has a standard deviation of 1. The checks require the same prediction x to come within one standard deviation of each measurement. <!-- plumb:check -- Save the following import in test.plumb. Lock the two files, run the audit and inspect the shared assignment. The left check admits 0 ≤ x ≤ 1. The right check admits 1 ≤ x ≤ 3. Their intersection is the single point x = 1, where both checks have χ² = 1. The joint χ² is 2. Each cut applies to its own term. Now cha"
+    "snippet": "Use an empty directory for this example. Put the reviewed measurements, reference theory and checks in referee.plumb. Each measurement has a standard deviation of 1. The checks require the same prediction x to come within one standard deviation of each measurement. <!-- plumb:check -- Save the following import in test.plumb. Lock the two files, run the audit and inspect the shared assignment. The left check admits 0 ≤ x ≤ 1. The right check admits 1 ≤ x ≤ 3. Their intersection is the single point x = 1, where both checks have χ² = 1. The joint χ² is 2. Each cut applies to its own term. The ter"
   },
   {
     "title": "Tier routing with supersedes",

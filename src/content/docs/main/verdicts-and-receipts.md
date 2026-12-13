@@ -120,6 +120,11 @@ describe different calculations. Keep them separate. A blocked finding
 may have no score. Use the disposition for the verdict and treat explanatory
 text such as `detail` and `witness` as prose.
 
+On a conflict, `core.chi2_min.lo` bounds the minimum χ² from below for
+the observations in `conflict_core`. That group can be a subset of the
+check. For the full check, use `chi2_min` (an enclosure) or `chi2_min.lo`
+(a lower bound) when recorded.
+
 ## What a result rests on (`plumb axioms`)
 
 `plumb axioms target.plumb` lists every assumption the module's checks reach,
@@ -538,6 +543,13 @@ The left check admits `0 ≤ x ≤ 1`. The right check admits `1 ≤ x ≤ 3`.
 Their intersection is the single point `x = 1`, where both checks have
 χ² = 1. The joint χ² is 2. Each cut applies to its own term.
 
+The terminal shows `at witness` upper bounds for `[a]` and `[b]` at
+`x = 1`. The rows marked `[evaluated separately]` can use different
+assignments. Here each check alone reaches χ² = 0. For the exact bounds,
+read `a.chi2.hi` and `b.chi2.hi` in the measures of the finding named by
+`audit_summary.tested_domain.witness_obligation`. Use `--json` for long
+values and the full list of observation groups.
+
 Now change the right cut to `chi2 < 1`. The old lock detects the edit.
 After reviewing the change, run `plumb lock .` again and repeat the audit
 with `--out strict`. Each check can still pass separately. Their only
@@ -810,8 +822,8 @@ With `--json`, both results contain `entry`, `theories` and `graph`.
 
 ## A long-lived checker for agents (`plumb serve`)
 
-In a notebook, use the [Python](https://github.com/plumblang/plumb/tree/ba890128d86c8390e43990819df99153b7f59ef5/integrations/python)
-or [Julia](https://github.com/plumblang/plumb/tree/ba890128d86c8390e43990819df99153b7f59ef5/integrations/julia)
+In a notebook, use the [Python](https://github.com/plumblang/plumb/tree/50e8d66b43f5653a8d6f0ab71bc9646221c45d76/integrations/python)
+or [Julia](https://github.com/plumblang/plumb/tree/50e8d66b43f5653a8d6f0ab71bc9646221c45d76/integrations/julia)
 client to check files, run named audits or reuse one offline checker across
 trials. Both return Plumb's JSON.
 
