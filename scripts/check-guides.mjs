@@ -91,7 +91,25 @@ function run(binary, examples) {
   const env = { ...process.env, PLUMB_OFFLINE: '1', PLUMB_RESULT_CACHE_DIR: path.join(cwd, 'cache') };
   delete env.PLUMB_STD_DATA_DIR;
   try {
-    for (const { code, file, expected } of examples) {
+    for (const { code, file, expected, referee } of examples) {
+      if (referee) {
+        const study = fs.mkdtempSync(path.join(cwd, 'study-'));
+        const command = (...args) => {
+          const out = spawnSync(binary, args, { cwd: study, env, encoding: 'utf8' });
+          if (out.error) throw out.error;
+          assert.equal(out.status, 0, `${file}: ${out.stderr || out.stdout}`);
+        };
+        fs.writeFileSync(path.join(study, 'observations.plumb'), referee);
+        command('lock', '.');
+        const lock = read(path.join(study, 'plumb.lock'));
+        fs.writeFileSync(path.join(study, 'candidate.plumb'), code);
+        command('audit', 'candidate.plumb', '--scope', 'weighing', '--theory', 'proposal', '--out', 'result');
+        const { body } = JSON.parse(read(path.join(study, 'result/receipt.json')));
+        assert.equal(body.audit_summary.status, 'consistent', file);
+        assert.equal(body.findings['weighing::joint'].measures.chi2, '2', file);
+        assert.equal(read(path.join(study, 'plumb.lock')), lock, file);
+        continue;
+      }
       fs.writeFileSync(path.join(cwd, 'example.plumb'), code);
       const run = spawnSync(binary, ['check', 'example.plumb', '--json'], {
         cwd, env, encoding: 'utf8',
@@ -143,8 +161,12 @@ for (const [name, prefix, binary] of [
   assert(read(`dist${folder}/quickstart.md`).includes(`(${root.origin}${skillPath})`), name);
   const snippets = [...skill.matchAll(/```plumb\n([\s\S]*?)\n```/g)];
   const scores = [['test', '9/4'], ['joint', '2']];
-  assert.equal(snippets.length, scores.length, 'Check every skill example');
-  for (const [i, [, code]] of snippets.entries()) {
+  assert.equal(snippets.length, scores.length + 1, 'Check every skill example');
+  const [[, candidate], ...standalone] = snippets;
+  const observations = standalone[1][1].split('theory scale')[0];
+  const referee = observations + 'scope weighing {\n  check joint: fit_a, fit_b accept chi2 <= 6\n}\n';
+  examples.push({ code: candidate + '\n', file: 'SKILL.md', referee });
+  for (const [i, [, code]] of standalone.entries()) {
     examples.push({ code: code + '\n', file: 'SKILL.md', expected: scores[i] });
   }
   if (binary && !builds.skills?.[ref]) {

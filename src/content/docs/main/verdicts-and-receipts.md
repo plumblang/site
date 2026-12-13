@@ -810,8 +810,8 @@ With `--json`, both results contain `entry`, `theories` and `graph`.
 
 ## A long-lived checker for agents (`plumb serve`)
 
-In a notebook, use the [Python](https://github.com/plumblang/plumb/tree/e11ed8fc5fa7a91b9dbd05aadbedff436a2e36cd/integrations/python)
-or [Julia](https://github.com/plumblang/plumb/tree/e11ed8fc5fa7a91b9dbd05aadbedff436a2e36cd/integrations/julia)
+In a notebook, use the [Python](https://github.com/plumblang/plumb/tree/ba890128d86c8390e43990819df99153b7f59ef5/integrations/python)
+or [Julia](https://github.com/plumblang/plumb/tree/ba890128d86c8390e43990819df99153b7f59ef5/integrations/julia)
 client to check files, run named audits or reuse one offline checker across
 trials. Both return Plumb's JSON.
 

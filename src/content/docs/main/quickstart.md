@@ -235,6 +235,15 @@ A scope defined in your workspace and used as an audit referee must already
 be locked with its dependencies, even for a live audit or an inline
 `audit ... against ...`. Embedded `std.*` scopes are already pinned.
 
+When testing a proposal against someone else's locked study, leave the
+study and its lock untouched. Import the observation module by name
+(`import observations` for `observations.plumb`) and put just the proposed
+theory in a new candidate file. For example, if the supplied scope is
+`weighing` and the theory is `proposal`, run
+`plumb audit candidate.plumb --scope weighing --theory proposal --out result`.
+An ordinary `check` can use a local observation that hides an imported name.
+An audit refuses to let the proposal supply its own observations or cuts.
+
 ## Share an independent library
 
 A library is a folder of ordinary modules under `vendor/<namespace>/`. Choose a
@@ -338,8 +347,8 @@ its allowed premises in a separate local `.plumb` file. After review, run
 The same review is required to change pinned library contents. If you receive
 a complete study, review its local scopes and lock before trusting the results.
 
-The [muon lifetime study](https://github.com/plumblang/plumb/blob/e11ed8fc5fa7a91b9dbd05aadbedff436a2e36cd/examples/particle/muon_decay/rates.plumb) uses
-a [local referee](https://github.com/plumblang/plumb/blob/e11ed8fc5fa7a91b9dbd05aadbedff436a2e36cd/examples/particle/muon_decay/referee.plumb) and two libraries.
+The [muon lifetime study](https://github.com/plumblang/plumb/blob/ba890128d86c8390e43990819df99153b7f59ef5/examples/particle/muon_decay/rates.plumb) uses
+a [local referee](https://github.com/plumblang/plumb/blob/ba890128d86c8390e43990819df99153b7f59ef5/examples/particle/muon_decay/referee.plumb) and two libraries.
 It tests illustrative fixed decay rates against [MuLan's combined lifetime,
 Eq. (22) and Table V](https://arxiv.org/pdf/1211.0960#page=28). From that
 study's folder, run the three audits.
