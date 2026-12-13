@@ -1,4 +1,4 @@
-# Plumb source build 50e8d66b43f5653a8d6f0ab71bc9646221c45d76
+# Plumb source build bf05d3289ddd780e79a94ec6245ad52144c83f1a
 
 https://plumb-lang.sh/docs/main/llms.txt
 
@@ -410,8 +410,8 @@ its allowed premises in a separate local `.plumb` file. After review, run
 The same review is required to change pinned library contents. If you receive
 a complete study, review its local scopes and lock before trusting the results.
 
-The [muon lifetime study](https://github.com/plumblang/plumb/blob/50e8d66b43f5653a8d6f0ab71bc9646221c45d76/examples/particle/muon_decay/rates.plumb) uses
-a [local referee](https://github.com/plumblang/plumb/blob/50e8d66b43f5653a8d6f0ab71bc9646221c45d76/examples/particle/muon_decay/referee.plumb) and two libraries.
+The [muon lifetime study](https://github.com/plumblang/plumb/blob/bf05d3289ddd780e79a94ec6245ad52144c83f1a/examples/particle/muon_decay/rates.plumb) uses
+a [local referee](https://github.com/plumblang/plumb/blob/bf05d3289ddd780e79a94ec6245ad52144c83f1a/examples/particle/muon_decay/referee.plumb) and two libraries.
 It tests illustrative fixed decay rates against [MuLan's combined lifetime,
 Eq. (22) and Table V](https://arxiv.org/pdf/1211.0960#page=28). From that
 study's folder, run the three audits.
@@ -2638,6 +2638,7 @@ plumb requirements test.plumb --case null --json
 plumb requirements test.plumb --theory light_time --scope std.gravity.cassini
 plumb why test.plumb --case null --obligation std.gravity.cassini::cassini
 plumb audit test.plumb --case null --out runs/null
+plumb show runs/null/receipt.json
 plumb why runs/null/receipt.json --obligation std.gravity.cassini::cassini --json
 ```
 
@@ -2655,6 +2656,8 @@ the exact `finding`, its `provenance`, the audit's `coverage` and a
 comparison found a conflict. Follow `upstream` from the immediate blocker
 to its cause. `missing_upstream` names a prerequisite whose finding the
 receipt did not retain. Neither command changes assumptions or source files.
+Use `plumb explain P0312` for a diagnostic code. To inspect a saved run,
+give `show` or `why` the `receipt.json` inside the run directory.
 
 ### Open goals
 
@@ -3088,8 +3091,8 @@ With `--json`, both results contain `entry`, `theories` and `graph`.
 
 ## A long-lived checker for agents (`plumb serve`)
 
-In a notebook, use the [Python](https://github.com/plumblang/plumb/tree/50e8d66b43f5653a8d6f0ab71bc9646221c45d76/integrations/python)
-or [Julia](https://github.com/plumblang/plumb/tree/50e8d66b43f5653a8d6f0ab71bc9646221c45d76/integrations/julia)
+In a notebook, use the [Python](https://github.com/plumblang/plumb/tree/bf05d3289ddd780e79a94ec6245ad52144c83f1a/integrations/python)
+or [Julia](https://github.com/plumblang/plumb/tree/bf05d3289ddd780e79a94ec6245ad52144c83f1a/integrations/julia)
 client to check files, run named audits or reuse one offline checker across
 trials. Both return Plumb's JSON.
 
@@ -3326,9 +3329,9 @@ Plumb never supplies a noise model, assumption or threshold. Other cases need an
 
 In a quantified `interval_enclosure` or `certified_quadrature` claim, Plumb splits the parameter box into cells and each cell must satisfy the comparison. A certified violation on a cell gives a conflict. If the search reaches its limit of 1,024 cells, or 16,384 quadrature panels, before Plumb decides the whole box, the claim returns `unresolved work_limit`. A cell that remains undecided after 40 bisections returns `unresolved bound_too_loose`. Use an explicit error inequality to check the accuracy of a quadrature result over a box.
 
-With `interval_enclosure`, an outer `forall` over a table can give each row its own interval bounds. The row boxes share the cell budget. A conflict names the failing case in enumeration order, starting at one. The [CPL distance example](https://github.com/plumblang/plumb/blob/50e8d66b43f5653a8d6f0ab71bc9646221c45d76/examples/cosmology/cpl_gl8_bernstein.plumb) uses this form to tile a Bernstein ellipse and bound the error of the eight-point Gauss–Legendre rule.
+With `interval_enclosure`, an outer `forall` over a table can give each row its own interval bounds. The row boxes share the cell budget. A conflict names the failing case in enumeration order, starting at one. The [CPL distance example](https://github.com/plumblang/plumb/blob/bf05d3289ddd780e79a94ec6245ad52144c83f1a/examples/cosmology/cpl_gl8_bernstein.plumb) uses this form to tile a Bernstein ellipse and bound the error of the eight-point Gauss–Legendre rule.
 
-The [CPL age example](https://github.com/plumblang/plumb/blob/50e8d66b43f5653a8d6f0ab71bc9646221c45d76/examples/cosmology/cpl_gl8_age.plumb) bounds the same rule with quadratic-weighted Chebyshev moments and a cutoff-tail estimate. The [CPL early-distance example](https://github.com/plumblang/plumb/blob/50e8d66b43f5653a8d6f0ab71bc9646221c45d76/examples/cosmology/cpl_gl8_early_distance.plumb) checks the branch of the massive-neutrino square root on both integration panels. Both examples check the ellipse contour and use the argument principle to extend the bound through the interior.
+The [CPL age example](https://github.com/plumblang/plumb/blob/bf05d3289ddd780e79a94ec6245ad52144c83f1a/examples/cosmology/cpl_gl8_age.plumb) bounds the same rule with quadratic-weighted Chebyshev moments and a cutoff-tail estimate. The [CPL early-distance example](https://github.com/plumblang/plumb/blob/bf05d3289ddd780e79a94ec6245ad52144c83f1a/examples/cosmology/cpl_gl8_early_distance.plumb) checks the branch of the massive-neutrino square root on both integration panels. Both examples check the ellipse contour and use the argument principle to extend the bound through the interior.
 
 ### Certify an ODE surrogate
 
@@ -3428,7 +3431,7 @@ A stiff solver, an emulator or an AI agent can propose a surrogate, but Plumb ne
 - Claim a residual with a safety margin over the measured one (twice is typical). Estimate `error` from the same chained bound with a padded logarithmic norm.
 - Carry the certified error to observables with an `ode_enclosure` claim, or with `forall` offsets bounded by `error` around the surrogate when an expression must cancel them by hand. Then declare the result as a `bounded` systematic and attach it to the theory's prediction with `shared <bounded> along 1`, not to the observation and not as variance. Declare one systematic per separately certified error: two predictions that share a systematic are assumed to shift together.
 
-[`examples/cosmology/ode_surrogate/`](https://github.com/plumblang/plumb/blob/50e8d66b43f5653a8d6f0ab71bc9646221c45d76/examples/cosmology/ode_surrogate/quintessence.plumb) certifies a thawing-quintessence trajectory from a SciPy-fitted Chebyshev surrogate, bounds `w_phi` today and compares the resulting `Omega_phi` with a reading, with the propagated surrogate error carried by the prediction. Its producer script pins its Python, NumPy and SciPy versions and reproduces the committed data exactly. [`bounded_projection.plumb`](https://github.com/plumblang/plumb/blob/50e8d66b43f5653a8d6f0ab71bc9646221c45d76/examples/cosmology/ode_surrogate/bounded_projection.plumb) checks the same `Omega_phi` error under `consistency_graph` across two blocks that share `lam`: the error widens what one block allows by its half-width, cancels against a reading that carries it, and blocks a rule that reads the shifted prediction. [`peebles.plumb`](https://github.com/plumblang/plumb/blob/50e8d66b43f5653a8d6f0ab71bc9646221c45d76/examples/cosmology/ode_surrogate/peebles.plumb) certifies a two-piece Chebyshev surrogate for Peebles hydrogen recombination across the visibility maximum from a stated Saha-start premise and encloses the acoustic angle with `certified_quadrature`.
+[`examples/cosmology/ode_surrogate/`](https://github.com/plumblang/plumb/blob/bf05d3289ddd780e79a94ec6245ad52144c83f1a/examples/cosmology/ode_surrogate/quintessence.plumb) certifies a thawing-quintessence trajectory from a SciPy-fitted Chebyshev surrogate, bounds `w_phi` today and compares the resulting `Omega_phi` with a reading, with the propagated surrogate error carried by the prediction. Its producer script pins its Python, NumPy and SciPy versions and reproduces the committed data exactly. [`bounded_projection.plumb`](https://github.com/plumblang/plumb/blob/bf05d3289ddd780e79a94ec6245ad52144c83f1a/examples/cosmology/ode_surrogate/bounded_projection.plumb) checks the same `Omega_phi` error under `consistency_graph` across two blocks that share `lam`: the error widens what one block allows by its half-width, cancels against a reading that carries it, and blocks a rule that reads the shifted prediction. [`peebles.plumb`](https://github.com/plumblang/plumb/blob/bf05d3289ddd780e79a94ec6245ad52144c83f1a/examples/cosmology/ode_surrogate/peebles.plumb) certifies a two-piece Chebyshev surrogate for Peebles hydrogen recombination across the visibility maximum from a stated Saha-start premise and encloses the acoustic angle with `certified_quadrature`.
 
 ### Check a proof with Lean 4
 
@@ -3456,7 +3459,7 @@ write `by lean theorem Model.balance from lake "formal" module Model`. Add
 `by lean refute theorem Mod.disproof from lake "formal" module Mod`) to verify
 the negation and report `conflict` (`exact_witness`). See the
 [worked examples](https://plumb-lang.sh/docs/main#plug-in-your-existing-lean-4-proof-in-60-seconds)
-and [the Etherington distance-duality audit](https://github.com/plumblang/plumb/blob/50e8d66b43f5653a8d6f0ab71bc9646221c45d76/examples/cosmology/etherington_duality_lean.plumb).
+and [the Etherington distance-duality audit](https://github.com/plumblang/plumb/blob/bf05d3289ddd780e79a94ec6245ad52144c83f1a/examples/cosmology/etherington_duality_lean.plumb).
 
 Plumb tries the project's declared Lean 4 toolchain and falls back to an
 available installed toolchain if needed. For a Lake proof, it reuses local
@@ -4318,7 +4321,7 @@ compare custom_h0_box_check: planck_2018_h0, shoes_2022_h0 ~ common_h0
 
 ---
 
-For the Study view and the syntax in this guide, build the extension from [the same checkout](https://github.com/plumblang/plumb/tree/50e8d66b43f5653a8d6f0ab71bc9646221c45d76/editors/vscode). In `editors/vscode` run `npm ci` and `npm run package`. In VS Code, choose **Extensions: Install from VSIX** and select the generated file. Set `plumb.path` to the absolute path of the [source build](https://plumb-lang.sh/docs/main#install).
+For the Study view and the syntax in this guide, build the extension from [the same checkout](https://github.com/plumblang/plumb/tree/bf05d3289ddd780e79a94ec6245ad52144c83f1a/editors/vscode). In `editors/vscode` run `npm ci` and `npm run package`. In VS Code, choose **Extensions: Install from VSIX** and select the generated file. Set `plumb.path` to the absolute path of the [source build](https://plumb-lang.sh/docs/main#install).
 
 Tree-sitter highlights `.plumb` files using the grammar from a local checkout.
 For language-server features, install a Plumb build that includes `plumb lsp`
@@ -4332,11 +4335,11 @@ Install the **Plumb** extension (`sprajs.plumb`) from the
 (Cursor, Windsurf, VSCodium) for syntax highlighting, snippets, and `plumb lsp`
 integration. You can also download the signed `.vsix` from
 [GitHub Releases](https://github.com/plumblang/plumb/releases/latest) or build
-locally with `npm ci && npm test && npm run package` in [editors/vscode/](https://github.com/plumblang/plumb/tree/50e8d66b43f5653a8d6f0ab71bc9646221c45d76/editors/vscode).
+locally with `npm ci && npm test && npm run package` in [editors/vscode/](https://github.com/plumblang/plumb/tree/bf05d3289ddd780e79a94ec6245ad52144c83f1a/editors/vscode).
 
 Open a local `.plumb` file and choose **Plumb: Open Study View** to inspect
 live expression holes, select a named experiment, check saved obligations
-and follow their explanations. The [Study walkthrough](https://github.com/plumblang/plumb/blob/50e8d66b43f5653a8d6f0ab71bc9646221c45d76/editors/vscode/README.md)
+and follow their explanations. The [Study walkthrough](https://github.com/plumblang/plumb/blob/bf05d3289ddd780e79a94ec6245ad52144c83f1a/editors/vscode/README.md)
 also covers dependency navigation, receipt changes and offline replay.
 
 ## Neovim

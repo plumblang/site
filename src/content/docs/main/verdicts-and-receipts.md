@@ -372,6 +372,7 @@ plumb requirements test.plumb --case null --json
 plumb requirements test.plumb --theory light_time --scope std.gravity.cassini
 plumb why test.plumb --case null --obligation std.gravity.cassini::cassini
 plumb audit test.plumb --case null --out runs/null
+plumb show runs/null/receipt.json
 plumb why runs/null/receipt.json --obligation std.gravity.cassini::cassini --json
 ```
 
@@ -389,6 +390,8 @@ the exact `finding`, its `provenance`, the audit's `coverage` and a
 comparison found a conflict. Follow `upstream` from the immediate blocker
 to its cause. `missing_upstream` names a prerequisite whose finding the
 receipt did not retain. Neither command changes assumptions or source files.
+Use `plumb explain P0312` for a diagnostic code. To inspect a saved run,
+give `show` or `why` the `receipt.json` inside the run directory.
 
 ### Open goals
 
@@ -822,8 +825,8 @@ With `--json`, both results contain `entry`, `theories` and `graph`.
 
 ## A long-lived checker for agents (`plumb serve`)
 
-In a notebook, use the [Python](https://github.com/plumblang/plumb/tree/50e8d66b43f5653a8d6f0ab71bc9646221c45d76/integrations/python)
-or [Julia](https://github.com/plumblang/plumb/tree/50e8d66b43f5653a8d6f0ab71bc9646221c45d76/integrations/julia)
+In a notebook, use the [Python](https://github.com/plumblang/plumb/tree/bf05d3289ddd780e79a94ec6245ad52144c83f1a/integrations/python)
+or [Julia](https://github.com/plumblang/plumb/tree/bf05d3289ddd780e79a94ec6245ad52144c83f1a/integrations/julia)
 client to check files, run named audits or reuse one offline checker across
 trials. Both return Plumb's JSON.
 
