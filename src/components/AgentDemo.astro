@@ -2,12 +2,14 @@
 import Arrow from './Arrow.astro';
 import AgentLogos from './AgentLogos.astro';
 import CopyIcon from './CopyIcon.astro';
+import SpeedFigure from './SpeedFigure.astro';
 import { SITE } from '../config/site';
 
 const skillPath = '/skills/plumb/SKILL.md';
 const skillUrl = new URL(skillPath, SITE.url).href;
 const studyPath = '/skills/plumb-study/SKILL.md';
 const studyUrl = new URL(studyPath, SITE.url).href;
+const excerpt = 'Show me what the data support and which assumptions the result depends on.';
 ---
 
 <section id="agents" aria-labelledby="agents-title">
@@ -24,32 +26,36 @@ const studyUrl = new URL(studyPath, SITE.url).href;
       </div>
     </div>
 
-    <div class="prompt">
-      <p id="skill-message">Install the Plumb skill from <a href={skillPath}>{skillUrl}</a> and use it in this chat. Run <code>plumb --version</code> and read <code>plumb doc quickstart</code>. Use Plumb to answer my question, or ask me what to check. Explain the findings and any gaps. Include the code, receipt and reproduction command.</p>
-      <div role="status"></div>
-      <details>
-        <summary>Working with a locked study?</summary>
-        <p id="study-message">Install the Plumb study skill from <a href={studyPath}>{studyUrl}</a> and use it in this chat. Run <code>plumb --version</code>. Read my locked study and write only the proposed theory in <code>candidate.plumb</code>. Keep the observations, scope, limits and lock unchanged. Run <code>plumb audit</code> with the supplied scope. Return the code and four short lines giving the decision, decisive scores and limits or missing information, exact command and receipt path. For a shared solution, check each limit at that same point.</p>
+    <div class="setup">
+      <blockquote id="agent-excerpt">“{excerpt}”</blockquote>
+      <details class="prompt">
+        <summary>Full instructions and options</summary>
+        <p id="skill-message">Install the Plumb skill from <a href={skillPath}>{skillUrl}</a> and use it in this chat. Run <code>plumb --version</code> and read <code>plumb doc quickstart</code>. Use Plumb to answer my question, or ask me what to check. {excerpt} Identify any gaps. Include the code, receipt and reproduction command.</p>
         <div role="status"></div>
-        <button type="button" class="copy-btn" data-message="study-message" hidden>
-          <CopyIcon />
-          <span>Copy study instructions</span>
-        </button>
-      </details>
-      <details>
-        <summary>Downloads and plain text</summary>
-        <p class="fallback">If your agent can’t open links, attach the matching file to your message.</p>
-        <div class="actions">
-          <a class="text-link" href={skillPath} download="SKILL.md">Download skill</a>
-          <a class="text-link" href={studyPath} download="SKILL.md">Download study skill</a>
-        </div>
-        <p class="fallback">If your agent doesn’t support skills, use this prompt with <a href="/download">Plumb installed</a>.</p>
-        <p id="plain-message">Use the installed Plumb CLI to answer the research question below. Start with <code>plumb doc quickstart</code>. Use the built-in reference and diagnostics as needed. Write a runnable <code>.plumb</code> analysis and run <code class="command">plumb check main.plumb --out result</code> in the workspace. Read the actual findings. A successful command can report a conflict or a blocked test. Preserve the supplied observations, assumptions and acceptance criteria. If the evidence is insufficient, identify the missing information. Return the code, receipt, reproduction command and a short explanation of what the result establishes and what remains open.</p>
-        <div role="status"></div>
-        <button type="button" class="copy-btn" data-message="plain-message" hidden>
-          <CopyIcon />
-          <span>Copy plain text</span>
-        </button>
+        <details>
+          <summary>Working with a locked study?</summary>
+          <p id="study-message">Install the Plumb study skill from <a href={studyPath}>{studyUrl}</a> and use it in this chat. Run <code>plumb --version</code>. Read my locked study and write only the proposed theory in <code>candidate.plumb</code>. Keep the observations, scope, limits and lock unchanged. Run <code>plumb audit</code> with the supplied scope. Return the code and four short lines giving the decision, decisive scores and limits or missing information, exact command and receipt path. For a shared solution, check each limit at that same point.</p>
+          <div role="status"></div>
+          <button type="button" class="copy-btn" data-message="study-message" hidden>
+            <CopyIcon />
+            <span>Copy study instructions</span>
+          </button>
+        </details>
+        <details>
+          <summary>Downloads and plain text</summary>
+          <p class="fallback">If your agent can’t open links, attach the matching file to your message.</p>
+          <div class="actions">
+            <a class="text-link" href={skillPath} download="SKILL.md">Download skill</a>
+            <a class="text-link" href={studyPath} download="SKILL.md">Download study skill</a>
+          </div>
+          <p class="fallback">If your agent doesn’t support skills, use this prompt with <a href="/download">Plumb installed</a>.</p>
+          <p id="plain-message">Use the installed Plumb CLI to answer the research question below. Start with <code>plumb doc quickstart</code>. Use the built-in reference and diagnostics as needed. Write a runnable <code>.plumb</code> analysis and run <code class="command">plumb check main.plumb --out result</code> in the workspace. Read the actual findings. A successful command can report a conflict or a blocked test. Preserve the supplied observations, assumptions and acceptance criteria. If the evidence is insufficient, identify the missing information. Return the code, receipt, reproduction command and a short explanation of what the result establishes and what remains open.</p>
+          <div role="status"></div>
+          <button type="button" class="copy-btn" data-message="plain-message" hidden>
+            <CopyIcon />
+            <span>Copy plain text</span>
+          </button>
+        </details>
       </details>
     </div>
   </div>
@@ -67,18 +73,19 @@ const studyUrl = new URL(studyPath, SITE.url).href;
     </div>
 
     <div>
-      <div class="prompt">
-        <header>
-          <span>Example prompt</span>
-          <button type="button" class="copy-btn" data-message="question" hidden>
-            <CopyIcon />
-            <span>Copy prompt</span>
-          </button>
-        </header>
-        <p id="question">Use Plumb to compare a prediction of <strong>350 km/s</strong> with a measurement of 300 ± 10 km/s. Assume Gaussian noise and require χ² ≤ 4. Read <code>plumb doc quickstart</code>, write a .plumb file and run <code>plumb check</code>. Show me the code and explain the verdict.</p>
-        <div role="status"></div>
+      <SpeedFigure />
+      <div class="tools">
+        <details class="prompt">
+          <summary>Example prompt</summary>
+          <p id="question">Use Plumb to compare a prediction of <strong>350 km/s</strong> with a measurement of 300 ± 10 km/s. Assume Gaussian noise and require χ² ≤ 4. Read <code>plumb doc quickstart</code>, write a .plumb file and run <code>plumb check</code>. Show me the code and explain the verdict.</p>
+          <div role="status"></div>
+          <a class="text-link" href="/docs#check-your-first-theory-in-60-seconds">Try it by hand <Arrow /></a>
+        </details>
+        <button type="button" class="copy-btn" data-message="question" hidden>
+          <CopyIcon />
+          <span>Copy prompt</span>
+        </button>
       </div>
-      <p class="instructions">Paste the example into your agent or <a href="/docs#check-your-first-theory-in-60-seconds">try it by hand <Arrow /></a></p>
     </div>
   </div>
 </section>
@@ -87,11 +94,13 @@ const studyUrl = new URL(studyPath, SITE.url).href;
   const slider = document.querySelector<HTMLInputElement>('#prediction')!;
   const question = document.querySelector<HTMLElement>('#question')!;
   const estimate = document.getElementById('estimate')!;
+  const point = document.getElementById('speed-point')!;
 
   document.querySelectorAll<HTMLButtonElement>('#agents [data-message]').forEach((button) => {
     const message = document.getElementById(button.dataset.message!)!;
     const status = message.nextElementSibling!;
     const label = button.querySelector('span')!;
+    label.setAttribute('aria-live', 'polite');
     const action = label.textContent;
     let timer: number;
     const reset = () => {
@@ -109,6 +118,9 @@ const studyUrl = new URL(studyPath, SITE.url).href;
         await navigator.clipboard.writeText(text);
       } catch {
         if (message.textContent !== text) return;
+        document.querySelectorAll<HTMLDetailsElement>('#agents details').forEach((details) => {
+          if (details.contains(message)) details.open = true;
+        });
         status.className = 'manual';
         status.textContent = 'Clipboard unavailable. Copy the text above manually.';
         window.getSelection()?.selectAllChildren(message);
@@ -119,8 +131,6 @@ const studyUrl = new URL(studyPath, SITE.url).href;
       button.style.minWidth = `${button.offsetWidth}px`;
       button.dataset.copied = 'true';
       label.textContent = 'Copied';
-      status.className = 'sr-only';
-      status.textContent = 'Copied to clipboard';
       timer = window.setTimeout(reset, 1800);
     });
     if (message === question) slider.addEventListener('input', reset);
@@ -130,6 +140,7 @@ const studyUrl = new URL(studyPath, SITE.url).href;
     const speed = slider.valueAsNumber;
     const value = speed + ' km/s';
     const chi2 = ((speed - 300) / 10) ** 2;
+    point.setAttribute('transform', `translate(${(speed - 250) * 5} ${-chi2 * 8})`);
     slider.setAttribute('aria-valuetext', value);
     document.getElementById('speed')!.textContent = value;
     estimate.querySelector('span')!.textContent = `χ² = ((${speed} − 300) / 10)² = ${chi2.toFixed(2)}`;
@@ -201,7 +212,7 @@ const studyUrl = new URL(studyPath, SITE.url).href;
 
   .experiment { margin-top: 30px; }
 
-  .reading, header, .scale, #estimate {
+  .reading, .scale, #estimate {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -263,74 +274,75 @@ const studyUrl = new URL(studyPath, SITE.url).href;
   #estimate b { color: var(--v-conflict); font: 500 14px var(--sans); }
   #estimate.within b { color: var(--v-ok); }
 
-  .prompt {
-    background: var(--paper);
-    border: 1px solid var(--rule);
-    border-radius: 10px;
+  .setup {
+    align-self: center;
+    padding-left: clamp(18px, 2.2vw, 32px);
+    border-left: 1px solid var(--rule-strong);
   }
 
-  header {
-    border-bottom: 1px solid var(--rule);
-    padding: 6px 24px;
-  }
-
-  .prompt p {
-    font: 400 19px/1.53 var(--serif);
-    letter-spacing: -0.012em;
-    margin: 0;
-    padding: 21px 24px 24px;
-    scroll-margin: calc(var(--header-h) + 10px) 0 4rem;
-    overflow-wrap: anywhere;
-  }
-
-  .prompt a {
-    display: inline-block;
-    max-width: 100%;
-    font-size: clamp(14px, 3.8vw, 17px);
-    word-break: break-all;
+  blockquote {
+    margin: 0 0 12px;
+    max-width: 32ch;
+    font: 400 clamp(24px, 2.2vw, 32px)/1.36 var(--serif);
+    letter-spacing: -0.025em;
     text-wrap: balance;
-    color: var(--accent);
-    text-decoration-color: var(--rule-strong);
-  }
-  .prompt a:hover { text-decoration-color: currentColor; }
-
-  .prompt details {
-    border-top: 1px solid var(--rule);
-    padding-inline: 24px;
   }
 
   summary {
-    padding-block: 15px;
-    font: 500 14px/1.5 var(--sans);
-    cursor: pointer;
-  }
-
-  summary:hover { color: var(--accent); }
-  .prompt details p { padding: 0; font-size: 17px; }
-  .prompt details .fallback { font: 14px/1.5 var(--sans); letter-spacing: normal; }
-  .fallback a { font-size: inherit; word-break: normal; }
-  .actions + .fallback { margin: 8px 0 12px; }
-  details .actions { margin-top: 6px; row-gap: 0; }
-  .prompt details .text-link {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    font: 500 13px var(--sans);
-    word-break: normal;
+    width: fit-content;
+    min-height: 44px;
+    gap: 10px;
+    cursor: pointer;
+    list-style: none;
+    color: var(--muted);
+    font: 500 14px/1.45 var(--sans);
   }
-  .prompt details[open] { padding-bottom: 12px; }
-  .manual:not(:empty) { padding: 0 24px 18px; font-size: 14px; color: var(--v-warn); }
-  details .manual:not(:empty) { padding: 12px 0 0; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  details[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+  summary:hover { color: var(--fg); }
+  .setup:has(.prompt[open]) { align-self: start; }
+  .setup:has(.prompt[open]) blockquote { display: none; }
+  .prompt p {
+    margin: 8px 0;
+    font: 400 15px/1.65 var(--sans);
+    scroll-margin: calc(var(--header-h) + 10px) 0 4rem;
+    overflow-wrap: anywhere;
+  }
+  .prompt a { text-decoration-color: var(--rule-strong); }
+  .prompt a:hover { text-decoration-color: currentColor; }
+  .prompt code { padding: 0; border: 0; font-size: .93em; background: none; }
+  .prompt details { border-top: 1px solid var(--rule); }
+  .prompt .fallback { font-size: 14px; color: var(--muted); }
+  .prompt .actions { margin-top: 0; row-gap: 0; }
+  .prompt .text-link { font-size: 13px; }
+  .manual:not(:empty) { margin-top: 12px; font-size: 14px; color: var(--v-warn); }
 
-  strong { font-weight: 600; color: var(--accent); white-space: nowrap; }
-  .prompt code { font-size: 0.76em; white-space: nowrap; }
-  .prompt .command { white-space: normal; }
+  .tools {
+    position: relative;
+    border-top: 1px solid var(--rule);
+    margin-top: 16px;
+  }
+  .tools .copy-btn { position: absolute; top: 0; right: 0; }
+  .tools summary { font-size: 13px; }
+
+  strong { font-weight: 600; white-space: nowrap; }
 
   .copy-btn[hidden] { display: none; }
   .copy-btn {
     width: auto;
     height: 44px;
     background: none;
-    color: var(--accent);
+    color: var(--fg);
     gap: 8px;
     font: 500 13px var(--sans);
   }
@@ -346,10 +358,6 @@ const studyUrl = new URL(studyPath, SITE.url).href;
   .copy-btn.btn:hover { background: var(--btn-hover); }
   .copy-btn:not(.btn):hover { text-decoration: underline; text-underline-offset: 4px; }
 
-  .instructions { font-size: 14px; color: var(--muted); margin-top: 16px; }
-  .instructions a { color: var(--fg); white-space: nowrap; }
-  .instructions a:hover { color: var(--accent); }
-
   @media (max-width: 900px) {
     .stage { grid-template-columns: minmax(0, 1fr); gap: 28px; max-width: 650px; }
   }
@@ -359,8 +367,8 @@ const studyUrl = new URL(studyPath, SITE.url).href;
     h2 { font-size: clamp(30px, 9vw, 36px); }
     .actions { gap: 6px 16px; }
     .copy-btn.btn { padding-inline: 14px; font-size: 14px; }
-    .prompt p { padding: 16px 18px 18px; font-size: 18px; }
-    header, .prompt details, .manual:not(:empty) { padding-inline: 18px; }
+    blockquote { font-size: 22px; }
+    .setup summary { font-size: 13px; }
   }
 
   @media (max-width: 350px) {

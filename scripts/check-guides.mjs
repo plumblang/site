@@ -53,9 +53,11 @@ function checkHandoff(home) {
   let logos;
   let link;
   let title;
+  let excerpt;
   walk(home, (tag, attrs, node) => {
     if (tag === 'button' && attrs['data-message']) buttons.add(attrs['data-message']);
-    if (attrs.id?.endsWith('-message')) messages.set(attrs.id, content(node));
+    if (attrs.id?.endsWith('-message') || attrs.id === 'question') messages.set(attrs.id, content(node));
+    if (attrs.id === 'agent-excerpt') excerpt = content(node).replace(/^“|”$/g, '');
     if (tag === 'a' && attrs.download === 'SKILL.md') downloads.add(attrs.href);
     if (tag === 'a' && attrs.href === '#agents') link = content(node).trim();
     if (attrs.id === 'agents-title') title = content(node).trim();
@@ -63,6 +65,9 @@ function checkHandoff(home) {
   });
   assert.match(link, /Onboard your agent/);
   assert.match(title, /Copy this into your own agent/);
+  assert(excerpt && messages.get('skill-message').includes(excerpt), 'The preview must quote the copied instructions');
+  assert(buttons.has('question'), 'Missing example copy button');
+  assert.match(messages.get('question'), /350 km\/s.*300 ± 10 km\/s.*χ² ≤ 4/);
   assert(logos, 'Missing agent list');
   checkAgentLogos(logos);
   assert.deepEqual(downloads, new Set(['/skills/plumb/SKILL.md', '/skills/plumb-study/SKILL.md']));

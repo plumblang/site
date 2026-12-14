@@ -1,0 +1,63 @@
+---
+const ticks = [250, 280, 300, 320, 350];
+---
+
+<svg class="plot" viewBox="0 0 568 274" role="img" aria-labelledby="speed-title speed-desc">
+  <title id="speed-title">Chi-squared by predicted speed</title>
+  <desc id="speed-desc">The curve reaches its minimum at 300 km/s. Predictions from 280 through 320 km/s meet the limit of four. The dot tracks the slider.</desc>
+  <defs>
+    <pattern id="speed-hatch" width="6" height="6" patternUnits="userSpaceOnUse">
+      <path d="M0 6L6 0" stroke="var(--accent)" stroke-opacity=".32" />
+    </pattern>
+  </defs>
+  <g transform="translate(42 214)">
+    <g class="axis">
+      {[0, 5, 10, 15, 20, 25].map(value => (
+        <g transform={`translate(0 ${-8 * value})`}>
+          <text x="-12" y="5" text-anchor="end">{value}</text>
+          <path d="M-4 0H0" stroke="currentColor" />
+        </g>
+      ))}
+      <path d="M0 -200V0H500" stroke="currentColor" fill="none" />
+      {ticks.map(speed => (
+        <g transform={`translate(${5 * (speed - 250)} 0)`}>
+          <path d="M0 0v6" stroke="currentColor" />
+          <text y="23" text-anchor="middle">{speed}</text>
+        </g>
+      ))}
+      <text class="units" x="250" y="52" text-anchor="middle">Predicted speed (km/s)</text>
+    </g>
+    <text class="quantity" x="40" y="-174">χ²</text>
+    <path d="M0 -32H500" stroke="var(--muted)" stroke-dasharray="4 5" />
+    <text class="limit" x="250" y="-45" text-anchor="middle">χ² = 4</text>
+    <path d="M150 -32H350V0H150Z" fill="url(#speed-hatch)" />
+    <path d="M0 -200Q250 200 500 -200" fill="none" stroke="currentColor" stroke-width="2" />
+    <g fill="var(--accent)">
+      <circle cx="150" cy="-32" r="3.5" />
+      <circle cx="350" cy="-32" r="3.5" />
+      <circle id="speed-point" transform="translate(500 -200)" r="7" stroke="var(--code-bg)" stroke-width="2" />
+    </g>
+  </g>
+</svg>
+
+<style>
+  .plot {
+    display: block;
+    width: 100%;
+    fill: currentColor;
+    overflow: visible;
+  }
+  .axis { font: 14px var(--mono); color: var(--muted); }
+  .limit { font: 16px var(--serif); color: var(--body); }
+  .quantity { font: italic 22px var(--serif); }
+  .units { font: 14px var(--sans); }
+  @media (max-width: 1050px) {
+    .axis, .units { font-size: 17px; }
+    .limit { font-size: 19px; }
+  }
+  @media (max-width: 480px) {
+    .axis, .units { font-size: 21px; }
+    .limit { font-size: 23px; }
+    .quantity { font-size: 26px; }
+  }
+</style>
