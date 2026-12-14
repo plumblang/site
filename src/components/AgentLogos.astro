@@ -1,0 +1,138 @@
+---
+// Agents with SKILL.md support listed in https://github.com/vercel-labs/skills/blob/main/docs/agents.md
+const agents = [
+  ['Antigravity', 'antigravity'],
+  ['Codex', 'codex'],
+  ['Claude Code', 'claude'],
+  ['OpenCode', 'opencode'],
+  ['Pi', 'pi'],
+  ['Cursor', 'cursor'],
+  ['GitHub Copilot', 'githubcopilot'],
+  ['Cline', 'cline'],
+  ['Amp', 'amp'],
+  ['Gemini CLI', 'geminicli'],
+  ['Windsurf', 'windsurf'],
+  ['Goose', 'goose'],
+  ['OpenClaw', 'openclaw'],
+  ['Kiro', 'kiro'],
+  ['Kilo Code', 'kilocode'],
+  ['Junie', 'junie'],
+  ['Replit', 'replit'],
+  ['Mistral Vibe', 'mistral'],
+  ['Qwen Code', 'qwen'],
+  ['Kimi Code CLI', 'kimi'],
+  ['Command Code', 'commandcode'],
+  ['TRAE', 'trae'],
+  ['CodeBuddy', 'codebuddy'],
+  ['Zencoder', 'zencoder'],
+  ['Qoder', 'qoder'],
+];
+const alphabetical = [...agents].sort(([a], [b]) => a.localeCompare(b, 'en'));
+---
+
+<details class="agent-logos">
+  <summary>
+    <span class="window" aria-hidden="true">
+      <span class="track" style={`--period: ${agents.length * 3.5}s`}>
+        {[0, 1].map(() => (
+          <span class="sequence">
+            {agents.map(([name, icon]) => (
+              <span><img src={`/brand/agents/${icon}.svg`} alt="" width="22" height="22" />{name}</span>
+            ))}
+          </span>
+        ))}
+      </span>
+    </span>
+    <span class="expanded">Agents with skill support</span>
+    <span class="toggle">
+      <span class="collapsed">Show all<span class="sr-only"> {agents.length} agents</span></span>
+      <span class="expanded">Show less</span>
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <path d="m3 6 5 5 5-5" />
+      </svg>
+    </span>
+  </summary>
+  <ul aria-label="Agents with skill support">
+    {alphabetical.map(([name, icon]) => (
+      <li><img src={`/brand/agents/${icon}.svg`} alt="" width="22" height="22" />{name}</li>
+    ))}
+  </ul>
+</details>
+
+<style>
+  .agent-logos {
+    margin: 14px 0 -6px;
+    color: var(--body);
+    font: 500 14px/1.4 var(--sans);
+  }
+
+  summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    list-style: none;
+    cursor: pointer;
+    scroll-margin-top: calc(var(--header-h) + 10px);
+  }
+  summary::-webkit-details-marker { display: none; }
+  .toggle {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  summary:hover .toggle, summary:focus-visible .toggle { color: var(--fg); }
+  details:not([open]) .expanded, details[open] :is(.window, .collapsed) { display: none; }
+  details[open] svg { transform: rotate(180deg); }
+
+  .window { overflow: hidden; }
+  .track { display: flex; width: max-content; }
+  .sequence {
+    display: flex;
+    gap: 30px;
+    padding-inline: 15px;
+  }
+  .sequence > span, li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  img { flex: none; opacity: .75; }
+  :global([data-theme='dark']) img { filter: invert(1); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .window { mask-image: linear-gradient(to right, transparent, black 18px, black calc(100% - 24px), transparent); }
+    .track { animation: scroll-agents var(--period) linear infinite; }
+    summary:focus-visible .track { animation-play-state: paused; }
+  }
+  @media (hover: hover) {
+    summary:hover .track { animation-play-state: paused; }
+  }
+  @keyframes scroll-agents {
+    to { transform: translateX(-50%); }
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(136px, 100%), 1fr));
+    gap: 16px 12px;
+    list-style: none;
+    padding: 16px 0 22px;
+    margin: 0;
+    border-block: 1px solid var(--rule);
+  }
+  @media (max-width: 600px) {
+    .agent-logos { margin-top: 10px; }
+    .sequence { gap: 22px; padding-inline: 11px; }
+    img { width: 19px; height: 19px; }
+    ul { grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr)); font-size: 13px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .track { width: auto; max-height: 24px; }
+    .sequence { flex-wrap: wrap; padding-inline: 0; }
+    .sequence + .sequence { display: none; }
+  }
+</style>

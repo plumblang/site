@@ -1,5 +1,6 @@
 ---
 import Arrow from './Arrow.astro';
+import AgentLogos from './AgentLogos.astro';
 import CopyIcon from './CopyIcon.astro';
 import { SITE } from '../config/site';
 
@@ -13,11 +14,7 @@ const studyUrl = new URL(studyPath, SITE.url).href;
   <div class="stage">
     <div>
       <h2 id="agents-title">Copy this into your own agent.</h2>
-      <ul class="agents" aria-label="Example agents">
-        {['Antigravity', 'Codex', 'Claude'].map((name) => (
-          <li><img src={`/brand/agents/${name.toLowerCase()}.svg`} alt="" width="24" height="24" />{name}</li>
-        ))}
-      </ul>
+      <AgentLogos />
       <p>Your agent can install the Plumb skill and run checks in its terminal. Add your question and data now or in a follow-up.</p>
       <div class="actions">
         <button type="button" class="btn copy-btn" data-message="skill-message" hidden>
@@ -184,22 +181,6 @@ const studyUrl = new URL(studyPath, SITE.url).href;
 
   h3 { font-size: clamp(30px, 2.7vw, 38px); }
 
-  .agents {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px 24px;
-    list-style: none;
-    margin: 24px 0 0;
-    padding: 0;
-    font: 500 15px var(--sans);
-  }
-
-  .agents li {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
   p {
     margin: 18px 0 0;
     line-height: 1.65;
@@ -313,7 +294,7 @@ const studyUrl = new URL(studyPath, SITE.url).href;
   }
   .prompt a:hover { text-decoration-color: currentColor; }
 
-  details {
+  .prompt details {
     border-top: 1px solid var(--rule);
     padding-inline: 24px;
   }
@@ -336,7 +317,7 @@ const studyUrl = new URL(studyPath, SITE.url).href;
     font: 500 13px var(--sans);
     word-break: normal;
   }
-  details[open] { padding-bottom: 12px; }
+  .prompt details[open] { padding-bottom: 12px; }
   .manual:not(:empty) { padding: 0 24px 18px; font-size: 14px; color: var(--v-warn); }
   details .manual:not(:empty) { padding: 12px 0 0; }
 
@@ -370,25 +351,19 @@ const studyUrl = new URL(studyPath, SITE.url).href;
   .instructions a:hover { color: var(--accent); }
 
   @media (max-width: 900px) {
-    .stage { grid-template-columns: 1fr; gap: 28px; max-width: 650px; }
+    .stage { grid-template-columns: minmax(0, 1fr); gap: 28px; max-width: 650px; }
   }
 
   @media (max-width: 600px) {
     section { padding-block: 40px; }
     h2 { font-size: clamp(30px, 9vw, 36px); }
-    .agents { gap: 14px; font-size: 14px; margin-top: 18px; }
-    .agents li { gap: 6px; }
-    .agents img { width: 21px; height: 21px; }
     .actions { gap: 6px 16px; }
     .copy-btn.btn { padding-inline: 14px; font-size: 14px; }
     .prompt p { padding: 16px 18px 18px; font-size: 18px; }
-    header, details, .manual:not(:empty) { padding-inline: 18px; }
+    header, .prompt details, .manual:not(:empty) { padding-inline: 18px; }
   }
 
   @media (max-width: 350px) {
-    .agents { gap: 10px; font-size: 13px; }
-    .agents li { gap: 4px; }
-    .agents img { width: 18px; height: 18px; }
     .actions { gap: 10px; }
     .copy-btn.btn { padding-inline: 10px; }
     .copy-btn.btn, .text-link { font-size: 13px; }

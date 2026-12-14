@@ -21,11 +21,36 @@ function content(node) {
   return node.nodeName === '#text' ? node.value : (node.childNodes ?? []).map(content).join('');
 }
 
+function checkAgentLogos(details) {
+  const sequences = [];
+  const directory = [];
+  walk(details, (tag, attrs, node) => {
+    if (attrs.class === 'window') assert.equal(attrs['aria-hidden'], 'true');
+    if (attrs.class === 'sequence') sequences.push([]);
+    if (tag !== 'img') return;
+    const name = content(node.parentNode).trim();
+    assert.equal(attrs.alt, '', 'The adjacent name already labels ' + name);
+    if (node.parentNode.tagName === 'li') {
+      assert.match(attrs.src, /^\/brand\/agents\/[a-z0-9-]+\.svg$/);
+      assert.match(read('dist' + attrs.src), /<svg\b[^>]*fill="currentColor"/, name);
+      directory.push([name, attrs.src]);
+    } else {
+      sequences.at(-1).push([name, attrs.src]);
+    }
+  });
+  const names = new Set(directory.map(([name]) => name));
+  for (const name of ['Antigravity', 'Codex', 'Claude Code', 'OpenCode', 'Pi']) assert(names.has(name), name);
+  assert.equal(directory.length, names.size, 'Duplicate agent in the directory');
+  assert.equal(sequences.length, 2);
+  assert.deepEqual(sequences[1], sequences[0], 'Both halves of the loop must match');
+  assert.deepEqual(directory, sequences[0].sort(([a], [b]) => a.localeCompare(b, 'en')));
+}
+
 function checkHandoff(home) {
   const messages = new Map();
   const buttons = new Set();
   const downloads = new Set();
-  const logos = new Set();
+  let logos;
   let link;
   let title;
   walk(home, (tag, attrs, node) => {
@@ -34,17 +59,12 @@ function checkHandoff(home) {
     if (tag === 'a' && attrs.download === 'SKILL.md') downloads.add(attrs.href);
     if (tag === 'a' && attrs.href === '#agents') link = content(node).trim();
     if (attrs.id === 'agents-title') title = content(node).trim();
-    if (tag === 'img' && attrs.src?.startsWith('/brand/agents/')) {
-      const name = content(node.parentNode).trim();
-      assert.equal(attrs.alt, '', 'The adjacent name already labels ' + name);
-      assert.equal(attrs.src, `/brand/agents/${name.toLowerCase()}.svg`);
-      assert.match(read('dist' + attrs.src), /<svg\b/);
-      logos.add(name);
-    }
+    if (tag === 'details' && attrs.class === 'agent-logos') logos = node;
   });
   assert.match(link, /Onboard your agent/);
   assert.match(title, /Copy this into your own agent/);
-  for (const name of ['Antigravity', 'Codex', 'Claude']) assert(logos.has(name), name);
+  assert(logos, 'Missing agent list');
+  checkAgentLogos(logos);
   assert.deepEqual(downloads, new Set(['/skills/plumb/SKILL.md', '/skills/plumb-study/SKILL.md']));
   for (const [id, skill] of [['skill-message', 'plumb'], ['study-message', 'plumb-study']]) {
     assert(buttons.has(id), 'Missing copy button for ' + id);
