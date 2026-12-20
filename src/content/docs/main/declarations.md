@@ -585,6 +585,23 @@ scope hubble_audit {
 
 If `first_check` fails to pass, Plumb blocks `second_check` pending that upstream result. An `open` entry adds an unassessed obligation. Use `note [name] "text"` for a caveat that appears in the receipt and leaves coverage and the verdict unchanged.
 
+When an equation is missing, name the kind of link, its input roles and its output role.
+
+- Use `physical` for an unknown physical relation, such as the effect of an altered force on stellar luminosity.
+- Use `measurement` for an unknown response of an instrument, selection procedure or estimator. Even with a known brightness change, the effect on a fitted distance may be unknown.
+
+```plumb
+role stars.brightening: mag
+role ladder.distance_shift: mag
+assumption regime.fixed_sample: regime "The same stars enter both fits."
+
+scope calibration {
+  open reduction: measurement (stars.brightening) -> ladder.distance_shift requires regime.fixed_sample "How does the fitted distance respond to a change in individual stellar magnitudes?"
+}
+```
+
+`requires` is optional. The roles and premises must exist. `plumb discover` follows this possible dependency in either direction and labels the question. An `open` entry supplies no value and grants no premise. Even predicting the output directly leaves this question open. To close it, the referee must replace the entry with a reviewed calculation and check.
+
 A referee can freeze observations, acceptance budgets, and audit policies before selecting a theory. A block can depend on a structural claim or another block in the same scope. In a multi-observation block, `obs.chi2` names the score for that observation and `chi2` names the joint score.
 
 ```plumb

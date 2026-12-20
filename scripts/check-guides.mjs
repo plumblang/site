@@ -125,6 +125,11 @@ function checkLink(from, href) {
 
 for (const [url, { links }] of pages) {
   for (const href of links) checkLink(url, href);
+  if (url === '/download') {
+    const repo = 'https://github.com/plumblang/plumb';
+    assert(links.includes(`${repo}/releases/tag/v${builds.release}`), 'Download page has the wrong release');
+    assert(links.includes(`${repo}/blob/v${builds.release}/CHANGELOG.md`), 'Changelog must match the installer');
+  }
   if (url.startsWith('/docs')) {
     const suffix = url.replace(/^\/docs(?:\/main)?/, '');
     assert(links.includes('/docs' + suffix) && links.includes('/docs/main' + suffix), url);
@@ -193,6 +198,11 @@ for (const [name, prefix, binary] of [
     checkLink(name + ' search', href);
   }
   const ref = name === 'main' ? builds.main : 'v' + builds.release;
+  if (binary && name === 'release') {
+    const version = spawnSync(binary, ['--version'], { encoding: 'utf8' });
+    assert.equal(version.status, 0, version.stderr);
+    assert.equal(version.stdout.trim(), `plumb ${builds.release}`, 'Wrong release binary for this guide');
+  }
   const raw = read(`dist${prefix}/llms.txt`);
   assert(raw.includes(builds[name]), name);
   assert(read(`dist${prefix}/llms-full.txt`).split('\n')[0].includes(builds[name]), name);
@@ -207,7 +217,7 @@ for (const [name, prefix, binary] of [
     assert.match(skill, /^---\nname: .+\ndescription: .+\n---\n/);
     assert(raw.includes(`(${root.origin}${skillPath})`), name);
     assert(read(`dist${folder}/quickstart.md`).includes(`(${root.origin}${skillPath})`), name);
-    if (binary && !builds.skills?.[ref]) {
+    if (binary) {
       const embedded = spawnSync(binary, ['doc', '--offline', '--skill', ...option], { encoding: 'utf8' });
       assert.equal(embedded.status, 0, embedded.stderr);
       assert.equal(embedded.stdout, skill, skillPath + ' differs from the CLI');

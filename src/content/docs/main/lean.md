@@ -35,7 +35,7 @@ write `by lean theorem Model.balance from lake "formal" module Model`. Add
 `by lean refute theorem Mod.disproof from lake "formal" module Mod`) to verify
 the negation and report `conflict` (`exact_witness`). See the
 [worked examples](/docs/main#plug-in-your-existing-lean-4-proof-in-60-seconds)
-and [the Etherington distance-duality audit](https://github.com/plumblang/plumb/blob/40edd462a41e930abb853bb39d0058bad3f7c979/examples/cosmology/etherington_duality_lean.plumb).
+and [the Etherington distance-duality audit](https://github.com/plumblang/plumb/blob/77e6742d9714ed71af6844c6945163f80f0c37e8/examples/cosmology/etherington_duality_lean.plumb).
 
 ## Toolchains, kernel replay & verdicts
 
@@ -93,7 +93,7 @@ Run `plumb check balance.plumb`. Closed rational claims check offline against Le
 
 ### Universal algebraic theorem (`OrderedField`) discharged into an audit
 
-The [distance-duality example](https://github.com/plumblang/plumb/blob/40edd462a41e930abb853bb39d0058bad3f7c979/examples/cosmology/etherington_duality_lean.plumb) connects a Lean theorem to the assumption used by a zero-tilt prediction. Here are the declarations from that module. The full example also supplies the definitions, imports and Lake project.
+The [distance-duality example](https://github.com/plumblang/plumb/blob/77e6742d9714ed71af6844c6945163f80f0c37e8/examples/cosmology/etherington_duality_lean.plumb) connects a Lean theorem to the assumption used by a zero-tilt prediction. Here are the declarations from that module. The full example also supplies the definitions, imports and Lake project.
 
 ```plumb
 claim etherington_reciprocity discharges math.cand.etherington_reciprocity

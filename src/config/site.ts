@@ -23,7 +23,7 @@ export const SITE = {
     issuesUrl: 'https://github.com/plumblang/plumb/issues',
     releasesUrl: 'https://github.com/plumblang/plumb/releases',
     latestReleaseUrl: `https://github.com/plumblang/plumb/releases/tag/${releaseTag}`,
-    changelogUrl: 'https://github.com/plumblang/plumb/blob/main/CHANGELOG.md',
+    changelogUrl: `https://github.com/plumblang/plumb/blob/${releaseTag}/CHANGELOG.md`,
     contactEmail: 'contact@plumb-lang.sh',
   },
 } as const;

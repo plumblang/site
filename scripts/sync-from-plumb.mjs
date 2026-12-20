@@ -127,11 +127,9 @@ const rawGuide = Object.fromEntries(
   GUIDE_FILES.map((file) => [file, readPlumbFile(`guide/${file}`)]),
 );
 const rawEditors = readPlumbFile('editors/README.md');
-// An installer published before these skills can use a separately tested revision.
-const skillRef = versions.skills?.[GIT_REF] ?? GIT_REF;
 function copySkill(name) {
   const skillPath = `skills/${name}/SKILL.md`;
-  const skill = git('show', `${skillRef}:${skillPath}`);
+  const skill = readPlumbFile(skillPath);
   ensureDir(path.join(editionDir, path.dirname(skillPath)));
   fs.writeFileSync(path.join(editionDir, skillPath), skill, 'utf8');
   return `${SITE_URL}${assetBase}/${skillPath}`;
@@ -143,8 +141,10 @@ rawGuide['02-quickstart.md'] += `
 ## Use a coding agent
 
 Give your agent the [Plumb skill](${skillUrl}) with your question and data.
-For an existing locked study, give it the [study skill](${studyUrl}), your
-project, the scope name and the prediction you want to test.
+Print the same instructions offline with \`plumb doc --skill\`.
+For an existing locked study, give it the [study skill](${studyUrl})
+(\`plumb doc --skill study\`), your project, the scope name and the prediction
+you want to test.
 Ask it to run the check and return the source, evidence and any assumptions
 that limit the conclusion. If your agent cannot load a skill, have it read
 \`plumb doc quickstart\` from the installed CLI.
@@ -166,25 +166,20 @@ example. For other modules, pass their names to \`plumb data fetch\`.
 
 ## Updating an existing study
 
-Keep the original sources, lockfile, receipts and executable together. Work on
-a copy. If you used Plumb 0.3.0, check these changes before running the study
-with 0.4.0.
+Keep the original executable, sources, data, lockfile and receipts together.
+[Strict replay](/docs/verdicts-and-receipts#reproduce-a-locked-attempt-offline-plumb-replay)
+requires the executable that produced the receipt.
 
-1. Change \`v: km/s\` to \`param v: km/s\` inside the theory. Keep the units and range.
-2. Change \`StatisticalModel\` to \`statistical\` after the assumption name. Check
-   the [six assumption kinds](/docs/declarations#assumption--typed-epistemic-premises)
-   before updating other premises.
-3. Use [\`benchmark\`](/docs/declarations#measurement-inference-and-benchmark) for
-   a reference formerly declared with \`prediction\`. A theory still uses \`predict\`.
-4. Write a variant as \`theory Child extends Parent\`. Mark replacements with
-   \`override\` and move withdrawals into the child with \`relax\`. Review
-   [the inherited predictions](/docs/composition-and-ladders#how-changes-to-a-theory-affect-inherited-predictions)
-   and the premises that still apply.
+To run a locked study with a new build, work on a copy. Run \`plumb lock --check .\`
+and review any differences before changing the lock. Run \`plumb validate .\`
+and repeat your original check or audit with a new output directory.
+Use [\`plumb diff\`](/docs/verdicts-and-receipts#what-changed-plumb-diff) to
+inspect changes in the findings, assumptions and inputs.
 
-Update imported modules together. Run \`plumb lock .\`, review the changed pins
-and run \`plumb validate .\`. Check the units, premises and verdict of each
-changed result. For scripts that read receipts, see
-[numerical results in JSON](/docs/verdicts-and-receipts#reading-numerical-results-in-json).
+If your scripts read receipts from 0.4.0, handle the new
+[\`missing_response\` goal](/docs/verdicts-and-receipts#open-goals) and
+\`define_response\` action. The standard library now includes \`axis_roles\`
+in its lockfile so Plumb can find observations offline.
 `;
 
 // Build structured std/ catalog directly from plumb/std/*.plumb + 08-std-reference.md descriptions
@@ -533,7 +528,7 @@ const PAGES = [
     title: 'Quickstart & Everyday Workflow',
     shortTitle: 'Quickstart',
     description:
-      'Check a theory, a CSV dataset, or an existing Lean 4 proof in 60 seconds, then run everyday audits and traces.',
+      'Check a prediction, find a measurement that distinguishes two models and test a forecast offline.',
     body: stripLeadingH1(rawGuide['02-quickstart.md']),
   },
   {
@@ -621,7 +616,7 @@ const PAGES = [
     title: 'Verdicts, Receipts & Audits',
     shortTitle: 'Verdicts & Audits',
     description:
-      'Understanding verdicts, refusal reasons, reproducible receipts, candidate audits, tier routing, and external fitter parity.',
+      'Discover observations, compare theories, trace conflicts, design an experiment and score a committed forecast.',
     body: verdictsBody,
   },
   {

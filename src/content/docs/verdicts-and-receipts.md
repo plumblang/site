@@ -4,7 +4,7 @@ shortTitle: "Verdicts & Audits"
 chapter: 9
 order: 9
 section: "Verification & Tooling"
-description: "Understanding verdicts, refusal reasons, reproducible receipts, candidate audits, tier routing, and external fitter parity."
+description: "Discover observations, compare theories, trace conflicts, design an experiment and score a committed forecast."
 version: "latest"
 ---
 Plumb reports a verdict for each check and an overall result for an audit.
@@ -87,6 +87,16 @@ the same file share one history. Conflicting histories fail the check.
 Changing a pin changes the replay identity even when the result is unchanged.
 The field is omitted for runs without these declarations.
 
+### Reading audit scores in the terminal
+
+Short terminating scores appear with their exact fraction. For example,
+`6.25 (25/4)` is one value. A line such as `Core chi2 >= 6.25 (25/4)`
+gives a lower bound for the conflicting observations. Use `Full check`
+for the minimum over the whole check when Plumb can report it. An equals
+sign marks an exact value. Keep the inequality or interval when the
+output gives only a bound. At a shared witness, compare each block's
+score with the limit for that block.
+
 ### Reading numerical results in JSON
 
 Receipts and JSON reports use strings for exact scalars such as `"0"` or
@@ -119,6 +129,11 @@ certified, its key is `chi2_min.lo`. A lower bound on the nominal score
 describe different calculations. Keep them separate. A blocked finding
 may have no score. Use the disposition for the verdict and treat explanatory
 text such as `detail` and `witness` as prose.
+
+On a conflict, `core.chi2_min.lo` bounds the minimum χ² from below for
+the observations in `conflict_core`. That group can be a subset of the
+check. For the full check, use `chi2_min` (an enclosure) or `chi2_min.lo`
+(a lower bound) when recorded.
 
 ## What a result rests on (`plumb axioms`)
 
@@ -184,6 +199,26 @@ report puts `audit_summary` at the top level, as does `plumb check --json`
 for an inline audit. With `--out` or `--parent`, the JSON is a full receipt.
 These fields describe a search audit. Explicit external backend points and
 `plumb parity` have their own results.
+
+When a χ² score is too long for the terminal, `plumb audit` and `plumb show`
+print decimal bounds marked `outward`. A conflict core uses a lower bound
+(`Core chi2 >= ...`), a passing `chi2.hi` score uses an upper inequality, and
+an exact scalar or full minimum uses an enclosing interval. These bounds are
+rounded with exact integer arithmetic. A displayed endpoint need not equal
+the score. Use `--json` for exact rational values, or read the saved receipt.
+Short scores retain their exact display.
+
+During a native `plumb audit`, **Declared limit** shows a block's scope
+rule. Compare the whole block's score with that rule. A blocked block has
+no decision against its limit. When the evidence changes under a
+replacement rule, **Replacement history** traces the route and any
+replacement limits. A calibrated rule reports its significance level.
+Read `next` as a suggested follow-up. A conflict or a refusal can be the
+answer to the question you asked. Keep the submitted model and receipt.
+
+`plumb show` reads only a receipt. To inspect the original scope limits,
+run `plumb requirements` with the candidate and scope from the same
+workspace. The receipt alone does not include the source declarations.
 
 | Field in `audit_summary` | Question it answers |
 | --- | --- |
@@ -358,6 +393,20 @@ referee in your workspace. It lists linked scopes, obligations, prerequisites,
 observations, roles, units, axes and cuts. No candidate has run, so `status`,
 `coverage`, `axioms` and each `disposition` are null in JSON.
 
+For a direct scalar scope, run `plumb requirements --scope weighing --template`
+to print a starter candidate to stdout. Save it as a new `.plumb` file and
+replace every `?` expression hole with your model's prediction. The template
+imports the scope's module and lists each distinct required role, its unit,
+and the relevant scope cuts. Add parameters, assumptions and imports when
+your model calls for them. An unfilled hole is rejected by `plumb audit`.
+Templates refuse scopes whose requirements
+depend on coordinates, conditioning, routing, or other check kinds. Use the
+ordinary `requirements` report to inspect those cases. The template reads
+existing pinned data without fetching or writing cache files.
+
+After filling `candidate.plumb`, use the audit command in the template.
+Plumb picks another theory name if `proposal` is taken.
+
 Try the [named experiment](/docs/declarations#run-a-named-experiment) in
 `test.plumb`. Use `--case` for its fixed coordinates or select a theory and
 scope explicitly for a separate search.
@@ -367,6 +416,7 @@ plumb requirements test.plumb --case null --json
 plumb requirements test.plumb --theory light_time --scope std.gravity.cassini
 plumb why test.plumb --case null --obligation std.gravity.cassini::cassini
 plumb audit test.plumb --case null --out runs/null
+plumb show runs/null/receipt.json
 plumb why runs/null/receipt.json --obligation std.gravity.cassini::cassini --json
 ```
 
@@ -384,6 +434,8 @@ the exact `finding`, its `provenance`, the audit's `coverage` and a
 comparison found a conflict. Follow `upstream` from the immediate blocker
 to its cause. `missing_upstream` names a prerequisite whose finding the
 receipt did not retain. Neither command changes assumptions or source files.
+Use `plumb explain P0312` for a diagnostic code. To inspect a saved run,
+give `show` or `why` the `receipt.json` inside the run directory.
 
 ### Open goals
 
@@ -396,6 +448,7 @@ reading the findings:
 | --- | --- | --- |
 | `missing_prediction` | The theory supplies no prediction for an observed role. The goal names the `role`, its `expected_unit`, the observation's `coordinate_axes` and the `theory`. | `add_prediction`: add `predict <role> = ...` to the theory. |
 | `broken_premise` | A conditioned observation requires premises the model does not grant. `missing_premises` lists every one, including premises an extending theory withdrew. | `grant_premises`: grant the premises through a reviewed prediction or rule. `promote_observation`: test against the deeper observations named in `promotion_targets` instead (through their `supersedes` routes), together when a replacement budget runs them together. When the dropped premises are also required at the next tier, `promotion_targets` names the deepest tier the `supersedes` routes reach and the summary lists the promotion chain. When the scope refused that route, or two tiers compete for the next step, the summary says why and each competing observation gets its own path. |
+| `missing_response` | The referee named an unknown connection between physical roles with a [typed open question](/docs/declarations#scopes-and-audit-policies). | `define_response` lists the inputs, output, required premises and `response_kind` (`physical` or `measurement`). |
 | `missing_data` | The gap is empirical: an `open` phenomenon, combined observations whose shared data is unknown, a comparison whose data artifact is unpinned or absent, or a value without an uncertainty model. | `supply_empirical_input`, with the `reason` (`open_obligation`, `unknown_dataset_dependence`, `missing_asset` or `unspecified_uncertainty`). |
 | `unproved_assumption` | One goal per open premise that `plumb axioms` reports: an undischarged `mathematical`, `regime` or `numerical` premise. | `discharge_assumption` with the checkers that could prove it, for a declared `mathematical` or `numerical` premise that a claim in your module may discharge; `needs_statement` is `true` when the premise has no `states <proposition>` yet, which it needs first. It closes when a passing claim discharges it. Other goals have no next step: standard library premises are discharged only inside the standard library, an audit candidate cannot discharge referee premises, and a `regime` premise closes only when you restate it as a proved premise or derive it. |
 
@@ -478,6 +531,15 @@ can make the intersection empty. The same offset must also satisfy
 every check that uses a shared calibration. Even an unbounded offset
 can be ruled out if two checks require disjoint ranges.
 
+For a Gaussian check with affine predictions, Plumb can also tighten
+the reported parameter ranges using the joint squared residual and each
+applicable budget. For example, suppose a reading is $20\pm1$, a model
+predicts $a+z$, the allowed offset satisfies $|z|\le1$ and the cut is
+$\chi^2\le1$. Then $|a+z-20|\le1$, so $18\le a\le22$. The two
+endpoints need different offsets. In a forecast, use the whole surviving
+range unless a stronger constraint is established. Reported boxes can
+still include combinations that fail a joint check.
+
 For an affine prediction against a published interval, `param.x` can
 enclose all values of `x` that could satisfy the interval. If it ends
 at 3 while a Gaussian check requires at least 5, no common assignment
@@ -537,6 +599,13 @@ plumb replay results --target test.plumb
 The left check admits `0 ≤ x ≤ 1`. The right check admits `1 ≤ x ≤ 3`.
 Their intersection is the single point `x = 1`, where both checks have
 χ² = 1. The joint χ² is 2. Each cut applies to its own term.
+
+The terminal shows `at witness` upper bounds for `[a]` and `[b]` at
+`x = 1`. The rows marked `[evaluated separately]` can use different
+assignments. Here each check alone reaches χ² = 0. For the exact bounds,
+read `a.chi2.hi` and `b.chi2.hi` in the measures of the finding named by
+`audit_summary.tested_domain.witness_obligation`. Use `--json` for long
+values and the full list of observation groups.
 
 Now change the right cut to `chi2 < 1`. The old lock detects the edit.
 After reviewing the change, run `plumb lock .` again and repeat the audit
@@ -748,6 +817,532 @@ this test. `status: "mismatch"` includes both body hashes and the scientific
 changes. A missing input, changed executable or unverified lock gives an
 error before replay can establish a match.
 
+## Find observations a theory has yet to address
+
+`plumb discover` follows declared physical roles across the standard library,
+including modules you did not import. It reads source declarations and axis
+roles offline. It never evaluates a measurement, runs a solver, writes a
+receipt or changes your audit. A path can cancel, fail its conditions or
+require inputs the theory does not supply.
+
+For example, save this as `star.plumb`. The 0.05 mag shift is illustrative.
+
+<!-- plumb:check -->
+```plumb
+import std.astronomy.ladder.same_host (local_ladder.ceph_host_true_minus_gr)
+
+theory shift {
+  predict local_ladder.ceph_host_true_minus_gr = 0.05 mag
+}
+```
+
+```sh
+plumb discover star.plumb
+plumb discover star.plumb --observation cchp_r24_ceph_minus_trgb --json
+plumb discover --role local_ladder.ceph_host_true_minus_gr
+```
+
+The host correction enters a comparison between Cepheid and red giant
+distances. The `n4258_stellar_contrast` rule also needs the Cepheid
+correction at the anchor and the relative red giant correction. Equal
+host and anchor corrections cancel. The full comparison and its seven-host
+subset share observations. Counting both as independent would reuse data.
+
+Use `plumb requirements --scope std.cosmology.same_host` to review the
+conditions, then run `plumb audit star.plumb --scope std.cosmology.same_host`
+when ready to evaluate the data. With only the host prediction the audit is
+incomplete. Justify any extra assumption before adding it.
+
+- Use `--theory NAME` to select one entry theory. With several theories,
+  `--observation NAME` works backwards from one measurement and `--scope NAME`
+  includes disconnected measurements and all scopes sharing its witness.
+  Read `scope.members` to see which scopes were followed. Omit the file to search
+  just the standard library by role, observation or scope. Qualify ambiguous
+  names with `module::name`.
+- A file adds its imports and the workspace's pinned vendor modules. Use
+  `--include-workspace` to search other pinned sources too. The entry stays
+  live. A local `--std` uses its source and axis pins. A source can contain
+  inline values. Keep sealed observations outside the searched sources.
+- In JSON, check `warnings`, `workspace_modules`, `catalogue_sha256` and
+  `std_lock_sha256` for the search boundary. Each theory lists its seeds,
+  unconnected roles and candidates. Look up units, coordinates and source
+  locations in `quantities`, and assumption statements in `premises`.
+  Each rule includes the source expression for the matching output.
+  Inspect `rules`, `missing_predictions`,
+  `alternatives`, `requires` and `next`. Follow `open_responses` to the
+  missing physical links. These links can point to possible observations
+  even when no formula reaches them. `--scope` limits questions to the
+  selected scope and its linked scopes. With alternative routes, missing
+  roles are possible inputs across those routes. `overlap` flags common
+  declared origins or value references within the results. An empty overlap
+  list cannot establish independence. Use the checker to verify a joint fit.
+- A search resolves names without checking numerical validity. It can miss
+  dependencies outside the catalogue, behind undeclared physical links or
+  in omitted modules. An empty list gives no scientific verdict.
+
+### Choose what the model needs to supply
+
+Start with `plumb discover star.plumb --json`. Read each theory's
+`matching_scopes` to find a referee by name. Its `matches` identify the
+observations returned by this search. Check `other_observations` and `open`
+before committing to a test. Run `discover` again with `--scope` to include
+the other observations that share the test, even if your change misses them.
+
+Read one candidate's `routes` **one at a time**. Each route covers all the
+measurement roles together. In the example, the anchor and red giant shifts
+are needed together. If an alternative rule used a different input, that
+input would belong to a separate route. The flat `missing_predictions` list
+can include inputs from several routes and outputs of missing responses.
+
+- `uses_seeds` shows which starting roles the route actually visits. A
+  direct prediction can bypass a rule that would otherwise carry the change.
+- `add_predictions` lists quantities to derive. Look up their units and
+  coordinates in `quantities`. `define_responses` identifies questions in
+  `open_responses` that need a physical law or a measurement model.
+- `via_rules` maps each output to its proposed rule. Read the expressions,
+  validity conditions and `review_premises`. A route grants no assumptions
+  and cannot resolve an open question or choose between ambiguous rules.
+- `route_limits` reports cycles, missing roles and search limits. Plumb
+  follows at most six links per path, keeps up to 64 alternatives at a
+  time and tries up to 16,384 route steps per observation. Treat a limited
+  search as partial. A completed route still needs a full audit.
+
+## Start from an observation
+
+`plumb coverage` runs a full audit of each selected theory on the same
+loaded sources and data. For example, the incomplete `star.plumb` above
+should give a blocked comparison and a missing prediction.
+
+```sh
+plumb coverage star.plumb --scope std.cosmology.same_host --json
+plumb coverage star.plumb --scope std.cosmology.same_host \
+  --observation cchp_r24_ceph_minus_trgb
+```
+
+All theories declared in the entry run by default. Repeat `--theory NAME`
+to select a subset or name imported theories. Each run searches the theory's
+declared domain. To run a named audit with fixed coordinates or a supplied
+witness, use `audit --case` separately. Coverage can read measurement data.
+Use `discover` for a source-only search.
+
+- `snapshot_sha256` identifies the shared inputs before selecting a theory.
+  Each theory has its own `requirements.provenance`, `audit_summary`,
+  `requirements.open_goals` and `findings`. Look up the tested domain,
+  premises, observed lineage, active biases and actual bridge there.
+- `observations` maps a symbol and theory to the blocks that mention it.
+  `declared` and `observed` can differ after a replacement or a joint test.
+  An empty list means the theory's audit omitted this observation.
+  `--observation` filters this index after evaluation. It never drops
+  other evidence or changes a budget.
+- `block_result` belongs to the whole block. Two checks may each admit a
+  different parameter value while `global_joint` finds a conflict.
+  `joint_excluded` marks blocks left out of that joint test. When a core
+  was reported, `primary_core_member` indicates membership. A null value
+  means there was no reported primary core. Read `conflict_core.minimal`,
+  `conflict_cores.complete` and the other measures on the finding before
+  drawing conclusions about minimality or other possible cores. A conflict
+  alone does not identify a faulty observation or a cause.
+
+### Find predictions to revisit
+
+When a theory conflicts with observations, read `theories[NAME].revision`
+in the `coverage` result. The [timing example](/docs#find-an-experiment-offline)
+shows why the other observations matter even when one discrepancy seems
+easy to fix.
+
+- `cores` traces each reported minimal group of conflicting observations
+  through the rules used in its audit to the predictions that feed it.
+  A joint conflict can involve observations that pass separately.
+- Each entry in `alternatives` is one set of predictions to investigate
+  together. It reaches every traced group. Removing any member would
+  miss at least one group. For example, two failed checks might both
+  read a clock correction and each read a separate travel time. Revisit
+  the correction or revisit both travel times.
+- Under `predictions`, `supplied_by` identifies the definitions, including
+  inherited ones. `recheck` lists observations using the prediction on
+  traced routes, including observations that passed. These are leads for
+  a change to the model with the evidence, rules and test budgets fixed.
+  A dependency can cancel, and a proposed change can create a new conflict.
+  Derive the new prediction and audit the **whole scope** again.
+- `incomplete_core_search` identifies blocks where more conflicts may
+  exist. `alternatives_limited` flags a partial search for changes among
+  the reported groups. The search keeps at most 32 sets and explores at
+  most 4,096 sets. If a conflict has no proved minimal group or no unique
+  trace to the candidate, `untraced_conflicts` explains why Plumb withholds
+  the combined suggestions. This can happen when a fixed control fails.
+
+## Compare a future prediction
+
+Suppose two models can both reproduce the calibration data. A proposed
+measurement could distinguish them if their predictions remain apart
+after fitting those data and allowing every declared shift. Declare the
+proposed statistic as a scalar `role`. Leave its measurement out of the
+audit. For example, save this illustrative referee as `lab.plumb`.
+
+```plumb
+role history: mag
+role future: mag
+bounded host_error: abs(delta) <= 0.003 mag
+measurement training: history = 0 +- 0.001 mag
+scope known { check base: training accept chi2 <= 1 }
+```
+
+Save the models as `models.plumb` in the same directory. Here the
+contrast of two groups is sensitive to a shift of twice the per-group
+allowance. The numbers are hypothetical.
+
+```plumb
+import lab
+theory uniform {
+  predict history = 0 mag
+  predict future = 0 mag shared host_error along 2
+}
+theory varying {
+  param x: mag in [-0.01 mag, 0.01 mag]
+  predict history = x
+  predict future = x + 0.02 mag shared host_error along 2
+}
+```
+
+```sh
+plumb lock
+plumb coverage models.plumb --scope known --forecast future --locked --json
+```
+
+Use `--theory A --theory B` when there are more than two theories.
+Both must have complete, accepted audits on the same empirical questions.
+Plumb compares the rows, values, lineage, conditions, limits, noise and
+active biases using the receipt comparison checks. For example, a theory
+that uses a summary and another that uses its underlying data may both pass
+the same named scope. In that case `forecast.evidence_mismatches` identifies
+the affected blocks. Each prediction remains visible, while the comparison
+is unresolved and no power calculation or commitment is available.
+
+The prediction records the
+actual role, unit, rule path, premises, parameter boxes, nominal enclosure,
+bounded loadings, outer enclosure and any verified points. The old fit
+constrains `x` here. `narrowed_by` identifies a finding whose feasible
+bounds tightened a declared box. If Plumb cannot safely tighten a box,
+it retains the whole range. Separate coordinates can remain correlated.
+The outer enclosure need not be attainable at its edges.
+
+When Plumb proves that a scalar expression is a constant plus a weighted
+sum of the model's parameters, `affine` reports its exact `intercept` and
+`coefficients`. Each coefficient gives the change in the reading's unit
+per unit of that parameter. Plumb combines repeated occurrences before
+bounding the expression over the parameter box. If the algebra cannot
+establish this form, Plumb retains the ordinary interval calculation.
+
+Read `forecast.comparison.result`.
+
+- `separated` gives the higher prediction and a positive lower bound
+  `gap_lower` in the role's unit. The calculation allows each model its
+  own adverse shifts and adds repeated loadings of one systematic coherently.
+- `overlap` supplies a common value, zero-based `point_indices` into
+  each prediction's `points` and the corresponding signed `adjustments`.
+  These reproduce the overlap at specific parameter assignments even
+  when other assignments would distinguish the models.
+- `unresolved` can mean the outer bounds intersect but no common value
+  was verified. Plumb tries recorded coordinates and a limited set of
+  points for unprobed parameters. It withholds a constructive overlap
+  if that would reuse a fitted systematic with an unknown displacement.
+  Check `unavailable` for missing predictions, failed audits, invalid
+  units, unmet rule requirements or unsupported calculations.
+
+At a verified parameter point, `value` can be an exact number or a
+numerical enclosure `{lo, hi}`, for example after a logarithm. If the
+centre lies in $[l,u]$ and the available shifts cover $[-R,R]$, every
+centre can reach a target in $[u-R,l+R]$, subject to strict bounds.
+Plumb needs a common target in both models' reachable ranges. An empty
+range leaves this proof unavailable. It never rounds a centre to get a match.
+
+An adjustment is either an exact signed number or has a `per_unit_gap`
+factor and a certified `range`. Multiply each factor by the common target
+minus that model's actual centre. All adjustments for one model use the
+same gap. Picking values independently from their ranges can give an
+incorrect prediction.
+
+The result describes a scalar statistic conditional on the equations and
+ranges. Supply a scalar reduction first for roles with coordinates. A
+positive gap alone establishes neither usable precision nor a fresh sample.
+
+### Find a discriminating measurement
+
+If you have competing explanations but no preferred measurement, ask Plumb
+to search. Use the same models and referee as above.
+
+```sh
+plumb coverage models.plumb --scope known --suggest
+plumb coverage models.plumb --scope known --suggest --size 0.005 --power 0.90 --json
+```
+
+Here `history` is already measured and the predictions can agree. Plumb
+suggests `lab::future` because the prediction ranges stay apart. The search
+uses inherited predictions, connected rules and typed open questions
+in the loaded modules. Try `discover` first to find relevant observations
+outside those modules. As with ordinary `coverage`, only use development
+inputs. Keep unopened outcomes separate.
+
+Read `suggestions` in the JSON result.
+
+1. Review `excluded` for failed or incomplete audits and `different_evidence`
+   for incompatible comparisons. Only `comparable_pairs` can support a test.
+   A surviving model alone cannot establish separation. Check
+   `study_limits_exceeded` separately. A model can fit the data and still
+   exceed a [study limit](#study-admission) on free parameters or price.
+2. Inspect `shortlist`. Each step picks the role separating the most
+   remaining pairs. Ties favour a role with a known observation, then one
+   outside the audit, then canonical name. This greedy order need not give
+   the smallest or cheapest experiment. The search makes no comparison of
+   gap sizes across units.
+3. Look up each entry in `roles` or `differences`. Read its `study_target`,
+   which uses the names visible in the model file. Import the role if
+   this field is null. For a difference, inspect each role in `components`.
+   Read the description, `observations`,
+   those already `audited`, and `next`. A role with no known measurement
+   still needs an observing procedure. An existing observation may reuse
+   fitted data. Neither case establishes independence.
+4. Check `predictions`, `unavailable` and `comparisons`, even for roles
+   outside the shortlist. A pair in `unseparated_pairs` can have a verified
+   overlap, unresolved bounds or a missing prediction. Two different
+   measurements may each have an overlap witness at different parameter
+   values. This does not establish joint overlap.
+5. Follow the IDs in a role's `open_responses` to `suggestions.open_responses`.
+   A physical question asks how a system changes. A measurement question
+   asks how that change reaches the reported value. Each entry gives the
+   question, inputs, output and required premises. One connected input
+   suffices to show a question, including through later rules. A question
+   supplies no equation, permission or forecast. A different, complete
+   route can still support a prediction. Use `discover` to inspect the
+   alternatives before deciding which relationship to investigate.
+
+For pairs still unseparated, Plumb looks for two scalar roles with
+identical declared units and a nonzero, same-sign loading on the same
+bounded systematic or the same varying parameter in a surviving model.
+The parameter search needs a proved affine form for both roles.
+Plumb tries their difference as a
+[paired measurement](#find-a-control-that-cancels-a-shared-error), then
+extends the shortlist for the remaining pairs. Read `difference_search_limited`
+if there are many candidate controls. The search checks up to 512 differences.
+You can check any particular pair with `--forecast A --minus B`.
+
+For a certified gap $g$, an extra symmetric bias of $g/2$ per model makes
+the two outer envelopes touch. Keep any extra allowance strictly below
+`extra_bias_contact_per_model` to preserve a positive gap. Supply both
+`--size` and `--power` for a one-sided Gaussian test of **one pair**.
+With no extra bias, `sufficient_standard_error` is a conservative limit on
+the standard error of the entire statistic in the role's unit. It divides
+$g$ by an upper bound on the sum of the two normal quantiles. The two
+allowances cannot be spent together. Use a study to check noise, extra
+bias and repeated measurements together. The size applies to a
+preselected test. Selection after seeing outcomes or testing several
+pairs needs its own statistical treatment.
+
+## Check a proposed experiment
+
+Use `plumb forecast` to evaluate a preselected linear statistic. An agent
+can search for a design externally and submit its weights and assumptions
+for verification. Use the models and lab above. Save this separate study
+as `study.plumb`, run `plumb lock` again, then run
+`plumb forecast models.plumb --study study.plumb --locked --json`.
+The old sample and the new labels are illustrative.
+
+```plumb
+study followup {
+  datasets ["calibration run", "new run"]
+  reviewed lab.training
+  identity lab.training = ["calibration run"]
+  forecast future against known {
+    null uniform
+    alternative varying
+    unit "mag"
+    sample "second" uses ["new run"]
+    selection "One target and one control chosen before observing the new run"
+    row "target" weight 1
+    row "control" weight -1
+    constraint "keep the target" along [1, 0] = 1 multiplier 2
+    constraint "cancel a common offset" along [1, 1] = 0 multiplier -1
+    bias 0
+    effect "common offset" bound 1 along [1, 1]
+    gaussian independent sigma 0.001 repeats 1
+    size 0.005 power 0.90
+  }
+}
+```
+
+The forecast role is the predicted **mean of the whole statistic**
+$L=\sum_i c_i Y_i$. The study declares how to compute it from the
+measurement rows. Establish the physical identification of this statistic
+with the role before using the result. The unit must match exactly.
+If a prediction averages a typed data table, the table appears in
+`inputs` even when the calculation goes through a helper. Map it to its
+development datasets with `identity` so the sample review can check reuse.
+Weights, loadings and limits accept decimals or fractions. Row order sets
+the order for weight constraints, effect loadings and correlation matrices.
+
+### Find a control that cancels a shared error
+
+Suppose the clock can shift two readings by up to one second. The two
+models predict the same reference reading and differ by one second on
+the signal channel. Each individual reading admits a common value. If
+the **same** clock error enters both channels equally, the difference
+removes it. With two separate errors of the same size, the difference
+can move by two seconds in either direction.
+
+The [laboratory starter](/docs#find-an-experiment-offline)
+demonstrates this search. After `--suggest` finds the control, inspect
+the pair with `plumb coverage models.plumb --scope bench --theory common
+--theory delayed --forecast echo --minus reference --json`. In a study,
+use `forecast echo - reference against bench`. Give exactly two rows,
+`row "echo" weight 1` and `row "reference" weight -1`. Use the role names
+as written in the forecast. This binds the sign to the correct reading
+when the CSV is scored, regardless of row order.
+
+Plumb checks each role under the same audit. For each shared systematic
+it subtracts the signed loadings before bounding the result. For two
+affine predictions it also subtracts each parameter's coefficients before
+using its range. For example, if the model predicts `offset + 1 s` and
+`offset`, the contrast is exactly one second for every allowed offset.
+Read `component_loadings` and the resulting `coefficient` under `biases`
+and `affine.coefficients`. Independent symbols stay separate.
+
+Other expressions use interval subtraction, which can lose dependence.
+Agreement at sampled points cannot prove cancellation throughout the box.
+An overlap witness must use the same parameter assignment for both
+channels. Check the physical basis of each shared error and the statistical
+correlation separately. A common deterministic error does not imply
+perfectly correlated statistical noise.
+
+Data used by either prediction enter sample review. Since a difference
+labels its rows by role, those labels cannot exclude reuse of a catalogue
+object. Plumb flags `unverified_object_catalogues` and treats a matching
+release as shared. Confirm the sample independently before interpreting
+a result as a new prediction.
+
+### Verify weights chosen outside Plumb
+
+Each optional `constraint` is an exact dot product of a coefficient row
+with the submitted weights. Together they specify $Ac=b$. For example,
+require the target shares to sum to one, or a selected covariate to have
+equal weighted means in two groups. A wrong sum blocks the design.
+`design.forecast.weight_check` reports `feasible` for verified equalities
+alone and `no_constraints` when no equalities were supplied.
+
+To certify minimum variance, give each equality a `multiplier`. Plumb checks
+$A^T\lambda=Rc$ exactly for the stated correlation matrix $R$. Independent
+noise uses the identity. The example gives $2(1,0)-(1,1)=(1,-1)$.
+Any feasible perturbation $d$ satisfies $Ad=0$, so the change in variance
+factor is $d^TRd\ge0$. This gives `minimum_variance` even for singular $R$.
+
+With `arbitrary` correlations, certify `minimum_worst_case_variance`
+by making $A^T\lambda$ equal the sign of each nonzero weight and lie in
+$[-1,1]$ on zero weights. Its dot product with any feasible vector is
+$\lambda^T b$, a lower bound on the sum of absolute weights. The submitted
+weights attain that bound. These certificates cover only variance on the
+specified rows under the declared equalities. Changing target selection,
+bias sensitivity or the predicted signal can change the best experiment.
+
+### Interpret precision and sample overlap
+
+- `bias B` adds an independent worst-case allowance of $B$ per row **under
+  each explanation**. The allowance on $L$ is $B\sum_i|c_i|$ per model.
+  An `effect` adds one signed shift shared across rows. For loadings $d_i$
+  and bound $D$ it adds $D|\sum_i c_i d_i|$. Here the common offset cancels.
+  These terms are additional to any `shared` shifts already in the models.
+  Never enter the same uncertainty twice. Repetition leaves these bounds
+  unchanged. To test selection sensitivity, supply justified responses or
+  run separate designs with the alternative rows, weights and predictions.
+- `sigma` is the common marginal standard deviation of one row in one run.
+  `repeats n` means the mean of $n$ independent repetitions of the entire
+  experiment. For jointly Gaussian errors the variance factor is
+  $\sum_i c_i^2$ with `independent`, $(\sum_i |c_i|)^2$ as an upper bound
+  with `arbitrary` correlations, or $c^T R c$ with, for example,
+  `gaussian correlation [[1, 1/2], [1/2, 1]] sigma 0.001 repeats 1`.
+  The matrix must be symmetric positive semidefinite with unit diagonal.
+- `size` sets the one-sided false rejection limit for the null. The
+  direction follows the separated prediction ranges. With standard error
+  at most $s$ and an alternative above the null, reject strictly above the
+  upper null mean plus $z_{1-\alpha}s$. Reverse the inequality for a
+  lower alternative. Plumb encloses the standard normal quantiles via the
+  one-degree chi-square distribution. A remaining gap of at least
+  $(z_{1-\alpha}+z_{\mathrm{power}})s$ suffices.
+- `power.verdict` is `sufficient`, `precision_shortfall`,
+  `indistinguishable_pair` or `unresolved`. A shortfall refers to the
+  conservative envelopes. It cannot establish impossibility for tighter
+  physical models. `sufficient_repeats` is for this fixed design.
+  `minimum_repeats_for_envelopes` appears when both quantile bounds give
+  the same count. A null `sufficient_sigma` on a separated test means the
+  design's noise cancels exactly. Use the exact rational limits in JSON.
+- `power.row_bias_limits` varies only the per-row `bias`. All signed
+  effects and model uncertainties stay in place. If the remaining mean
+  gap at zero row bias is $g>0$, the outer ranges touch at
+  `contact` $= g/(2\sum_i |c_i|)$. At this precision and repeat count,
+  `sufficient` also reserves the noise margin for the requested power.
+  Use a bias at or below that limit when `inclusive` is true. With zero
+  noise the means must remain strictly separated. A null `sufficient`
+  means the calculation supplies no such budget. The entire field is null
+  if the ranges already intersect at zero row bias. Touching outer ranges
+  alone cannot prove that two explanations coincide.
+- `sample.status` is `reused` for a shared declared dataset family or
+  overlapping release rows, `unknown` for missing reviews or possible
+  common objects, and `no_declared_overlap` otherwise. Declare all previous
+  fits and [map the observation inputs](/docs/composition-and-ladders#check-whether-a-conflict-reuses-fit-data).
+  Include data read through the predictions. The selection text, linkage
+  of row identities, physical response and noise assumptions require review.
+  Absence of declared overlap cannot prove independence or blinding.
+
+### Commit a forecast and score a new sample
+
+Before accessing the measurements, check the sample review and power
+separately. Save the design and both prior audits to a **new** directory.
+
+```sh
+plumb forecast models.plumb --study study.plumb --locked --out frozen
+digest=$(cat frozen/commitment.sha256)
+plumb forecast models.plumb --study study.plumb --locked --verify "$digest"
+```
+
+The digest binds the Plumb build, study, loaded sources and evidence,
+audit results, sample review, predictions and design calculations. Keep
+the original build, workspace, locks, raw inputs and settings for replay.
+`frozen/sources/` holds text copies for inspection. `forecast.json`
+is a report. Verification recomputes the result from the original inputs.
+`null/receipt.json` and `alternative/receipt.json` can each be replayed.
+Treat the directory as incomplete until `commitment.sha256` exists.
+
+Record the digest independently with a time and data access policy before
+unblinding. A local digest cannot establish priority, blinding or independence.
+A reused sample or an inconclusive design can also be committed. Inspect
+`sample.status` and `power.verdict` before interpreting the score.
+
+For the example above, save these synthetic outcomes as `measured.csv`.
+
+```csv
+release,row,repeat,unit,value
+second,control,1,mag,0.101
+second,target,1,mag,0.121
+```
+
+```sh
+plumb forecast models.plumb --study study.plumb --locked --verify "$digest" --outcomes measured.csv --json
+```
+
+Keep outcome files separate from all development inputs. Plumb checks
+the commitment before reading the scoring file and rejects byte-identical
+reuse of a recorded data artifact. Relabelled or transformed data still
+need a provenance review. Supply exactly one value for each planned row
+and repetition (numbered from 1), using the declared release and unit.
+The score records the outcome digest and the mean of the repeated
+statistics. Here the target minus control is 0.020 mag.
+
+`score.decision` applies the precommitted one-sided test. Without a
+separated pair it reads `no_directional_test`. For each explanation
+`within_prediction_region` also checks a two-sided region, expanding
+its mean bounds by the normal margin at half the stated size per tail.
+Both explanations can miss. Rejecting the null alone cannot establish
+the alternative. These are individual checks without a correction for
+multiple tests.
+
 ## Inspect a theory and trace an edit
 
 Use `plumb expand candidate.plumb --theory trial` to see the parameter boxes,
@@ -810,8 +1405,8 @@ With `--json`, both results contain `entry`, `theories` and `graph`.
 
 ## A long-lived checker for agents (`plumb serve`)
 
-In a notebook, use the [Python](https://github.com/plumblang/plumb/tree/v0.4.0/integrations/python)
-or [Julia](https://github.com/plumblang/plumb/tree/v0.4.0/integrations/julia)
+In a notebook, use the [Python](https://github.com/plumblang/plumb/tree/v0.5.0/integrations/python)
+or [Julia](https://github.com/plumblang/plumb/tree/v0.5.0/integrations/julia)
 client to check files, run named audits or reuse one offline checker across
 trials. Both return Plumb's JSON.
 
@@ -851,6 +1446,9 @@ named audits spanning different scopes are inspected afresh. Set
 | `goals` | `target`, optional `theory`, `scope`, `std`, `locked`, `no_cache` | `plumb --json goals` |
 | `axioms` | `target`, optional `theory`, `scope`, `obligation`, `std`, `locked`, `no_cache` | `plumb --json axioms` |
 | `expand` | `target`, optional `theory`, `std`, `locked`, `offline`, `no_cache` | `plumb --json expand` |
+| `forecast` | `target`, `study` and optional `verify` (digest), `outcomes` (CSV, requires `verify`), `std`, `locked`, `offline`, `no_cache` | `plumb --json forecast` |
+| `coverage` | `target`, `scope` and optional `theories` (array), `observation`, `forecast` (role, optional `minus` role) or `suggest` (boolean, optionally with `size` and `power` as strings), `std`, `locked`, `offline`, `no_cache` | `plumb --json coverage` |
+| `discover` | optional `target`, `theory`, `role`, `observation`, `scope`, `std`, `include_workspace` | `plumb --json discover` |
 | `impact` | `target`, `symbol`, optional `std`, `locked`, `offline`, `no_cache` | `plumb --json impact` |
 | `show` | `target`: a receipt, checker, module or scope | `plumb --json show` |
 | `compare` | `left`, `right` | `plumb --json compare` |
@@ -865,7 +1463,7 @@ be combined with the other backend, `witness` or `fix`. `no_cache` evaluates tha
 in memory or in the private cache, as `--no-cache` does; the server also
 verifies its built-in standard library in full before the first such request.
 `params` is a JSON object. An `id` is a whole number from 0 to 2^64 − 1 or a
-string and is echoed back unchanged. For `check`, `audit`, `requirements`,
+string and is echoed back unchanged. For `check`, `audit`, `coverage`, `forecast`, `requirements`,
 live `why`, `goals` and `axioms`, `modules` counts the
 imported modules whose checked results were `reused` or freshly `checked`,
 the upstream claims and fits whose results were reused from them

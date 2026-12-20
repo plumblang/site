@@ -9,14 +9,14 @@ version: "latest"
 ---
 ## Commands
 
-Use `--json` for machine-readable CLI output. On `check`, `audit`, `requirements`, `why`, `expand`, `impact`, `goals` and `axioms`, static errors (syntax, type, audit-policy, lock, or validation errors) emit a structured JSON error report (`status: "error"`, `exit_code: 2` — or `3` for I/O/internal failures — and `diagnostics: [...]`) to stdout and, when `--out <dir>` is passed, atomically write `<dir>/diagnostics.json`.
+Use `--json` for machine-readable CLI output. On `check`, `audit`, `discover`, `coverage`, `forecast`, `requirements`, `why`, `expand`, `impact`, `goals` and `axioms`, static errors (syntax, type, audit-policy, lock, or validation errors) emit a structured JSON error report (`status: "error"`, `exit_code: 2` — or `3` for I/O/internal failures — and `diagnostics: [...]`) to stdout and commands with a diagnostic output directory also write `<dir>/diagnostics.json` atomically. For `forecast`, `--out` saves only a successful prospective evaluation and is available only on the CLI.
 
 | Command | Purpose |
 | --- | --- |
-| `plumb init [dir] [--template basic \| data \| audit \| lean]` | Create a starter project. |
+| `plumb init [dir] [--template basic \| data \| audit \| laboratory \| lean]` | Create a starter project. |
 | `plumb check <file.plumb> [--locked] [--out <dir>] [--force]` | Run a module's checks. Use `--locked` to verify pinned inputs and `--force` to replace an existing output attempt. |
 | `plumb audit <file.plumb> --scope <name> [--theory <name>] [--locked] [--out <dir>] [--force]` | Test a theory against a frozen scope and emit `audit_summary`. |
-| `plumb requirements [file.plumb] [--case <name> \| --theory <name> --scope <name>]` | Inspect a frozen scope with `--scope` alone or list a candidate's obligations, bridges and open goals. |
+| `plumb requirements [file.plumb] [--case <name> \| --theory <name> --scope <name>]` | Inspect a frozen scope with `--scope` alone or list a candidate's obligations, bridges and open goals. Add `--template` to `--scope` alone for an unfilled scalar candidate on stdout. |
 | `plumb why <receipt.json \| file.plumb> --obligation <id>` | Explain an exact finding and trace its blockers. A live run also accepts `--case` or `--theory` and `--scope`. |
 | `plumb goals <file.plumb> [--scope <name>] [--theory <name>] [--locked]` | List the open goals of a check or audit, grouped by kind. With `--json`, print `{"status": ..., "open_goals": [...]}`. |
 | `plumb parity <file.plumb> --theory <name> --scope <name> --points <file.json> [--locked] [--std <dir>]` | Export exact per-block $\chi^2$ and Gaussian log-likelihood at fixed parameter points for external MCMC/fitter parity checks. |
@@ -32,6 +32,9 @@ Use `--json` for machine-readable CLI output. On `check`, `audit`, `requirements
 | `plumb diff <old.json> <new.json>` | Describe changes to evidence, study policy, provenance and packaging. |
 | `plumb replay <receipt.json> [--target <file.plumb>]` | Verify a locked attempt offline with fresh results. |
 | `plumb expand <file.plumb> [--theory <name>]` | Inspect resolved theories, quantities and dependencies. |
+| `plumb forecast <file.plumb> --study <study.plumb>` | Verify a prospective Gaussian test, its power and declared sample overlap. |
+| `plumb coverage <file.plumb> --scope <name>` | Audit the selected theories on a shared input snapshot and index their results by observation. |
+| `plumb discover [file.plumb]` | Find related observations and missing inputs. Search by `--role`, `--observation` or `--scope`. |
 | `plumb impact <file.plumb> --symbol <name>` | Trace possible dependents and inspect their current findings. |
 | `plumb show <receipt.json \| checker \| module \| scope>` | Inspect a receipt, checker, standard library module or scope. |
 | `plumb list <units \| roles \| modules \| scopes \| checkers> [--filter <q>]` | List entries, optionally filtering by substring. |

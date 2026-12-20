@@ -4,18 +4,65 @@ shortTitle: "Quickstart"
 chapter: 1
 order: 1
 section: "Getting Started"
-description: "Check a theory, a CSV dataset, or an existing Lean 4 proof in 60 seconds, then run everyday audits and traces."
+description: "Check a prediction, find a measurement that distinguishes two models and test a forecast offline."
 version: "main"
 ---
 In an empty directory, run `plumb init` and `plumb check main.plumb`.
-To start with a different example, pass `--template basic|data|audit|lean`
-and choose one of the four names.
+Other examples are available with `--template data`, `--template audit`,
+`--template laboratory` or `--template lean`.
 
 The basic example works offline. A standard observation may need a
 one-time data download. For `plumb init --template audit`, run
 `plumb data fetch std.gravity.cassini` while online. Then try
 `plumb --offline check main.plumb`. For another scope, substitute its
 name or use the fetch command in the missing-data diagnostic.
+
+## Find an experiment offline
+
+Try a synthetic timing problem. Start with one change to the model.
+You can leave the other files unopened while you search.
+
+```sh
+plumb init timing --template laboratory
+cd timing
+plumb discover candidate.plumb
+```
+
+Plumb finds an elapsed-time counter and an independent pulse monitor.
+It can already match the pulse to the monitor. To predict elapsed time
+it also needs the trigger time `origin`. The matching scope is `bench`.
+Lock the local referee and check four proposed completions.
+
+```sh
+plumb lock
+plumb coverage candidate.plumb --scope bench --locked
+plumb coverage models.plumb --scope bench --suggest --size 0.005 --power 0.90 --locked
+```
+
+The first audit is incomplete. In the second command, `wrong_origin`
+conflicts with elapsed time. Plumb [traces the conflict](/docs/main/verdicts-and-receipts#find-predictions-to-revisit)
+to `pulse` and `origin`. Changing either could affect the result. It also
+flags the monitor as a check to repeat if you change `pulse`. The
+`moved_pulse` model does exactly that. It gets elapsed time right but
+fails the monitor. Both `common` and `delayed` use the other trigger time
+and pass both checks.
+
+Plumb proposes measuring `echo - reference`. Either reading alone can fit
+both models. Subtracting them cancels a shared clock offset. Inspect the
+[reason and assumptions](/docs/main/verdicts-and-receipts#find-a-control-that-cancels-a-shared-error).
+
+Now inspect `study.plumb`. The test assumes independent Gaussian noise,
+a 0.5% false-positive rate and 90% target power. Save the predictions and
+score the supplied synthetic readings.
+
+```sh
+plumb forecast models.plumb --study study.plumb --locked --out frozen
+plumb forecast models.plumb --study study.plumb --locked --verify "$(cat frozen/commitment.sha256)" --outcomes synthetic.csv
+```
+
+The difference is one second. The test rejects `common`. The example
+ships with the answers, so it only exercises the software. In a real
+experiment, record the digest independently before obtaining the outcomes.
 
 ## Check your first theory in 60 seconds
 
@@ -363,8 +410,8 @@ its allowed premises in a separate local `.plumb` file. After review, run
 The same review is required to change pinned library contents. If you receive
 a complete study, review its local scopes and lock before trusting the results.
 
-The [muon lifetime study](https://github.com/plumblang/plumb/blob/40edd462a41e930abb853bb39d0058bad3f7c979/examples/particle/muon_decay/rates.plumb) uses
-a [local referee](https://github.com/plumblang/plumb/blob/40edd462a41e930abb853bb39d0058bad3f7c979/examples/particle/muon_decay/referee.plumb) and two libraries.
+The [muon lifetime study](https://github.com/plumblang/plumb/blob/77e6742d9714ed71af6844c6945163f80f0c37e8/examples/particle/muon_decay/rates.plumb) uses
+a [local referee](https://github.com/plumblang/plumb/blob/77e6742d9714ed71af6844c6945163f80f0c37e8/examples/particle/muon_decay/referee.plumb) and two libraries.
 It tests illustrative fixed decay rates against [MuLan's combined lifetime,
 Eq. (22) and Table V](https://arxiv.org/pdf/1211.0960#page=28). From that
 study's folder, run the three audits.
@@ -388,8 +435,10 @@ going offline or bring a local mirror. Verify the study with
 ## Use a coding agent
 
 Give your agent the [Plumb skill](https://plumb-lang.sh/docs/main/skills/plumb/SKILL.md) with your question and data.
-For an existing locked study, give it the [study skill](https://plumb-lang.sh/docs/main/skills/plumb-study/SKILL.md), your
-project, the scope name and the prediction you want to test.
+Print the same instructions offline with `plumb doc --skill`.
+For an existing locked study, give it the [study skill](https://plumb-lang.sh/docs/main/skills/plumb-study/SKILL.md)
+(`plumb doc --skill study`), your project, the scope name and the prediction
+you want to test.
 Ask it to run the check and return the source, evidence and any assumptions
 that limit the conclusion. If your agent cannot load a skill, have it read
 `plumb doc quickstart` from the installed CLI.
@@ -411,22 +460,17 @@ example. For other modules, pass their names to `plumb data fetch`.
 
 ## Updating an existing study
 
-Keep the original sources, lockfile, receipts and executable together. Work on
-a copy. If you used Plumb 0.3.0, check these changes before running the study
-with 0.4.0.
+Keep the original executable, sources, data, lockfile and receipts together.
+[Strict replay](/docs/main/verdicts-and-receipts#reproduce-a-locked-attempt-offline-plumb-replay)
+requires the executable that produced the receipt.
 
-1. Change `v: km/s` to `param v: km/s` inside the theory. Keep the units and range.
-2. Change `StatisticalModel` to `statistical` after the assumption name. Check
-   the [six assumption kinds](/docs/main/declarations#assumption--typed-epistemic-premises)
-   before updating other premises.
-3. Use [`benchmark`](/docs/main/declarations#measurement-inference-and-benchmark) for
-   a reference formerly declared with `prediction`. A theory still uses `predict`.
-4. Write a variant as `theory Child extends Parent`. Mark replacements with
-   `override` and move withdrawals into the child with `relax`. Review
-   [the inherited predictions](/docs/main/composition-and-ladders#how-changes-to-a-theory-affect-inherited-predictions)
-   and the premises that still apply.
+To run a locked study with a new build, work on a copy. Run `plumb lock --check .`
+and review any differences before changing the lock. Run `plumb validate .`
+and repeat your original check or audit with a new output directory.
+Use [`plumb diff`](/docs/main/verdicts-and-receipts#what-changed-plumb-diff) to
+inspect changes in the findings, assumptions and inputs.
 
-Update imported modules together. Run `plumb lock .`, review the changed pins
-and run `plumb validate .`. Check the units, premises and verdict of each
-changed result. For scripts that read receipts, see
-[numerical results in JSON](/docs/main/verdicts-and-receipts#reading-numerical-results-in-json).
+If your scripts read receipts from 0.4.0, handle the new
+[`missing_response` goal](/docs/main/verdicts-and-receipts#open-goals) and
+`define_response` action. The standard library now includes `axis_roles`
+in its lockfile so Plumb can find observations offline.

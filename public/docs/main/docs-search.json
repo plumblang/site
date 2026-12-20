@@ -4,7 +4,14 @@
     "chapter": "Quickstart",
     "section": "Getting Started",
     "href": "/docs/main",
-    "snippet": "In an empty directory, run plumb init and plumb check main.plumb. To start with a different example, pass --template basic data audit lean and choose one of the four names. The basic example works offline. A standard observation may need a one-time data download. For plumb init --template audit, run plumb data fetch std.gravity.cassini while online. Then try plumb --offline check main.plumb. For another scope, substitute its name or use the fetch command in the missing-data diagnostic. Check your first theory in 60 seconds Save this as demo.plumb. It compares two predicted speeds with a measurement of 300 km/s and a Gaussian standard deviation of 10 km/s. <!-- plumb:check -- Run plumb check to see both verdicts. Plumb reports compared for 305 km/s ( \\chi^2 = 0.25 ) and conflict declared bu"
+    "snippet": "In an empty directory, run plumb init and plumb check main.plumb. Other examples are available with --template data, --template audit, --template laboratory or --template lean. The basic example works offline. A standard observation may need a one-time data download. For plumb init --template audit, run plumb data fetch std.gravity.cassini while online. Then try plumb --offline check main.plumb. For another scope, substitute its name or use the fetch command in the missing-data diagnostic. Find an experiment offline Try a synthetic timing problem. Start with one change to the model. You can leave the other files unopened while you search. Plumb finds an elapsed-time counter and an independent pulse monitor. It can already match the pulse to the monitor. To predict elapsed time it also need"
+  },
+  {
+    "title": "Find an experiment offline",
+    "chapter": "Quickstart",
+    "section": "Getting Started · Quickstart",
+    "href": "/docs/main#find-an-experiment-offline",
+    "snippet": "Try a synthetic timing problem. Start with one change to the model. You can leave the other files unopened while you search. Plumb finds an elapsed-time counter and an independent pulse monitor. It can already match the pulse to the monitor. To predict elapsed time it also needs the trigger time origin. The matching scope is bench. Lock the local referee and check four proposed completions. The first audit is incomplete. In the second command, wrong origin conflicts with elapsed time. Plumb traces the conflict to pulse and origin. Changing either could affect the result. It also flags the moni"
   },
   {
     "title": "Check your first theory in 60 seconds",
@@ -67,7 +74,7 @@
     "chapter": "Quickstart",
     "section": "Getting Started · Quickstart",
     "href": "/docs/main#use-a-coding-agent",
-    "snippet": "Give your agent the Plumb skill with your question and data. For an existing locked study, give it the study skill, your project, the scope name and the prediction you want to test. Ask it to run the check and return the source, evidence and any assumptions that limit the conclusion. If your agent cannot load a skill, have it read plumb doc quickstart from the installed CLI."
+    "snippet": "Give your agent the Plumb skill with your question and data. Print the same instructions offline with plumb doc --skill. For an existing locked study, give it the study skill (plumb doc --skill study), your project, the scope name and the prediction you want to test. Ask it to run the check and return the source, evidence and any assumptions that limit the conclusion. If your agent cannot load a skill, have it read plumb doc quickstart from the installed CLI."
   },
   {
     "title": "Prepare the examples for offline use",
@@ -81,7 +88,7 @@
     "chapter": "Quickstart",
     "section": "Getting Started · Quickstart",
     "href": "/docs/main#updating-an-existing-study",
-    "snippet": "Keep the original sources, lockfile, receipts and executable together. Work on a copy. If you used Plumb 0.3.0, check these changes before running the study with 0.4.0. 1. Change v: km/s to param v: km/s inside the theory. Keep the units and range. 2. Change StatisticalModel to statistical after the assumption name. Check the six assumption kinds before updating other premises. 3. Use benchmark for a reference formerly declared with prediction. A theory still uses predict. 4. Write a variant as theory Child extends Parent. Mark replacements with override and move withdrawals into the child wit"
+    "snippet": "Keep the original executable, sources, data, lockfile and receipts together. Strict replay requires the executable that produced the receipt. To run a locked study with a new build, work on a copy. Run plumb lock --check . and review any differences before changing the lock. Run plumb validate . and repeat your original check or audit with a new output directory. Use plumb diff to inspect changes in the findings, assumptions and inputs. If your scripts read receipts from 0.4.0, handle the new missing response goal and define response action. The standard library now includes axis roles in its "
   },
   {
     "title": "What Plumb Checks",
@@ -312,7 +319,7 @@
     "chapter": "Declarations",
     "section": "Language & Data · Declarations",
     "href": "/docs/main/declarations#scopes-and-audit-policies",
-    "snippet": "If first check fails to pass, Plumb blocks second check pending that upstream result. An open entry adds an unassessed obligation. Use note [name] \"text\" for a caveat that appears in the receipt and leaves coverage and the verdict unchanged. A referee can freeze observations, acceptance budgets, and audit policies before selecting a theory. A block can depend on a structural claim or another block in the same scope. In a multi-observation block, obs.chi2 names the score for that observation and chi2 names the joint score. For a single published limit or interval, write check endpoint: observat"
+    "snippet": "If first check fails to pass, Plumb blocks second check pending that upstream result. An open entry adds an unassessed obligation. Use note [name] \"text\" for a caveat that appears in the receipt and leaves coverage and the verdict unchanged. When an equation is missing, name the kind of link, its input roles and its output role. - Use physical for an unknown physical relation, such as the effect of an altered force on stellar luminosity. - Use measurement for an unknown response of an instrument, selection procedure or estimator. Even with a known brightness change, the effect on a fitted dist"
   },
   {
     "title": "Run a named experiment",
@@ -693,6 +700,83 @@
     "snippet": "When creating a study, lock the workspace before saving the attempt. Keep the exact Plumb executable, plumb.lock, sources and data alongside the receipt. Have the pinned standard library data available locally in the data cache or a file:// mirror. Replay checks these identities and reruns the study with fresh results, even in serve. It never fetches data over the network, updates the lock or rewrites the attempt. It refuses runs requiring Lean, Lake, CLASS or CAMB. Relative targets resolve from the current directory. For a moved workspace use plumb replay runs/a --target /archive/model.plumb."
   },
   {
+    "title": "Find observations a theory has yet to address",
+    "chapter": "Verdicts & Audits",
+    "section": "Verification & Tooling · Verdicts & Audits",
+    "href": "/docs/main/verdicts-and-receipts#find-observations-a-theory-has-yet-to-address",
+    "snippet": "plumb discover follows declared physical roles across the standard library, including modules you did not import. It reads source declarations and axis roles offline. It never evaluates a measurement, runs a solver, writes a receipt or changes your audit. A path can cancel, fail its conditions or require inputs the theory does not supply. For example, save this as star.plumb. The 0.05 mag shift is illustrative. <!-- plumb:check -- The host correction enters a comparison between Cepheid and red giant distances. The n4258 stellar contrast rule also needs the Cepheid correction at the anchor and "
+  },
+  {
+    "title": "Choose what the model needs to supply",
+    "chapter": "Verdicts & Audits",
+    "section": "Verification & Tooling · Verdicts & Audits",
+    "href": "/docs/main/verdicts-and-receipts#choose-what-the-model-needs-to-supply",
+    "snippet": "Start with plumb discover star.plumb --json. Read each theory's matching scopes to find a referee by name. Its matches identify the observations returned by this search. Check other observations and open before committing to a test. Run discover again with --scope to include the other observations that share the test, even if your change misses them. Read one candidate's routes one at a time . Each route covers all the measurement roles together. In the example, the anchor and red giant shifts are needed together. If an alternative rule used a different input, that input would belong to a sepa"
+  },
+  {
+    "title": "Start from an observation",
+    "chapter": "Verdicts & Audits",
+    "section": "Verification & Tooling · Verdicts & Audits",
+    "href": "/docs/main/verdicts-and-receipts#start-from-an-observation",
+    "snippet": "plumb coverage runs a full audit of each selected theory on the same loaded sources and data. For example, the incomplete star.plumb above should give a blocked comparison and a missing prediction. All theories declared in the entry run by default. Repeat --theory NAME to select a subset or name imported theories. Each run searches the theory's declared domain. To run a named audit with fixed coordinates or a supplied witness, use audit --case separately. Coverage can read measurement data. Use discover for a source-only search. - snapshot sha256 identifies the shared inputs before selecting a"
+  },
+  {
+    "title": "Find predictions to revisit",
+    "chapter": "Verdicts & Audits",
+    "section": "Verification & Tooling · Verdicts & Audits",
+    "href": "/docs/main/verdicts-and-receipts#find-predictions-to-revisit",
+    "snippet": "When a theory conflicts with observations, read theories[NAME].revision in the coverage result. The timing example shows why the other observations matter even when one discrepancy seems easy to fix. - cores traces each reported minimal group of conflicting observations through the rules used in its audit to the predictions that feed it. A joint conflict can involve observations that pass separately. - Each entry in alternatives is one set of predictions to investigate together. It reaches every traced group. Removing any member would miss at least one group. For example, two failed checks mig"
+  },
+  {
+    "title": "Compare a future prediction",
+    "chapter": "Verdicts & Audits",
+    "section": "Verification & Tooling · Verdicts & Audits",
+    "href": "/docs/main/verdicts-and-receipts#compare-a-future-prediction",
+    "snippet": "Suppose two models can both reproduce the calibration data. A proposed measurement could distinguish them if their predictions remain apart after fitting those data and allowing every declared shift. Declare the proposed statistic as a scalar role. Leave its measurement out of the audit. For example, save this illustrative referee as lab.plumb. Save the models as models.plumb in the same directory. Here the contrast of two groups is sensitive to a shift of twice the per-group allowance. The numbers are hypothetical. Use --theory A --theory B when there are more than two theories. Both must hav"
+  },
+  {
+    "title": "Find a discriminating measurement",
+    "chapter": "Verdicts & Audits",
+    "section": "Verification & Tooling · Verdicts & Audits",
+    "href": "/docs/main/verdicts-and-receipts#find-a-discriminating-measurement",
+    "snippet": "If you have competing explanations but no preferred measurement, ask Plumb to search. Use the same models and referee as above. Here history is already measured and the predictions can agree. Plumb suggests lab::future because the prediction ranges stay apart. The search uses inherited predictions, connected rules and typed open questions in the loaded modules. Try discover first to find relevant observations outside those modules. As with ordinary coverage, only use development inputs. Keep unopened outcomes separate. Read suggestions in the JSON result. 1. Review excluded for failed or incom"
+  },
+  {
+    "title": "Check a proposed experiment",
+    "chapter": "Verdicts & Audits",
+    "section": "Verification & Tooling · Verdicts & Audits",
+    "href": "/docs/main/verdicts-and-receipts#check-a-proposed-experiment",
+    "snippet": "Use plumb forecast to evaluate a preselected linear statistic. An agent can search for a design externally and submit its weights and assumptions for verification. Use the models and lab above. Save this separate study as study.plumb, run plumb lock again, then run plumb forecast models.plumb --study study.plumb --locked --json. The old sample and the new labels are illustrative. The forecast role is the predicted mean of the whole statistic L=\\sum i c i Y i . The study declares how to compute it from the measurement rows. Establish the physical identification of this statistic with the role b"
+  },
+  {
+    "title": "Find a control that cancels a shared error",
+    "chapter": "Verdicts & Audits",
+    "section": "Verification & Tooling · Verdicts & Audits",
+    "href": "/docs/main/verdicts-and-receipts#find-a-control-that-cancels-a-shared-error",
+    "snippet": "Suppose the clock can shift two readings by up to one second. The two models predict the same reference reading and differ by one second on the signal channel. Each individual reading admits a common value. If the same clock error enters both channels equally, the difference removes it. With two separate errors of the same size, the difference can move by two seconds in either direction. The laboratory starter demonstrates this search. After --suggest finds the control, inspect the pair with plumb coverage models.plumb --scope bench --theory common --theory delayed --forecast echo --minus refe"
+  },
+  {
+    "title": "Verify weights chosen outside Plumb",
+    "chapter": "Verdicts & Audits",
+    "section": "Verification & Tooling · Verdicts & Audits",
+    "href": "/docs/main/verdicts-and-receipts#verify-weights-chosen-outside-plumb",
+    "snippet": "Each optional constraint is an exact dot product of a coefficient row with the submitted weights. Together they specify Ac=b . For example, require the target shares to sum to one, or a selected covariate to have equal weighted means in two groups. A wrong sum blocks the design. design.forecast.weight check reports feasible for verified equalities alone and no constraints when no equalities were supplied. To certify minimum variance, give each equality a multiplier. Plumb checks A^T\\lambda=Rc exactly for the stated correlation matrix R . Independent noise uses the identity. The example gives 2"
+  },
+  {
+    "title": "Interpret precision and sample overlap",
+    "chapter": "Verdicts & Audits",
+    "section": "Verification & Tooling · Verdicts & Audits",
+    "href": "/docs/main/verdicts-and-receipts#interpret-precision-and-sample-overlap",
+    "snippet": "- bias B adds an independent worst-case allowance of B per row under each explanation . The allowance on L is B\\sum i c i per model. An effect adds one signed shift shared across rows. For loadings d i and bound D it adds D \\sum i c i d i . Here the common offset cancels. These terms are additional to any shared shifts already in the models. Never enter the same uncertainty twice. Repetition leaves these bounds unchanged. To test selection sensitivity, supply justified responses or run separate designs with the alternative rows, weights and predictions. - sigma is the common marginal standard "
+  },
+  {
+    "title": "Commit a forecast and score a new sample",
+    "chapter": "Verdicts & Audits",
+    "section": "Verification & Tooling · Verdicts & Audits",
+    "href": "/docs/main/verdicts-and-receipts#commit-a-forecast-and-score-a-new-sample",
+    "snippet": "Before accessing the measurements, check the sample review and power separately. Save the design and both prior audits to a new directory. The digest binds the Plumb build, study, loaded sources and evidence, audit results, sample review, predictions and design calculations. Keep the original build, workspace, locks, raw inputs and settings for replay. frozen/sources/ holds text copies for inspection. forecast.json is a report. Verification recomputes the result from the original inputs. null/receipt.json and alternative/receipt.json can each be replayed. Treat the directory as incomplete unti"
+  },
+  {
     "title": "Inspect a theory and trace an edit",
     "chapter": "Verdicts & Audits",
     "section": "Verification & Tooling · Verdicts & Audits",
@@ -921,14 +1005,14 @@
     "chapter": "CLI Reference",
     "section": "Verification & Tooling",
     "href": "/docs/main/cli",
-    "snippet": "Commands Use --json for machine-readable CLI output. On check, audit, requirements, why, expand, impact, goals and axioms, static errors (syntax, type, audit-policy, lock, or validation errors) emit a structured JSON error report (status: \"error\", exit code: 2 — or 3 for I/O/internal failures — and diagnostics: [...]) to stdout and, when --out <dir is passed, atomically write <dir /diagnostics.json. Command Purpose --- --- plumb init [dir] [--template basic \\ data \\ audit \\ lean] Create a starter project. plumb check <file.plumb [--locked] [--out <dir ] [--force] Run a module's checks. Use --locked to verify pinned inputs and --force to replace an existing output attempt. plumb audit <file.plumb --scope <name [--theory <name ] [--locked] [--out <dir ] [--force] Test a theory against a froz"
+    "snippet": "Commands Use --json for machine-readable CLI output. On check, audit, discover, coverage, forecast, requirements, why, expand, impact, goals and axioms, static errors (syntax, type, audit-policy, lock, or validation errors) emit a structured JSON error report (status: \"error\", exit code: 2 — or 3 for I/O/internal failures — and diagnostics: [...]) to stdout and commands with a diagnostic output directory also write <dir /diagnostics.json atomically. For forecast, --out saves only a successful prospective evaluation and is available only on the CLI. Command Purpose --- --- plumb init [dir] [--template basic \\ data \\ audit \\ laboratory \\ lean] Create a starter project. plumb check <file.plumb [--locked] [--out <dir ] [--force] Run a module's checks. Use --locked to verify pinned inputs and -"
   },
   {
     "title": "Commands",
     "chapter": "CLI Reference",
     "section": "Verification & Tooling · CLI Reference",
     "href": "/docs/main/cli#commands",
-    "snippet": "Use --json for machine-readable CLI output. On check, audit, requirements, why, expand, impact, goals and axioms, static errors (syntax, type, audit-policy, lock, or validation errors) emit a structured JSON error report (status: \"error\", exit code: 2 — or 3 for I/O/internal failures — and diagnostics: [...]) to stdout and, when --out <dir is passed, atomically write <dir /diagnostics.json. Command Purpose --- --- plumb init [dir] [--template basic \\ data \\ audit \\ lean] Create a starter project. plumb check <file.plumb [--locked] [--out <dir ] [--force] Run a module's checks. Use --locked to "
+    "snippet": "Use --json for machine-readable CLI output. On check, audit, discover, coverage, forecast, requirements, why, expand, impact, goals and axioms, static errors (syntax, type, audit-policy, lock, or validation errors) emit a structured JSON error report (status: \"error\", exit code: 2 — or 3 for I/O/internal failures — and diagnostics: [...]) to stdout and commands with a diagnostic output directory also write <dir /diagnostics.json atomically. For forecast, --out saves only a successful prospective evaluation and is available only on the CLI. Command Purpose --- --- plumb init [dir] [--template b"
   },
   {
     "title": "Filtering outcomes",
